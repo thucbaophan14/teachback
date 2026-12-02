@@ -1,0 +1,32 @@
+package app.viva.model
+
+import kotlinx.serialization.Serializable
+
+// Request and response bodies of the REST API (SPEC 7) that are not domain models.
+
+@Serializable
+data class CreateClassRequest(val name: String)
+
+/** Response of `POST /classes`. The token identifies the teacher on teacher routes (SPEC 9). */
+@Serializable
+data class CreatedClassroom(val classroom: Classroom, val teacherToken: String)
+
+@Serializable
+data class JoinClassRequest(val joinCode: String, val displayName: String)
+
+@Serializable
+data class OverrideRequest(val verdict: Verdict, val note: String? = null)
+
+@Serializable
+data class HealthResponse(val status: String, val aiMode: String)
+
+@Serializable
+data class ErrorResponse(val message: String)
+
+object ApiPaths {
+    const val PREFIX = "/api/v1"
+    const val TEACHER_TOKEN_HEADER = "X-Teacher-Token"
+    const val PART_TOPIC_ID = "topicId"
+    const val PART_STUDENT_ID = "studentId"
+    const val PART_AUDIO = "audio"
+}
