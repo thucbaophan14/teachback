@@ -2,6 +2,18 @@
 
 Project: **Viva**, a Kotlin Multiplatform app (Android, iOS, Desktop + Ktor server) for the Kotlin Multiplatform Contest. Full spec: `SPEC.md`. Read it before starting any milestone.
 
+## Module layout (wizard skeleton, mapped to the spec)
+
+| SPEC name | Gradle module | Contents |
+|---|---|---|
+| `shared` | `:core` | Models, scoring, evidence validation, lint, API client. Used by the apps and the server |
+| `composeApp` | `:app:shared` | Compose screens, view models, platform audio. Builds the iOS `Shared` framework |
+| (desktop entry) | `:app:desktopApp` | `main()` for desktop only |
+| `iosApp` | `app/iosApp` | Xcode wrapper |
+| `server` | `:server` | Ktor server |
+
+When SPEC says "`shared`", read `:core`; when it says "`composeApp`", read `:app:shared`.
+
 ## How the project is judged
 
 - 40% creativity of the idea
@@ -28,11 +40,12 @@ Every decision should be checked against these. Concretely: put logic in `common
 ## Commands
 
 ```bash
-./gradlew :composeApp:run                 # desktop app
-./gradlew :composeApp:installDebug        # Android
+./gradlew :app:desktopApp:run             # desktop app
 ./gradlew :server:run                     # server (mock mode unless AI_MODE=live)
-./gradlew check                           # lint + tests
-# iOS: open iosApp/iosApp.xcodeproj in Xcode and run on a simulator
+./gradlew ktlintFormat                    # auto-format
+./gradlew check                           # ktlint + detekt + tests
+# iOS: open app/iosApp/iosApp.xcodeproj in Xcode and run on a simulator
+# (Android is not set up yet.)
 ```
 
 ## Workflow

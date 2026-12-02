@@ -6,6 +6,9 @@ kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
 ktor = "3.6.1"
 logback = "1.6.7"
+ktlint = "1.8.0"
+ktlintGradle = "14.2.0"
+detekt = "1.23.8"
 material3 = "1.12.0-alpha03"
 
 [libraries]
@@ -32,3 +35,5 @@ composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "k
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 ktor = { id = "io.ktor.plugin", version.ref = "ktor" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
