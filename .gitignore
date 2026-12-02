@@ -20,6 +20,8 @@ node_modules/
 
 # Local secrets and data
 .env
-data/
+# Server data (SQLite and recordings), relative to where the server runs.
+/data/
+/server/data/
 .claude/settings.local.json
 .claude/.cc-writes
