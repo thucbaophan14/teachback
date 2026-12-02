@@ -26,10 +26,13 @@ data class TopicsUiState(
     /** The class has RANDOM_DRAW topics, so the Random draw button is shown. */
     val canDraw: Boolean = false,
     val left: Boolean = false,
+    val isDemo: Boolean = false,
 )
 
 class TopicsViewModel(private val repository: VivaRepository, private val session: StudentSession) : ViewModel() {
-    private val mutableState = MutableStateFlow(TopicsUiState(studentName = session.student?.displayName.orEmpty()))
+    private val mutableState = MutableStateFlow(
+        TopicsUiState(studentName = session.student?.displayName.orEmpty(), isDemo = session.isDemo),
+    )
     val state: StateFlow<TopicsUiState> = mutableState.asStateFlow()
     private var topics: List<TopicForStudent> = emptyList()
 

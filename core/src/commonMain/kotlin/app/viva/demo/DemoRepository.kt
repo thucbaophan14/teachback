@@ -1,0 +1,105 @@
+package app.viva.demo
+
+import app.viva.api.VivaApiException
+import app.viva.api.VivaRepository
+import app.viva.audio.AudioFormat
+import app.viva.audio.WavInfo
+import app.viva.model.Attempt
+import app.viva.model.AttemptStatus
+import app.viva.model.HealthResponse
+import app.viva.model.Student
+import app.viva.model.TopicForStudent
+import app.viva.model.forStudent
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
+
+/**
+ * [VivaRepository] that runs inside the app with bundled topics (SPEC 10). Recordings are kept in
+ * memory and played back, but the result is the prepared one. Status moves through TRANSCRIBING
+ * and GRADING like a real server, so the processing screen behaves the same.
+ */
+class DemoRepository(
+    private val loadTopics: suspend () -> List<DemoTopic>,
+    private val timeSource: TimeSource = TimeSource.Monotonic,
+    private val stepDuration: Duration = DEFAULT_STEP,
+) : VivaRepository {
+    private val lock = Mutex()
+    private var topics: List<DemoTopic>? = null
+    private val attempts = mutableListOf<StoredAttempt>()
+
+    private inner class StoredAttempt(val attempt: Attempt, val audio: ByteArray, val uploadedAt: TimeMark) {
+        val topicId: String get() = attempt.topicId
+
+        /** The attempt as it looks now: one step per [stepDuration], then the prepared result. */
+        fun progressed(demo: DemoTopic): Attempt {
+            val elapsed = uploadedAt.elapsedNow()
+            return when {
+                elapsed < stepDuration -> attempt.copy(status = AttemptStatus.TRANSCRIBING)
+
+                elapsed < stepDuration * 2 -> attempt.copy(status = AttemptStatus.GRADING, transcript = demo.transcript)
+
+                else -> attempt.copy(
+                    status = AttemptStatus.DONE,
+                    transcript = demo.transcript,
+                    review = demo.preparedReview(),
+                    followUp = demo.followUp,
+                )
+            }
+        }
+    }
+
+    override suspend fun health() = HealthResponse(status = "ok", aiMode = "demo")
+
+    override suspend fun joinClass(joinCode: String, displayName: String): Student = DemoStudent
+
+    override suspend fun studentTopics(classId: String): List<TopicForStudent> = topics().map { it.topic.forStudent() }
+
+    override suspend fun uploadAttempt(topicId: String, studentId: String, wav: ByteArray): Attempt {
+        topic(topicId)
+        val info = WavInfo.parse(wav) ?: throw VivaApiException("This recording is not a WAV file.")
+        if (info.durationMs < AudioFormat.MIN_DURATION_MS) {
+            throw VivaApiException("The recording is too short. Explain for at least 20 seconds.")
+        }
+        return lock.withLock {
+            val attempt = Attempt(
+                id = "demo-attempt-${attempts.size + 1}",
+                topicId = topicId,
+                studentId = studentId,
+                durationMs = info.durationMs,
+                status = AttemptStatus.UPLOADED,
+                createdAt = attempts.size.toLong(),
+            )
+            attempts += StoredAttempt(attempt, wav, timeSource.markNow())
+            attempt
+        }
+    }
+
+    override suspend fun attempt(attemptId: String): Attempt = stored(attemptId).let {
+        it.progressed(topic(it.topicId))
+    }
+
+    override suspend fun attemptAudio(attemptId: String): ByteArray = stored(attemptId).audio
+
+    override suspend fun studentAttempts(studentId: String): List<Attempt> = lock.withLock { attempts.toList() }
+        .filter { it.attempt.studentId == studentId }
+        .map { it.progressed(topic(it.topicId)) }
+
+    private suspend fun stored(attemptId: String): StoredAttempt = lock.withLock {
+        attempts.firstOrNull { it.attempt.id == attemptId }
+    } ?: throw VivaApiException("Attempt not found.", statusCode = NOT_FOUND)
+
+    private suspend fun topic(topicId: String): DemoTopic =
+        topics().firstOrNull { it.topic.id == topicId } ?: throw VivaApiException("Topic not found.", NOT_FOUND)
+
+    private suspend fun topics(): List<DemoTopic> = lock.withLock { topics ?: loadTopics().also { topics = it } }
+
+    companion object {
+        /** Same pace as the mock server (SPEC 8.5). */
+        val DEFAULT_STEP = 1_500.milliseconds
+        private const val NOT_FOUND = 404
+    }
+}

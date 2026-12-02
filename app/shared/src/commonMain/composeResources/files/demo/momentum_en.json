@@ -1,0 +1,211 @@
+{
+  "topic": {
+    "id": "demo-momentum-en",
+    "classId": "demo-class",
+    "title": "Conservation of momentum",
+    "language": "EN",
+    "sourceText": "",
+    "timeLimitSec": 240,
+    "warnAtSec": 180,
+    "mode": "STUDENT_CHOOSES",
+    "status": "PUBLISHED",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "statement": "Momentum is mass times velocity (p = m × v) and is measured in kg·m/s.",
+        "commonMistakes": [
+          "Momentum is mass times acceleration"
+        ]
+      },
+      {
+        "id": "k2",
+        "statement": "Momentum is a vector: it has a direction as well as a size.",
+        "commonMistakes": [
+          "Momentum is always positive"
+        ]
+      },
+      {
+        "id": "k3",
+        "statement": "The total momentum of a system stays the same when no net external force acts on it.",
+        "commonMistakes": [
+          "Momentum is conserved in every situation, even with friction or a push from outside"
+        ]
+      },
+      {
+        "id": "k4",
+        "statement": "In a collision, the momentum lost by one object equals the momentum gained by the other.",
+        "commonMistakes": []
+      },
+      {
+        "id": "k5",
+        "statement": "Kinetic energy is not always conserved in a collision, even when momentum is.",
+        "commonMistakes": [
+          "Kinetic energy is always conserved because energy cannot be destroyed"
+        ]
+      },
+      {
+        "id": "k6",
+        "statement": "When a gun is fired, it recoils backwards so that the total momentum of the gun and bullet stays zero.",
+        "commonMistakes": [
+          "The gun recoils because the bullet pushes air backwards"
+        ]
+      }
+    ]
+  },
+  "transcript": {
+    "segments": [
+      {
+        "id": "s0",
+        "startMs": 0,
+        "endMs": 5200,
+        "text": "So momentum is basically mass times velocity, p equals m v, and the unit is kilogram meter per second.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s1",
+        "startMs": 5200,
+        "endMs": 11800,
+        "text": "The main idea is that momentum is conserved, the total stays the same before and after something happens.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s2",
+        "startMs": 11800,
+        "endMs": 19400,
+        "text": "Like when two carts crash, what one cart loses the other one gains. It's kind of like passing money between two friends, the total money doesn't change.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s3",
+        "startMs": 19400,
+        "endMs": 26000,
+        "text": "And in a crash the kinetic energy is also always conserved, because energy can't be destroyed.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s4",
+        "startMs": 26000,
+        "endMs": 33500,
+        "text": "For example when you fire a gun, the bullet goes forward and the gun kicks back.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s5",
+        "startMs": 33500,
+        "endMs": 39800,
+        "text": "Momentum also has a direction, so going to the left counts as negative.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s6",
+        "startMs": 39800,
+        "endMs": 44000,
+        "text": "uh and then there is the outside force thing",
+        "lowConfidence": true
+      }
+    ]
+  },
+  "review": {
+    "pointResults": [
+      {
+        "keyPointId": "k1",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s0",
+            "quote": "momentum is basically mass times velocity, p equals m v"
+          }
+        ],
+        "feedback": "You gave the formula and the unit correctly."
+      },
+      {
+        "keyPointId": "k2",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s5",
+            "quote": "Momentum also has a direction, so going to the left counts as negative"
+          }
+        ],
+        "feedback": "You explained that momentum has a direction and can be negative."
+      },
+      {
+        "keyPointId": "k3",
+        "verdict": "PARTIAL",
+        "evidence": [
+          {
+            "segmentId": "s1",
+            "quote": "momentum is conserved, the total stays the same before and after something happens"
+          }
+        ],
+        "feedback": "You said the total stays the same, but not when this is true. Say what must be missing for momentum to be conserved."
+      },
+      {
+        "keyPointId": "k4",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s2",
+            "quote": "what one cart loses the other one gains"
+          }
+        ],
+        "feedback": "You described the transfer of momentum between the two carts."
+      },
+      {
+        "keyPointId": "k5",
+        "verdict": "INCORRECT",
+        "evidence": [
+          {
+            "segmentId": "s3",
+            "quote": "the kinetic energy is also always conserved"
+          }
+        ],
+        "feedback": "You said kinetic energy is always conserved in a crash. In many collisions some of it turns into heat and sound, even though momentum is conserved."
+      },
+      {
+        "keyPointId": "k6",
+        "verdict": "PARTIAL",
+        "evidence": [
+          {
+            "segmentId": "s4",
+            "quote": "the bullet goes forward and the gun kicks back"
+          }
+        ],
+        "feedback": "You described the recoil, but not why it happens. Link it to the total momentum before and after the shot."
+      }
+    ],
+    "analogies": [
+      {
+        "quote": "like passing money between two friends, the total money doesn't change",
+        "segmentId": "s2",
+        "mappings": [
+          {
+            "analogyElement": "money",
+            "conceptElement": "momentum",
+            "correct": true
+          },
+          {
+            "analogyElement": "passing money between friends",
+            "conceptElement": "momentum transferred in a collision",
+            "correct": true
+          },
+          {
+            "analogyElement": "an amount of money is never negative",
+            "conceptElement": "momentum can be negative",
+            "correct": false,
+            "note": "Momentum has a direction, so two objects can have momenta that cancel out."
+          }
+        ],
+        "breaksDownAt": "Money has no direction. Momentum does, so a total of zero can still mean both objects are moving.",
+        "breakMatters": true,
+        "revealedMisconception": null
+      }
+    ],
+    "summary": "You explained what momentum is and how it is shared in a collision. The weakest part is energy: kinetic energy is not always conserved."
+  },
+  "followUp": {
+    "question": "Two identical carts roll toward each other at the same speed and stick together. What is their total momentum before and after, and how much kinetic energy is left right after they stick?",
+    "targetKeyPointId": "k5",
+    "targetAnalogyIndex": null
+  }
+}

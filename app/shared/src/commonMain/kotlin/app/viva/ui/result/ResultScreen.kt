@@ -59,6 +59,7 @@ fun ResultScreen(viewModel: ResultViewModel, onBack: () -> Unit) {
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (state.isDemo) item { DemoBanner() }
                 item { ScoreHeader(state.scorePercent, state.summary) }
                 item {
                     PrimaryTabRow(selectedTabIndex = state.tab.ordinal) {
@@ -127,6 +128,20 @@ private fun LazyListScope.transcriptItems(segments: List<Segment>) {
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (segment.lowConfidence) 0.45f else 1f),
             )
         }
+    }
+}
+
+@Composable
+private fun DemoBanner() {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Text(
+            "Demo mode: showing a prepared result. Connect a server for live grading.",
+            modifier = Modifier.padding(12.dp),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
     }
 }
 

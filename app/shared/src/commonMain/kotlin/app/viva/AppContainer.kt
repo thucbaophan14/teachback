@@ -5,6 +5,8 @@ import app.viva.api.VivaRepository
 import app.viva.api.createHttpClientEngine
 import app.viva.data.RecordingFiles
 import app.viva.data.StudentSession
+import app.viva.data.loadDemoTopics
+import app.viva.demo.DemoRepository
 import app.viva.platform.AppDirs
 import app.viva.platform.AudioPlayer
 import app.viva.platform.AudioRecorder
@@ -26,7 +28,11 @@ class AppContainer(
     val micPermission: MicPermission,
 ) {
     val session = StudentSession(settings)
-    val repository: VivaRepository = VivaApiClient(engine) { session.serverUrl }
+    private val apiClient = VivaApiClient(engine) { session.serverUrl }
+    private val demoRepository = DemoRepository(loadTopics = ::loadDemoTopics)
+
+    /** The demo repository in demo mode, else the server. Screens never know which one they use. */
+    val repository: VivaRepository get() = if (session.isDemo) demoRepository else apiClient
     val recordingFiles = RecordingFiles(appDirs)
 }
 

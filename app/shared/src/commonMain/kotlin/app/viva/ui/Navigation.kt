@@ -22,9 +22,14 @@ import app.viva.ui.result.ResultScreen
 import app.viva.ui.result.ResultViewModel
 import app.viva.ui.topics.TopicsScreen
 import app.viva.ui.topics.TopicsViewModel
+import app.viva.ui.welcome.WelcomeScreen
+import app.viva.ui.welcome.WelcomeViewModel
 import kotlinx.serialization.Serializable
 
 // Type-safe navigation routes of the student flow (SPEC 6.2).
+
+@Serializable
+object WelcomeRoute
 
 @Serializable
 object JoinRoute
@@ -54,19 +59,27 @@ private fun RecordingTopic.recordRoute() = RecordRoute(id, title, timeLimitSec, 
 
 @Composable
 fun VivaNavHost(container: AppContainer, navController: NavHostController = rememberNavController()) {
-    val start: Any = if (container.session.student != null) TopicsRoute else JoinRoute
+    val start: Any = if (container.session.student != null) TopicsRoute else WelcomeRoute
     NavHost(navController, startDestination = start) {
+        composable<WelcomeRoute> {
+            WelcomeScreen(
+                viewModel = viewModel { WelcomeViewModel(container.session) },
+                onStudent = { navController.navigate(JoinRoute) },
+                onDemoStarted = { navController.navigate(TopicsRoute) { popUpTo<WelcomeRoute> { inclusive = true } } },
+            )
+        }
         composable<JoinRoute> {
             JoinScreen(
                 viewModel = viewModel { JoinViewModel(container.repository, container.session) },
-                onJoined = { navController.navigate(TopicsRoute) { popUpTo<JoinRoute> { inclusive = true } } },
+                onJoined = { navController.navigate(TopicsRoute) { popUpTo<WelcomeRoute> { inclusive = true } } },
+                onBack = navController::popBackStack,
             )
         }
         composable<TopicsRoute> {
             TopicsScreen(
                 viewModel = viewModel { TopicsViewModel(container.repository, container.session) },
                 onTopic = { navController.navigate(it.introRoute()) },
-                onLeft = { navController.navigate(JoinRoute) { popUpTo<TopicsRoute> { inclusive = true } } },
+                onLeft = { navController.navigate(WelcomeRoute) { popUpTo<TopicsRoute> { inclusive = true } } },
             )
         }
         composable<IntroRoute> { entry ->
@@ -108,7 +121,13 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
             val attemptId = entry.toRoute<ResultRoute>().attemptId
             ResultScreen(
                 viewModel = viewModel {
-                    ResultViewModel(attemptId, container.repository, container.audioPlayer, container.recordingFiles)
+                    ResultViewModel(
+                        attemptId = attemptId,
+                        repository = container.repository,
+                        player = container.audioPlayer,
+                        files = container.recordingFiles,
+                        isDemo = container.session.isDemo,
+                    )
                 },
                 onBack = navController::popBackStack,
             )

@@ -33,7 +33,10 @@ fun TopicsScreen(viewModel: TopicsViewModel, onTopic: (TopicForStudent) -> Unit,
     LaunchedEffect(Unit) { viewModel.load() }
     LaunchedEffect(state.left) { if (state.left) onLeft() }
 
-    VivaScaffold(title = "Hi, ${state.studentName}", action = "Leave class" to viewModel::onLeaveClass) { padding ->
+    VivaScaffold(
+        title = if (state.isDemo) "Demo" else "Hi, ${state.studentName}",
+        action = (if (state.isDemo) "Exit demo" else "Leave class") to viewModel::onLeaveClass,
+    ) { padding ->
         when {
             state.isLoading && state.rows.isEmpty() -> LoadingBox(Modifier.padding(padding))
 

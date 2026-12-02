@@ -1,0 +1,211 @@
+{
+  "topic": {
+    "id": "demo-electric-resistance",
+    "classId": "demo-class",
+    "title": "Electric resistance",
+    "language": "EN",
+    "sourceText": "",
+    "timeLimitSec": 240,
+    "warnAtSec": 180,
+    "mode": "STUDENT_CHOOSES",
+    "status": "PUBLISHED",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "statement": "Resistance is a measure of how much a component opposes the flow of electric current.",
+        "commonMistakes": [
+          "Resistance is the same thing as current",
+          "Resistance is the speed of electrons"
+        ]
+      },
+      {
+        "id": "k2",
+        "statement": "Resistance equals voltage divided by current (R = V / I) and is measured in ohms.",
+        "commonMistakes": [
+          "R = V x I",
+          "Resistance is measured in amperes or volts"
+        ]
+      },
+      {
+        "id": "k3",
+        "statement": "A longer wire has a higher resistance than a shorter wire of the same material and thickness.",
+        "commonMistakes": [
+          "Length does not change resistance"
+        ]
+      },
+      {
+        "id": "k4",
+        "statement": "A thicker wire has a lower resistance than a thinner wire of the same material and length.",
+        "commonMistakes": [
+          "A thicker wire has more resistance because there is more material"
+        ]
+      },
+      {
+        "id": "k5",
+        "statement": "The resistance of a metal wire increases when its temperature increases.",
+        "commonMistakes": [
+          "Heating a metal lowers its resistance"
+        ]
+      },
+      {
+        "id": "k6",
+        "statement": "A resistor does not use up current: in a series circuit the current is the same before and after it.",
+        "commonMistakes": [
+          "Current is used up by each component",
+          "Less current flows after a resistor"
+        ]
+      }
+    ]
+  },
+  "transcript": {
+    "segments": [
+      {
+        "id": "s0",
+        "startMs": 0,
+        "endMs": 6500,
+        "lowConfidence": false,
+        "text": "Okay, so resistance is basically how much something opposes the current flowing through it."
+      },
+      {
+        "id": "s1",
+        "startMs": 6500,
+        "endMs": 13000,
+        "lowConfidence": false,
+        "text": "You work it out as voltage divided by current, and it's measured in ohms."
+      },
+      {
+        "id": "s2",
+        "startMs": 13000,
+        "endMs": 21000,
+        "lowConfidence": false,
+        "text": "I think of it like a dam in a river. The dam holds the water back, like a resistor holds back the current."
+      },
+      {
+        "id": "s3",
+        "startMs": 21000,
+        "endMs": 28500,
+        "lowConfidence": false,
+        "text": "And after the dam there is less water, so after a resistor there is less current, because the resistor uses some of it up."
+      },
+      {
+        "id": "s4",
+        "startMs": 28500,
+        "endMs": 35000,
+        "lowConfidence": false,
+        "text": "If the wire is longer, the electrons have to travel further, so the resistance is higher."
+      },
+      {
+        "id": "s5",
+        "startMs": 35000,
+        "endMs": 42000,
+        "lowConfidence": false,
+        "text": "With a thicker wire it changes too, because there is more space for the electrons."
+      },
+      {
+        "id": "s6",
+        "startMs": 42000,
+        "endMs": 46000,
+        "lowConfidence": true,
+        "text": "So, um, yeah, that is resistance."
+      }
+    ]
+  },
+  "review": {
+    "pointResults": [
+      {
+        "keyPointId": "k1",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s0",
+            "quote": "resistance is basically how much something opposes the current"
+          }
+        ],
+        "feedback": "You described resistance as opposing the current. That is exactly the idea."
+      },
+      {
+        "keyPointId": "k2",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s1",
+            "quote": "voltage divided by current, and it's measured in ohms"
+          }
+        ],
+        "feedback": "You gave the formula and the unit correctly."
+      },
+      {
+        "keyPointId": "k3",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s4",
+            "quote": "If the wire is longer, the electrons have to travel further, so the resistance is higher"
+          }
+        ],
+        "feedback": "You linked a longer wire to a higher resistance and gave a reason."
+      },
+      {
+        "keyPointId": "k4",
+        "verdict": "PARTIAL",
+        "evidence": [
+          {
+            "segmentId": "s5",
+            "quote": "With a thicker wire it changes too"
+          }
+        ],
+        "feedback": "You said a thicker wire changes the resistance, but not in which direction. Say whether it goes up or down."
+      },
+      {
+        "keyPointId": "k5",
+        "verdict": "MISSING",
+        "evidence": [],
+        "feedback": "You did not say what happens to the resistance of a wire when it gets hotter."
+      },
+      {
+        "keyPointId": "k6",
+        "verdict": "INCORRECT",
+        "evidence": [
+          {
+            "segmentId": "s3",
+            "quote": "after a resistor there is less current, because the resistor uses some of it up"
+          }
+        ],
+        "feedback": "You said the resistor uses up current. In a series circuit the same current flows before and after a resistor; it transfers energy, not charge."
+      }
+    ],
+    "analogies": [
+      {
+        "quote": "like a dam in a river. The dam holds the water back, like a resistor holds back the current",
+        "segmentId": "s2",
+        "mappings": [
+          {
+            "analogyElement": "dam",
+            "conceptElement": "resistor",
+            "correct": true
+          },
+          {
+            "analogyElement": "flow of water",
+            "conceptElement": "electric current",
+            "correct": true
+          },
+          {
+            "analogyElement": "less water after the dam",
+            "conceptElement": "less current after the resistor",
+            "correct": false,
+            "note": "Charge is not stored or removed by a resistor, so the current after it is the same as before it."
+          }
+        ],
+        "breaksDownAt": "A dam stores water, so less flows on after it. A resistor stores no charge, so the current on both sides is the same.",
+        "breakMatters": true,
+        "revealedMisconception": "Current is used up by a resistor."
+      }
+    ],
+    "summary": "You explained what resistance is and how to calculate it. The weakest part is what happens to the current after a resistor."
+  },
+  "followUp": {
+    "question": "Two identical bulbs are in series with a battery. An ammeter reads 0.2 A before the first bulb. What does it read between the two bulbs, and after the second one? Where does your dam analogy stop working here?",
+    "targetKeyPointId": "k6",
+    "targetAnalogyIndex": null
+  }
+}

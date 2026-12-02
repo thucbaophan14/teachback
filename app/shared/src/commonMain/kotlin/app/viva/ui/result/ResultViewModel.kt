@@ -36,6 +36,8 @@ data class ResultUiState(
     /** The quote being played, so its button can show a stop state. */
     val playing: Evidence? = null,
     val playbackError: String? = null,
+    /** Demo mode shows a prepared result, and says so (SPEC 10). */
+    val isDemo: Boolean = false,
 )
 
 /** Shows a graded attempt and plays the recording around each evidence quote (SPEC 5.5, 6.2). */
@@ -44,8 +46,9 @@ class ResultViewModel(
     private val repository: VivaRepository,
     private val player: AudioPlayer,
     private val files: RecordingFiles,
+    isDemo: Boolean = false,
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(ResultUiState())
+    private val mutableState = MutableStateFlow(ResultUiState(isDemo = isDemo))
     val state: StateFlow<ResultUiState> = mutableState.asStateFlow()
     private var transcript = Transcript(emptyList())
     private var audioLoaded = false
