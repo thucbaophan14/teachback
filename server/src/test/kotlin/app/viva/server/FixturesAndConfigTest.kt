@@ -1,0 +1,72 @@
+package app.viva.server
+
+import app.viva.grading.EvidenceValidator
+import app.viva.model.Language
+import app.viva.model.TopicStatus
+import app.viva.server.ai.MockAi
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration
+
+class FixturesAndConfigTest {
+    @Test
+    fun seedHasOnePublishedTopicWithHandWrittenKeyPoints() {
+        val seed = Seed.load()
+        val topic = seed.topics.single()
+        assertEquals("Electric resistance", topic.title)
+        assertEquals(TopicStatus.PUBLISHED, topic.status)
+        assertEquals(listOf("k1", "k2", "k3", "k4", "k5", "k6"), topic.keyPoints.map { it.id })
+        assertTrue(topic.keyPoints.all { it.commonMistakes.size <= 2 })
+    }
+
+    @Test
+    fun mockFixturesParseAndSurviveValidation() = runBlocking {
+        val ai = MockAi(Duration.ZERO)
+        val topic = Seed.load().topics.single()
+        val transcript = ai.transcribe(File("unused.wav"), Language.EN)
+        val review = EvidenceValidator.validate(ai.grade(topic, transcript), transcript)
+        assertEquals(58, review.scorePercent)
+        assertTrue(review.pointResults.none { it.evidenceRejected })
+        assertTrue(review.analogies.single().breakMatters)
+        assertEquals("k6", ai.followUpQuestion(topic, review).targetKeyPointId)
+    }
+
+    @Test
+    fun mockMapsFixtureOntoOtherTopicsByPosition() = runBlocking {
+        val ai = MockAi(Duration.ZERO)
+        val seeded = Seed.load().topics.single()
+        val other = seeded.copy(keyPoints = seeded.keyPoints.take(2).mapIndexed { i, k -> k.copy(id = "x$i") })
+        val transcript = ai.transcribe(File("unused.wav"), Language.EN)
+        assertEquals(listOf("x0", "x1"), ai.grade(other, transcript).pointResults.map { it.keyPointId })
+        assertNull(ai.followUpQuestion(other, ai.grade(other, transcript)).targetKeyPointId)
+    }
+
+    @Test
+    fun configDefaultsToMockMode() {
+        val config = ServerConfig.fromEnv(emptyMap())
+        assertEquals(AiMode.MOCK, config.aiMode)
+        assertEquals(8080, config.port)
+        assertEquals("whisper-large-v3", config.whisperModel)
+        assertEquals(File("./data"), config.dataDir)
+    }
+
+    @Test
+    fun configReadsEnvironment() {
+        val config = ServerConfig.fromEnv(
+            mapOf("AI_MODE" to "LIVE", "PORT" to "9000", "DATA_DIR" to "/tmp/v", "GEMINI_MODEL" to "m"),
+        )
+        assertEquals(AiMode.LIVE, config.aiMode)
+        assertEquals(9000, config.port)
+        assertEquals("m", config.geminiModel)
+    }
+
+    @Test
+    fun unknownAiModeFailsFast() {
+        assertFailsWith<IllegalStateException> { ServerConfig.fromEnv(mapOf("AI_MODE" to "fake")) }
+    }
+}

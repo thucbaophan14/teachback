@@ -1,0 +1,49 @@
+{
+  "classroom": { "id": "demo-class", "name": "Physics 9A (demo)", "joinCode": "PHYS26" },
+  "teacherToken": "demo-teacher-token",
+  "topics": [
+    {
+      "id": "topic-electric-resistance",
+      "classId": "demo-class",
+      "title": "Electric resistance",
+      "language": "EN",
+      "sourceText": "Hand-written key points for the M1 test topic.",
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "Resistance is a measure of how much a component opposes the flow of electric current.",
+          "commonMistakes": ["Resistance is the same thing as current", "Resistance is the speed of electrons"]
+        },
+        {
+          "id": "k2",
+          "statement": "Resistance equals voltage divided by current (R = V / I) and is measured in ohms.",
+          "commonMistakes": ["R = V x I", "Resistance is measured in amperes or volts"]
+        },
+        {
+          "id": "k3",
+          "statement": "A longer wire has a higher resistance than a shorter wire of the same material and thickness.",
+          "commonMistakes": ["Length does not change resistance"]
+        },
+        {
+          "id": "k4",
+          "statement": "A thicker wire has a lower resistance than a thinner wire of the same material and length.",
+          "commonMistakes": ["A thicker wire has more resistance because there is more material"]
+        },
+        {
+          "id": "k5",
+          "statement": "The resistance of a metal wire increases when its temperature increases.",
+          "commonMistakes": ["Heating a metal lowers its resistance"]
+        },
+        {
+          "id": "k6",
+          "statement": "A resistor does not use up current: in a series circuit the current is the same before and after it.",
+          "commonMistakes": ["Current is used up by each component", "Less current flows after a resistor"]
+        }
+      ]
+    }
+  ]
+}
