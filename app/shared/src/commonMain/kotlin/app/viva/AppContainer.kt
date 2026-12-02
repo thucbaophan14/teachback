@@ -1,11 +1,16 @@
 package app.viva
 
 import app.viva.api.ApiHttp
+import app.viva.api.ClassReviewApiClient
+import app.viva.api.ClassReviewRepository
+import app.viva.api.TeacherApiClient
+import app.viva.api.TeacherRepository
 import app.viva.api.VivaApiClient
 import app.viva.api.VivaRepository
 import app.viva.api.createHttpClientEngine
 import app.viva.data.RecordingFiles
 import app.viva.data.StudentSession
+import app.viva.data.TeacherSession
 import app.viva.data.loadDemoTopics
 import app.viva.demo.DemoRepository
 import app.viva.platform.AppDirs
@@ -29,12 +34,20 @@ class AppContainer(
     val micPermission: MicPermission,
 ) {
     val session = StudentSession(settings)
-    private val http = ApiHttp(engine, serverUrl = { session.serverUrl }, teacherToken = { null })
-    private val apiClient = VivaApiClient(http)
+    val teacherSession = TeacherSession(settings)
+
+    // Two HTTP layers on one engine: student calls never carry the teacher key.
+    private val apiClient = VivaApiClient(ApiHttp(engine, serverUrl = { session.serverUrl }, teacherToken = { null }))
     private val demoRepository = DemoRepository(loadTopics = ::loadDemoTopics)
 
     /** The demo repository in demo mode, else the server. Screens never know which one they use. */
     val repository: VivaRepository get() = if (session.isDemo) demoRepository else apiClient
+
+    private val teacherHttp =
+        ApiHttp(engine, serverUrl = { session.serverUrl }, teacherToken = { teacherSession.token })
+    val teacherRepository: TeacherRepository = TeacherApiClient(teacherHttp)
+    val reviewRepository: ClassReviewRepository = ClassReviewApiClient(teacherHttp)
+
     val recordingFiles = RecordingFiles(appDirs)
 }
 

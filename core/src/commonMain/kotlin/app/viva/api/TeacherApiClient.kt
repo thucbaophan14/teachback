@@ -1,6 +1,7 @@
 package app.viva.api
 
 import app.viva.model.Attempt
+import app.viva.model.Classroom
 import app.viva.model.CreateClassRequest
 import app.viva.model.CreatedClassroom
 import app.viva.model.ExtractKeyPointsRequest
@@ -20,6 +21,8 @@ class TeacherApiClient(private val http: ApiHttp) : TeacherRepository {
     override suspend fun createClass(name: String): CreatedClassroom =
         http.request { post(http.url("/classes")) { jsonBody(CreateClassRequest(name)) } }
 
+    override suspend fun openClass(): Classroom = http.request { get(http.url("/teacher/class")) }
+
     override suspend fun teacherTopics(classId: String): List<Topic> =
         http.request { get(http.url("/classes/$classId/topics")) }
 
@@ -35,7 +38,10 @@ class TeacherApiClient(private val http: ApiHttp) : TeacherRepository {
 
     override suspend fun publishTopic(topicId: String): Topic =
         http.request { post(http.url("/topics/$topicId/publish")) }
+}
 
+/** [ClassReviewRepository] backed by the REST API (SPEC 7). [ApiHttp] adds the teacher token. */
+class ClassReviewApiClient(private val http: ApiHttp) : ClassReviewRepository {
     override suspend fun topicSummary(topicId: String): TopicSummary =
         http.request { get(http.url("/topics/$topicId/summary")) }
 

@@ -203,4 +203,25 @@ class TopicRoutesTest {
         )
         assertEquals(HttpStatusCode.Forbidden, stranger.status)
     }
+
+    @Test
+    fun teacherKeyOpensItsClass() = vivaTest { client ->
+        val classroom = client.send({ url, block ->
+            get(url, block)
+        }, "/teacher/class").body<app.viva.model.Classroom>()
+        assertEquals(DEMO_CLASS_ID, classroom.id)
+        assertEquals(DEMO_JOIN_CODE, classroom.joinCode)
+        assertEquals(
+            HttpStatusCode.NotFound,
+            client.send({ url, block ->
+                get(url, block)
+            }, "/teacher/class", token = "nope").status,
+        )
+        assertEquals(
+            HttpStatusCode.Unauthorized,
+            client.send({ url, block ->
+                get(url, block)
+            }, "/teacher/class", token = null).status,
+        )
+    }
 }

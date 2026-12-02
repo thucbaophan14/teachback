@@ -1,0 +1,79 @@
+package app.viva.ui.teacher
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.viva.api.ClassReviewRepository
+import app.viva.api.TeacherRepository
+import app.viva.api.VivaApiException
+import app.viva.data.TeacherSession
+import app.viva.model.KeyPoint
+import app.viva.model.MisconceptionStat
+import app.viva.model.StudentRow
+import app.viva.teacher.counted
+import app.viva.teacher.missed
+import app.viva.teacher.mostMissed
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** "2/3 missed: the statement" (SPEC 2.3). */
+data class MissedPoint(val number: Int, val statement: String, val missed: Int, val counted: Int)
+
+data class DashboardUiState(
+    val title: String = "",
+    val isLoading: Boolean = true,
+    val error: String? = null,
+    val keyPoints: List<KeyPoint> = emptyList(),
+    val mostMissed: List<MissedPoint> = emptyList(),
+    val misconceptions: List<MisconceptionStat> = emptyList(),
+    val rows: List<StudentRow> = emptyList(),
+    val averageScore: Int? = null,
+    val attemptCount: Int = 0,
+)
+
+/** Class results for one topic: most-missed points, misconceptions and the student matrix (SPEC 6.3). */
+class DashboardViewModel(
+    private val repository: TeacherRepository,
+    private val review: ClassReviewRepository,
+    private val session: TeacherSession,
+    private val topicId: String,
+) : ViewModel() {
+    private val mutableState = MutableStateFlow(DashboardUiState())
+    val state: StateFlow<DashboardUiState> = mutableState.asStateFlow()
+
+    /** Called each time the screen is shown, so overrides made in the attempt detail show up. */
+    fun load() {
+        val classroom = session.classroom ?: return
+        mutableState.update { it.copy(isLoading = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val topic = repository.teacherTopics(classroom.id).firstOrNull { it.id == topicId }
+                    ?: throw VivaApiException("This topic no longer exists.")
+                val summary = review.topicSummary(topicId)
+                val numbers = topic.keyPoints.withIndex().associate { (index, point) ->
+                    point.id to (index + 1 to point)
+                }
+                mutableState.update {
+                    it.copy(
+                        title = topic.title,
+                        isLoading = false,
+                        keyPoints = topic.keyPoints,
+                        mostMissed = summary.mostMissed().mapNotNull { stat ->
+                            numbers[stat.keyPointId]?.let { (number, point) ->
+                                MissedPoint(number, point.statement, stat.missed, stat.counted)
+                            }
+                        },
+                        misconceptions = summary.misconceptions,
+                        rows = summary.matrix,
+                        averageScore = summary.averageScore,
+                        attemptCount = summary.attemptCount,
+                    )
+                }
+            } catch (e: VivaApiException) {
+                mutableState.update { it.copy(isLoading = false, error = e.message) }
+            }
+        }
+    }
+}

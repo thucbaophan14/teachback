@@ -69,12 +69,14 @@ fun VivaTextField(
     label: String,
     modifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    minLines: Int = 1,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
-        singleLine = true,
+        singleLine = minLines == 1,
+        minLines = minLines,
         keyboardOptions = keyboardOptions,
         shape = VivaShapes.Medium,
         textStyle = MaterialTheme.typography.bodyLarge,

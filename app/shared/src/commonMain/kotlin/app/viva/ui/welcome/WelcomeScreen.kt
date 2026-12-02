@@ -19,7 +19,12 @@ import app.viva.ui.common.VivaCard
 import app.viva.ui.common.VivaColors
 
 @Composable
-fun WelcomeScreen(viewModel: WelcomeViewModel, onStudent: () -> Unit, onDemoStarted: () -> Unit) {
+fun WelcomeScreen(
+    viewModel: WelcomeViewModel,
+    onTeacher: () -> Unit,
+    onStudent: () -> Unit,
+    onDemoStarted: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.demoStarted) { if (state.demoStarted) onDemoStarted() }
 
@@ -34,12 +39,18 @@ fun WelcomeScreen(viewModel: WelcomeViewModel, onStudent: () -> Unit, onDemoStar
             Gap(8.dp)
             ChoiceTile(
                 number = "1",
+                title = "I'm a teacher",
+                description = "Create a class, write topics and see where your class is weak.",
+                onClick = onTeacher,
+            )
+            ChoiceTile(
+                number = "2",
                 title = "I'm a student",
                 description = "Join your class with the code from your teacher.",
                 onClick = onStudent,
             )
             ChoiceTile(
-                number = "2",
+                number = "3",
                 title = "Try the demo",
                 description = "No server needed. Three topics with prepared results.",
                 onClick = viewModel::onTryDemo,

@@ -45,6 +45,9 @@ class VivaApiClientTest {
     private fun teacher(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
         TeacherApiClient(http(token = "secret", handler))
 
+    private fun review(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
+        ClassReviewApiClient(http(token = "secret", handler))
+
     private inline fun <reified T> MockRequestHandleScope.json(body: T, status: HttpStatusCode = HttpStatusCode.OK) =
         respond(VivaJson.encodeToString(body), status, jsonHeaders)
 
@@ -111,7 +114,7 @@ class VivaApiClientTest {
     @Test
     fun overrideIsAPatchWithTheVerdict() = runTest {
         val attempt = Attempt("a1", "t1", "st1", 30_000, AttemptStatus.DONE, createdAt = 1)
-        teacher { json(attempt) }.overridePoint("a1", "k2", Verdict.COVERED, "ok")
+        review { json(attempt) }.overridePoint("a1", "k2", Verdict.COVERED, "ok")
         val request = requests.single()
         assertEquals(HttpMethod.Patch, request.method)
         assertEquals("http://server:8080/api/v1/attempts/a1/points/k2", request.url.toString())

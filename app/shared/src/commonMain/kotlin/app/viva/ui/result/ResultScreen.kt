@@ -34,14 +34,17 @@ import app.viva.model.Segment
 import app.viva.model.Verdict
 import app.viva.playback.formatMs
 import app.viva.student.NumberedPoint
+import app.viva.ui.common.AnalogyCard
 import app.viva.ui.common.Callout
 import app.viva.ui.common.ContentMaxWidth
 import app.viva.ui.common.ErrorCard
 import app.viva.ui.common.Eyebrow
+import app.viva.ui.common.FollowUpCard
 import app.viva.ui.common.LoadingBox
 import app.viva.ui.common.PillTabs
 import app.viva.ui.common.PlayIcon
 import app.viva.ui.common.ProgressRing
+import app.viva.ui.common.QuoteRow
 import app.viva.ui.common.Tag
 import app.viva.ui.common.TagStyle
 import app.viva.ui.common.VivaCard
@@ -179,87 +182,6 @@ private fun PointCard(card: NumberedPoint, playing: Evidence?, onPlay: (Evidence
         Text(card.result.feedback, style = MaterialTheme.typography.bodyLarge)
         card.result.evidence.forEach { evidence ->
             QuoteRow(evidence.quote, evidence.startMs, isPlaying = playing == evidence) { onPlay(evidence) }
-        }
-    }
-}
-
-@Composable
-private fun AnalogyCard(analogy: AnalogyCheck, isPlaying: Boolean, onPlay: () -> Unit, modifier: Modifier) {
-    Callout(modifier) {
-        Eyebrow("YOUR COMPARISON")
-        QuoteRow(analogy.quote, analogy.startMs, isPlaying, onPlay)
-        analogy.mappings.forEach { MappingRow(it) }
-        analogy.breaksDownAt?.let {
-            Text("Where it breaks down", style = MaterialTheme.typography.titleSmall)
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = VivaColors.Muted)
-        }
-        analogy.revealedMisconception?.takeIf { analogy.breakMatters }?.let { Tag("Watch out: $it", TagStyle.Strong) }
-    }
-}
-
-@Composable
-private fun MappingRow(mapping: Mapping) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 2.dp)) {
-        Box(
-            Modifier
-                .size(22.dp)
-                .background(if (mapping.correct) VivaColors.Paper else VivaColors.Yellow, VivaShapes.Small)
-                .border(2.dp, VivaColors.Ink, VivaShapes.Small),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(if (mapping.correct) "✓" else "✗", style = MaterialTheme.typography.labelMedium)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("${mapping.analogyElement} → ${mapping.conceptElement}", style = MaterialTheme.typography.bodyLarge)
-            mapping.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = VivaColors.Muted) }
-        }
-    }
-}
-
-@Composable
-private fun FollowUpCard(question: String, modifier: Modifier) {
-    Column(
-        modifier.background(VivaColors.Blue, VivaShapes.Large).padding(22.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Eyebrow("THINK ABOUT THIS NEXT", color = VivaColors.Yellow)
-        Text(question, style = MaterialTheme.typography.titleMedium, color = VivaColors.Paper)
-    }
-}
-
-/** The student's own words with a button that plays them from the recording. */
-@Composable
-private fun QuoteRow(quote: String, startMs: Long, isPlaying: Boolean, onPlay: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(VivaColors.Mist, VivaShapes.Medium)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            "“$quote”",
-            style = MaterialTheme.typography.bodyMedium,
-            fontStyle = FontStyle.Italic,
-            modifier = Modifier.weight(1f),
-        )
-        val foreground = if (isPlaying) VivaColors.Paper else VivaColors.Blue
-        Row(
-            modifier = Modifier
-                .background(if (isPlaying) VivaColors.Blue else VivaColors.Paper, VivaShapes.Pill)
-                .border(2.dp, VivaColors.Blue, VivaShapes.Pill)
-                .clickable(onClick = onPlay)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            PlayIcon(playing = isPlaying, color = foreground)
-            Text(
-                if (isPlaying) "Stop" else formatMs(startMs),
-                style = MaterialTheme.typography.labelMedium,
-                color = foreground,
-            )
         }
     }
 }

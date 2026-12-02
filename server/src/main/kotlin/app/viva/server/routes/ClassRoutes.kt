@@ -50,6 +50,13 @@ fun Route.classRoutes(repos: Repositories) {
         call.respond(student)
     }
 
+    // The class a teacher key belongs to, so a teacher can open their class on another device.
+    get("/teacher/class") {
+        val token = call.request.headers[ApiPaths.TEACHER_TOKEN_HEADER] ?: unauthorized("Enter your teacher key.")
+        val classId = repos.classes.classIdForToken(token) ?: notFound("No class has this teacher key.")
+        call.respond(checkNotNull(repos.classes.byId(classId)))
+    }
+
     get("/classes/{classId}/topics") {
         val classId = call.parameters["classId"].orEmpty()
         repos.classes.byId(classId) ?: notFound("Class not found.")

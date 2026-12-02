@@ -53,17 +53,40 @@ data class ProcessingRoute(val attemptId: String)
 @Serializable
 data class ResultRoute(val attemptId: String)
 
+// Teacher flow (SPEC 6.3).
+
+@Serializable
+object TeacherStartRoute
+
+@Serializable
+object TeacherTopicsRoute
+
+/** An empty [topicId] opens the editor for a new topic. */
+@Serializable
+data class TopicEditorRoute(val topicId: String = "")
+
+@Serializable
+data class DashboardRoute(val topicId: String)
+
+@Serializable
+data class AttemptDetailRoute(val attemptId: String, val topicId: String, val studentName: String)
+
 private fun TopicForStudent.introRoute() = IntroRoute(id, title, timeLimitSec, warnAtSec)
 
 private fun RecordingTopic.recordRoute() = RecordRoute(id, title, timeLimitSec, warnAtSec)
 
 @Composable
 fun VivaNavHost(container: AppContainer, navController: NavHostController = rememberNavController()) {
-    val start: Any = if (container.session.student != null) TopicsRoute else WelcomeRoute
+    val start: Any = when {
+        container.teacherSession.classroom != null -> TeacherTopicsRoute
+        container.session.student != null -> TopicsRoute
+        else -> WelcomeRoute
+    }
     NavHost(navController, startDestination = start) {
         composable<WelcomeRoute> {
             WelcomeScreen(
                 viewModel = viewModel { WelcomeViewModel(container.session) },
+                onTeacher = { navController.navigate(TeacherStartRoute) },
                 onStudent = { navController.navigate(JoinRoute) },
                 onDemoStarted = { navController.navigate(TopicsRoute) { popUpTo<WelcomeRoute> { inclusive = true } } },
             )
@@ -132,5 +155,6 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
                 onBack = navController::popBackStack,
             )
         }
+        teacherGraph(container, navController)
     }
 }
