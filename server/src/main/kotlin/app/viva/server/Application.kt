@@ -6,7 +6,10 @@ import app.viva.model.ErrorResponse
 import app.viva.model.HealthResponse
 import app.viva.model.VivaJson
 import app.viva.server.ai.AiServices
+import app.viva.server.ai.GeminiGrader
+import app.viva.server.ai.GroqTranscriber
 import app.viva.server.ai.MockAi
+import app.viva.server.ai.providerHttpClient
 import app.viva.server.pipeline.AttemptProcessor
 import app.viva.server.routes.ApiException
 import app.viva.server.routes.attemptRoutes
@@ -65,7 +68,18 @@ fun Application.module(config: ServerConfig = ServerConfig.fromEnv()) {
 
 private fun createAiServices(config: ServerConfig): AiServices = when (config.aiMode) {
     AiMode.MOCK -> MockAi(config.mockStepDelay).let { AiServices(transcriber = it, grader = it) }
-    AiMode.LIVE -> error("AI_MODE=live is not implemented yet. Run the server with AI_MODE=mock.")
+
+    AiMode.LIVE -> {
+        val missing = config.missingLiveSettings()
+        check(missing.isEmpty()) {
+            "AI_MODE=live needs ${missing.joinToString()}. Set them (see .env.example) or run with AI_MODE=mock."
+        }
+        val client = providerHttpClient()
+        AiServices(
+            transcriber = GroqTranscriber(client, apiKey = config.groqApiKey.orEmpty(), model = config.whisperModel),
+            grader = GeminiGrader(client, apiKey = config.geminiApiKey.orEmpty(), model = config.geminiModel.orEmpty()),
+        )
+    }
 }
 
 /** Attempts that were being processed when the server stopped can never finish, so they are marked FAILED. */

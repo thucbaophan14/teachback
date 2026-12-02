@@ -69,4 +69,14 @@ class FixturesAndConfigTest {
     fun unknownAiModeFailsFast() {
         assertFailsWith<IllegalStateException> { ServerConfig.fromEnv(mapOf("AI_MODE" to "fake")) }
     }
+
+    @Test
+    fun liveModeListsMissingSettings() {
+        assertEquals(
+            listOf("GROQ_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL"),
+            ServerConfig(aiMode = AiMode.LIVE).missingLiveSettings(),
+        )
+        val complete = ServerConfig(aiMode = AiMode.LIVE, groqApiKey = "g", geminiApiKey = "k", geminiModel = "m")
+        assertEquals(emptyList(), complete.missingLiveSettings())
+    }
 }

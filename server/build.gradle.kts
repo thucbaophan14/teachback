@@ -20,7 +20,10 @@ dependencies {
     implementation(libs.ktor.serverCallLogging)
     implementation(libs.ktor.serializationJson)
     implementation(libs.sqlite.jdbc)
+    implementation(libs.ktor.clientOkhttp)
+    implementation(libs.ktor.clientContentNegotiation)
     testImplementation(libs.ktor.serverTestHost)
-    testImplementation(libs.ktor.clientContentNegotiation)
+    testImplementation(libs.ktor.clientMock)
+    testImplementation(libs.kotlinx.coroutinesTest)
     testImplementation(libs.kotlin.testJunit)
 }

@@ -1,7 +1,10 @@
 package app.viva.server.pipeline
 
 import app.viva.grading.EvidenceValidator
+import app.viva.grading.alignedTo
 import app.viva.model.AttemptStatus
+import app.viva.model.Language
+import app.viva.server.ai.AiProviderException
 import app.viva.server.ai.AiServices
 import app.viva.server.storage.Repositories
 import kotlinx.coroutines.CancellationException
@@ -52,12 +55,25 @@ class AttemptProcessor(private val repos: Repositories, private val ai: AiServic
         val transcript = ai.transcriber.transcribe(repos.attempts.audioFile(attemptId), topic.language)
 
         repos.attempts.update(attemptId) { it.copy(status = AttemptStatus.GRADING, transcript = transcript) }
-        val review = EvidenceValidator.validate(ai.grader.grade(topic, transcript), transcript)
-        val followUp = ai.grader.followUpQuestion(topic, review)
+        val rawReview = ai.grader.grade(topic, transcript).alignedTo(topic.keyPoints, uncheckedFeedback(topic.language))
+        val review = EvidenceValidator.validate(rawReview, transcript)
+        val followUp = try {
+            ai.grader.followUpQuestion(topic, review)
+        } catch (e: AiProviderException) {
+            // The result is useful without a follow-up question, so this failure is not fatal.
+            log.warn("No follow-up question for attempt $attemptId", e)
+            null
+        }
 
         repos.attempts.update(attemptId) {
             it.copy(status = AttemptStatus.DONE, review = review, followUp = followUp)
         }
+    }
+
+    /** Feedback for a key point the model did not check; it becomes NEEDS_REVIEW. */
+    private fun uncheckedFeedback(language: Language): String = when (language) {
+        Language.EN -> "This point was not checked automatically. Your teacher will review it."
+        Language.VI -> "Ý này chưa được chấm tự động. Giáo viên sẽ xem lại."
     }
 
     companion object {

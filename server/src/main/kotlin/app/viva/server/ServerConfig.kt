@@ -19,6 +19,13 @@ data class ServerConfig(
     val mockStepDelay: Duration = DEFAULT_MOCK_STEP_DELAY,
     val seedDemoData: Boolean = true,
 ) {
+    /** Environment variables that live mode needs but are not set (SPEC 3.5). */
+    fun missingLiveSettings(): List<String> = listOfNotNull(
+        "GROQ_API_KEY".takeIf { groqApiKey.isNullOrBlank() },
+        "GEMINI_API_KEY".takeIf { geminiApiKey.isNullOrBlank() },
+        "GEMINI_MODEL".takeIf { geminiModel.isNullOrBlank() },
+    )
+
     companion object {
         const val DEFAULT_PORT = 8080
         const val DEFAULT_WHISPER_MODEL = "whisper-large-v3"

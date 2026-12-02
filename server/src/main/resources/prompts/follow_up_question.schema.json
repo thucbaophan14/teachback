@@ -1,0 +1,10 @@
+{
+  "type": "OBJECT",
+  "properties": {
+    "question": { "type": "STRING" },
+    "targetKeyPointId": { "type": "STRING", "nullable": true },
+    "targetAnalogyIndex": { "type": "INTEGER", "nullable": true }
+  },
+  "required": ["question"],
+  "propertyOrdering": ["question", "targetKeyPointId", "targetAnalogyIndex"]
+}

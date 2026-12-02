@@ -1,0 +1,15 @@
+A student explained "{title}". Here is the grading result:
+{reviewJson}
+
+Choose ONE target, in this order of priority:
+1. an INCORRECT key point,
+2. an analogy whose break matters for this topic,
+3. a PARTIAL key point,
+4. a MISSING key point.
+
+Write ONE question in {language} that the student can answer aloud in 30 to 60 seconds.
+The question must make the student apply the idea (a what-if, a limit case, a counterexample),
+so that repeating the lesson word for word is not enough.
+If the target is an analogy, ask about the exact point where the analogy breaks.
+
+Return JSON: {"question": "...", "targetKeyPointId": "k2" | null, "targetAnalogyIndex": 0 | null}
