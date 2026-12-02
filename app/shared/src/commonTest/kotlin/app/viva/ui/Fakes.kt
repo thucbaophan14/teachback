@@ -1,0 +1,87 @@
+package app.viva.ui
+
+import app.viva.api.VivaApiException
+import app.viva.api.VivaRepository
+import app.viva.model.Attempt
+import app.viva.model.AttemptStatus
+import app.viva.model.HealthResponse
+import app.viva.model.Student
+import app.viva.model.TopicForStudent
+import app.viva.platform.AppDirs
+import app.viva.platform.AudioRecorder
+import app.viva.platform.Recording
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.files.SystemTemporaryDirectory
+import kotlin.random.Random
+
+/** In-memory repository; each call can be scripted per test. */
+class FakeRepository : VivaRepository {
+    var joinResult: Result<Student> = Result.success(Student("st1", "c1", "An"))
+    var topics: List<TopicForStudent> = emptyList()
+    var attempts: List<Attempt> = emptyList()
+    val attemptStatuses = ArrayDeque<Attempt>()
+    var uploadError: VivaApiException? = null
+    val uploads = mutableListOf<ByteArray>()
+
+    override suspend fun health() = HealthResponse("ok", "mock")
+
+    override suspend fun joinClass(joinCode: String, displayName: String): Student = joinResult.getOrThrow()
+
+    override suspend fun studentTopics(classId: String) = topics
+
+    override suspend fun uploadAttempt(topicId: String, studentId: String, wav: ByteArray): Attempt {
+        uploadError?.let { throw it }
+        uploads += wav
+        return attempt("a1", AttemptStatus.UPLOADED)
+    }
+
+    override suspend fun attempt(attemptId: String): Attempt = attemptStatuses.removeFirst()
+
+    override suspend fun attemptAudio(attemptId: String) = ByteArray(0)
+
+    override suspend fun studentAttempts(studentId: String) = attempts
+}
+
+fun attempt(id: String, status: AttemptStatus, errorMessage: String? = null) = Attempt(
+    id = id,
+    topicId = "t1",
+    studentId = "st1",
+    durationMs = 30_000,
+    status = status,
+    errorMessage = errorMessage,
+    createdAt = 0,
+)
+
+class TempAppDirs : AppDirs {
+    override val cacheDir: String = Path(SystemTemporaryDirectory, "viva-test-${Random.nextLong()}").toString()
+}
+
+/** Records nothing; [stop] writes a tiny file at the path it was given. */
+class FakeRecorder : AudioRecorder {
+    var startError: IllegalStateException? = null
+    var started = false
+    var cancelled = false
+    private var path = ""
+
+    override val levels: Flow<Float> = emptyFlow()
+
+    override suspend fun start(outputPath: String) {
+        startError?.let { throw it }
+        path = outputPath
+        started = true
+    }
+
+    /** Writes a few bytes, so the view model has a file to upload. */
+    override suspend fun stop(): Recording {
+        SystemFileSystem.sink(Path(path)).buffered().use { it.write(byteArrayOf(1, 2, 3)) }
+        return Recording(path, durationMs = 0)
+    }
+
+    override fun cancel() {
+        cancelled = true
+    }
+}

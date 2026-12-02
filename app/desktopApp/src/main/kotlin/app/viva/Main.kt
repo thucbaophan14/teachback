@@ -3,11 +3,11 @@ package app.viva
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 
-fun main() = application {
-    Window(
-        onCloseRequest = ::exitApplication,
-        title = "Viva",
-    ) {
-        App()
+fun main() {
+    val container = createAppContainer()
+    application {
+        Window(onCloseRequest = ::exitApplication, title = "Viva") {
+            App(container)
+        }
     }
 }
