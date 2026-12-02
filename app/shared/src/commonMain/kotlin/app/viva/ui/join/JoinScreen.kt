@@ -1,30 +1,21 @@
 package app.viva.ui.join
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.viva.ui.common.ErrorCard
-import app.viva.ui.common.SmallSpinner
+import app.viva.ui.common.PageHeader
+import app.viva.ui.common.PrimaryButton
+import app.viva.ui.common.ScreenColumn
 import app.viva.ui.common.VivaScaffold
+import app.viva.ui.common.VivaTextField
 
 @Composable
 fun JoinScreen(viewModel: JoinViewModel, onJoined: () -> Unit, onBack: () -> Unit) {
@@ -32,46 +23,44 @@ fun JoinScreen(viewModel: JoinViewModel, onJoined: () -> Unit, onBack: () -> Uni
     LaunchedEffect(state.joined) { if (state.joined) onJoined() }
 
     VivaScaffold(title = "Join a class", onBack = onBack) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Column(Modifier.widthIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                OutlinedTextField(
-                    value = state.joinCode,
-                    onValueChange = viewModel::onJoinCodeChange,
-                    label = { Text("Join code from your teacher") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Characters,
-                        imeAction = ImeAction.Next,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = state.displayName,
-                    onValueChange = viewModel::onDisplayNameChange,
-                    label = { Text("Your name") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Done,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = state.serverUrl,
-                    onValueChange = viewModel::onServerUrlChange,
-                    label = { Text("Server address") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                state.error?.let { ErrorCard(it) }
-                Button(onClick = viewModel::onJoin, enabled = state.canJoin, modifier = Modifier.fillMaxWidth()) {
-                    if (state.isJoining) SmallSpinner() else Text("Join class")
-                }
-            }
+        ScreenColumn(padding) {
+            PageHeader(
+                eyebrow = "JOIN A CLASS",
+                title = "Your class code",
+                lead = "Your teacher gives you a six-letter code.",
+            )
+            VivaTextField(
+                value = state.joinCode,
+                onValueChange = viewModel::onJoinCodeChange,
+                label = "Join code",
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Characters,
+                    imeAction = ImeAction.Next,
+                ),
+            )
+            VivaTextField(
+                value = state.displayName,
+                onValueChange = viewModel::onDisplayNameChange,
+                label = "Your name",
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Done,
+                ),
+            )
+            VivaTextField(
+                value = state.serverUrl,
+                onValueChange = viewModel::onServerUrlChange,
+                label = "Server address",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            )
+            state.error?.let { ErrorCard(it) }
+            PrimaryButton(
+                text = "Join class",
+                onClick = viewModel::onJoin,
+                enabled = state.canJoin,
+                loading = state.isJoining,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
