@@ -1,0 +1,9 @@
+{
+  "keyPoints": [
+    { "statement": "Resistance is a measure of how much a component opposes the flow of electric current.", "commonMistakes": ["Resistance is the same thing as current"] },
+    { "statement": "Resistance equals voltage divided by current (R = V / I) and is measured in ohms.", "commonMistakes": ["R = V x I"] },
+    { "statement": "A longer wire has a higher resistance than a shorter wire of the same material and thickness.", "commonMistakes": [] },
+    { "statement": "A thicker wire has a lower resistance than a thinner wire of the same material and length.", "commonMistakes": ["A thicker wire has more resistance because there is more material"] },
+    { "statement": "The student clearly understands that heating a metal wire increases its resistance.", "commonMistakes": ["Heating a metal lowers its resistance"] }
+  ]
+}

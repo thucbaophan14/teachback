@@ -1,6 +1,8 @@
 package app.viva.server.ai
 
 import app.viva.model.FollowUp
+import app.viva.model.KeyPoint
+import app.viva.model.Language
 import app.viva.model.Review
 import app.viva.model.Topic
 import app.viva.model.Transcript
@@ -25,7 +27,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.longOrNull
 
 /**
- * Grading and follow-up questions with Claude, through the Anthropic Java SDK. The answer is
+ * Grading, follow-up questions and key-point extraction with Claude, through the Anthropic Java SDK. The answer is
  * constrained by the JSON schemas in `resources/prompts` (structured outputs). The model never
  * computes the score; shared code does (SPEC 5.1).
  */
@@ -60,6 +62,14 @@ class ClaudeGrader(private val client: AnthropicClient, private val model: Strin
         )
     }
 
+    override suspend fun extractKeyPoints(sourceText: String, language: Language): List<KeyPoint> {
+        val prompt = Prompts.render(
+            Prompts.template(EXTRACT),
+            mapOf("language" to language.promptName(), "sourceText" to sourceText),
+        )
+        return ask(prompt, EXTRACT, OutputConfig.Effort.MEDIUM, ExtractedKeyPoints.serializer()).asKeyPoints
+    }
+
     private suspend fun <T> ask(
         prompt: String,
         name: String,
@@ -89,6 +99,7 @@ class ClaudeGrader(private val client: AnthropicClient, private val model: Strin
         private const val PROVIDER = "Claude"
         private const val GRADE = "grade_explanation"
         private const val FOLLOW_UP = "follow_up_question"
+        private const val EXTRACT = "extract_key_points"
         private const val MAX_TOKENS = 16_000L
 
         /** The SDK retries 429, 5xx and connection errors with backoff; one more try than its default. */

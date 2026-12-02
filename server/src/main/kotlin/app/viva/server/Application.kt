@@ -14,6 +14,8 @@ import app.viva.server.pipeline.AttemptProcessor
 import app.viva.server.routes.ApiException
 import app.viva.server.routes.attemptRoutes
 import app.viva.server.routes.classRoutes
+import app.viva.server.routes.reviewRoutes
+import app.viva.server.routes.topicRoutes
 import app.viva.server.storage.Repositories
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
@@ -62,6 +64,8 @@ fun Application.module(config: ServerConfig = ServerConfig.fromEnv()) {
             get("/health") { call.respond(HealthResponse(status = "ok", aiMode = config.aiMode.name.lowercase())) }
             classRoutes(repos)
             attemptRoutes(repos, processor)
+            topicRoutes(repos, ai.grader)
+            reviewRoutes(repos)
         }
     }
 }

@@ -21,6 +21,13 @@ class ClassRepository(private val db: Database) {
     fun teacherToken(classId: String): String? =
         db.querySingle("SELECT teacher_token FROM classes WHERE id = ?", classId) { it.getString("teacher_token") }
 
+    /** The class a teacher token belongs to, or `null` for an unknown token. */
+    fun classIdForToken(token: String): String? =
+        db.querySingle("SELECT id FROM classes WHERE teacher_token = ?", token) { it.getString("id") }
+
+    fun studentsInClass(classId: String): List<Student> =
+        db.query("SELECT * FROM students WHERE class_id = ?", classId) { it.toStudent() }
+
     fun insertStudent(student: Student) = db.update(
         "INSERT INTO students (id, class_id, display_name) VALUES (?, ?, ?)",
         student.id,
@@ -28,9 +35,10 @@ class ClassRepository(private val db: Database) {
         student.displayName,
     )
 
-    fun studentById(id: String): Student? = db.querySingle("SELECT * FROM students WHERE id = ?", id) {
-        Student(id = it.getString("id"), classId = it.getString("class_id"), displayName = it.getString("display_name"))
-    }
+    fun studentById(id: String): Student? = db.querySingle("SELECT * FROM students WHERE id = ?", id) { it.toStudent() }
+
+    private fun ResultSet.toStudent() =
+        Student(id = getString("id"), classId = getString("class_id"), displayName = getString("display_name"))
 
     private fun ResultSet.toClassroom() =
         Classroom(id = getString("id"), name = getString("name"), joinCode = getString("join_code"))

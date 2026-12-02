@@ -1,5 +1,6 @@
 package app.viva
 
+import app.viva.api.ApiHttp
 import app.viva.api.VivaApiClient
 import app.viva.api.VivaRepository
 import app.viva.api.createHttpClientEngine
@@ -28,7 +29,8 @@ class AppContainer(
     val micPermission: MicPermission,
 ) {
     val session = StudentSession(settings)
-    private val apiClient = VivaApiClient(engine) { session.serverUrl }
+    private val http = ApiHttp(engine, serverUrl = { session.serverUrl }, teacherToken = { null })
+    private val apiClient = VivaApiClient(http)
     private val demoRepository = DemoRepository(loadTopics = ::loadDemoTopics)
 
     /** The demo repository in demo mode, else the server. Screens never know which one they use. */

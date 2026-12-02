@@ -14,8 +14,12 @@ data class CreatedClassroom(val classroom: Classroom, val teacherToken: String)
 @Serializable
 data class JoinClassRequest(val joinCode: String, val displayName: String)
 
+/** Teacher override of one key point (SPEC 7). A `null` verdict removes the override. */
 @Serializable
-data class OverrideRequest(val verdict: Verdict, val note: String? = null)
+data class OverrideRequest(val verdict: Verdict?, val note: String? = null)
+
+@Serializable
+data class ExtractKeyPointsRequest(val sourceText: String, val language: Language)
 
 @Serializable
 data class HealthResponse(val status: String, val aiMode: String)

@@ -26,6 +26,9 @@ class AttemptRepository(private val db: Database, val audioDir: File) {
             it.toAttempt()
         }
 
+    /** Attempts for one topic. The topic id lives in the JSON, which is fine at classroom scale. */
+    fun byTopic(topicId: String): List<Attempt> = all().filter { it.topicId == topicId }
+
     fun all(): List<Attempt> = db.query("SELECT json FROM attempts") { it.toAttempt() }
 
     /** Applies [change] to the stored attempt and saves it atomically. Returns the new value. */

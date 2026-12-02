@@ -1,9 +1,11 @@
 package app.viva.api
 
+import app.viva.model.ApiPaths
 import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
 import app.viva.model.ErrorResponse
 import app.viva.model.Student
+import app.viva.model.Verdict
 import app.viva.model.VivaJson
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -27,12 +29,21 @@ class VivaApiClientTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
     private val requests = mutableListOf<HttpRequestData>()
 
-    private fun client(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) = VivaApiClient(
-        MockEngine { request ->
-            requests += request
-            handler(request)
-        },
-    ) { "http://server:8080/" }
+    private fun http(token: String?, handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
+        ApiHttp(
+            MockEngine { request ->
+                requests += request
+                handler(request)
+            },
+            serverUrl = { "http://server:8080/" },
+            teacherToken = { token },
+        )
+
+    private fun client(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
+        VivaApiClient(http(token = null, handler))
+
+    private fun teacher(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
+        TeacherApiClient(http(token = "secret", handler))
 
     private inline fun <reified T> MockRequestHandleScope.json(body: T, status: HttpStatusCode = HttpStatusCode.OK) =
         respond(VivaJson.encodeToString(body), status, jsonHeaders)
@@ -87,5 +98,29 @@ class VivaApiClientTest {
         val bytes = client { respond(byteArrayOf(9, 8, 7), HttpStatusCode.OK) }.attemptAudio("a1")
         assertEquals(listOf<Byte>(9, 8, 7), bytes.toList())
         assertEquals("http://server:8080/api/v1/attempts/a1/audio", requests.single().url.toString())
+    }
+
+    @Test
+    fun teacherTokenIsSentWhenSet() = runTest {
+        val api = teacher { respond("{\"message\": \"x\"}", HttpStatusCode.BadRequest, jsonHeaders) }
+        assertFailsWith<VivaApiException> { api.publishTopic("t1") }
+        assertEquals("secret", requests.single().headers[ApiPaths.TEACHER_TOKEN_HEADER])
+        assertEquals("http://server:8080/api/v1/topics/t1/publish", requests.single().url.toString())
+    }
+
+    @Test
+    fun overrideIsAPatchWithTheVerdict() = runTest {
+        val attempt = Attempt("a1", "t1", "st1", 30_000, AttemptStatus.DONE, createdAt = 1)
+        teacher { json(attempt) }.overridePoint("a1", "k2", Verdict.COVERED, "ok")
+        val request = requests.single()
+        assertEquals(HttpMethod.Patch, request.method)
+        assertEquals("http://server:8080/api/v1/attempts/a1/points/k2", request.url.toString())
+        assertTrue("COVERED" in (request.body as io.ktor.http.content.TextContent).text)
+    }
+
+    @Test
+    fun studentCallsSendNoToken() = runTest {
+        client { json(Student("st1", "c1", "An")) }.joinClass("PHYS26", "An")
+        assertEquals(null, requests.single().headers[ApiPaths.TEACHER_TOKEN_HEADER])
     }
 }

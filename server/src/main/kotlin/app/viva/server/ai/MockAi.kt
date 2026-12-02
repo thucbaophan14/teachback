@@ -1,6 +1,7 @@
 package app.viva.server.ai
 
 import app.viva.model.FollowUp
+import app.viva.model.KeyPoint
 import app.viva.model.Language
 import app.viva.model.Review
 import app.viva.model.Topic
@@ -12,7 +13,7 @@ import java.io.File
 import kotlin.time.Duration
 
 /**
- * Mock AI (SPEC 8.5): returns fixtures after [stepDelay], whatever the audio says.
+ * Mock AI (SPEC 8.5): returns fixtures, including suggested key points, after [stepDelay], whatever the audio says.
  * The fixture review is written for the seeded "Electric resistance" topic. For other topics,
  * its point results are mapped onto the topic's key points by position.
  */
@@ -22,6 +23,7 @@ class MockAi(private val stepDelay: Duration) :
     private val transcript = fixture("transcript.json", Transcript.serializer())
     private val review = fixture("review.json", Review.serializer())
     private val followUp = fixture("follow_up.json", FollowUp.serializer())
+    private val keyPoints = fixture("key_points.json", ExtractedKeyPoints.serializer())
 
     override suspend fun transcribe(audio: File, language: Language): Transcript {
         delay(stepDelay)
@@ -43,6 +45,11 @@ class MockAi(private val stepDelay: Duration) :
         } else {
             followUp.copy(targetKeyPointId = null)
         }
+    }
+
+    override suspend fun extractKeyPoints(sourceText: String, language: Language): List<KeyPoint> {
+        delay(stepDelay)
+        return keyPoints.asKeyPoints
     }
 
     private fun <T> fixture(name: String, serializer: KSerializer<T>): T {

@@ -1,0 +1,15 @@
+You help a teacher turn lecture notes into a checklist for grading a student's spoken explanation.
+
+Read the source text and write 5 to 8 key points.
+Each key point must be ONE factual claim that a listener can check with yes/no from a transcript
+("The student said that momentum is conserved only when the net external force is zero").
+Do not use evaluative words such as understand, deeply, clearly, appreciate.
+For each key point, list up to 2 common mistakes students make about it.
+Write in the same language as the source text ({language}).
+
+Source text:
+"""
+{sourceText}
+"""
+
+Return JSON: {"keyPoints": [{"statement": "...", "commonMistakes": ["..."]}]}

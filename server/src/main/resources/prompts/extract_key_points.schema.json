@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "keyPoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "statement": { "type": "string" },
+          "commonMistakes": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["statement", "commonMistakes"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["keyPoints"],
+  "additionalProperties": false
+}

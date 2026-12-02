@@ -50,4 +50,6 @@ data class TopicSummary(
     val misconceptions: List<MisconceptionStat>,
     /** One row per student, latest attempt. */
     val matrix: List<StudentRow>,
+    /** Average score of the latest attempts, `null` before anyone was graded. */
+    val averageScore: Int? = null,
 )

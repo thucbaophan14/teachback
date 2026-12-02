@@ -1,6 +1,7 @@
 package app.viva.server.ai
 
 import app.viva.model.FollowUp
+import app.viva.model.KeyPoint
 import app.viva.model.Language
 import app.viva.model.Review
 import app.viva.model.Topic
@@ -18,6 +19,9 @@ interface Grader {
     suspend fun grade(topic: Topic, transcript: Transcript): Review
 
     suspend fun followUpQuestion(topic: Topic, review: Review): FollowUp
+
+    /** Suggested key points for a source text, without ids (SPEC 8.1). The teacher edits them. */
+    suspend fun extractKeyPoints(sourceText: String, language: Language): List<KeyPoint>
 }
 
 class AiServices(val transcriber: Transcriber, val grader: Grader)
