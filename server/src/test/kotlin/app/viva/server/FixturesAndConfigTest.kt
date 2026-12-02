@@ -58,11 +58,11 @@ class FixturesAndConfigTest {
     @Test
     fun configReadsEnvironment() {
         val config = ServerConfig.fromEnv(
-            mapOf("AI_MODE" to "LIVE", "PORT" to "9000", "DATA_DIR" to "/tmp/v", "GEMINI_MODEL" to "m"),
+            mapOf("AI_MODE" to "LIVE", "PORT" to "9000", "DATA_DIR" to "/tmp/v", "CLAUDE_MODEL" to "m"),
         )
         assertEquals(AiMode.LIVE, config.aiMode)
         assertEquals(9000, config.port)
-        assertEquals("m", config.geminiModel)
+        assertEquals("m", config.claudeModel)
     }
 
     @Test
@@ -73,10 +73,10 @@ class FixturesAndConfigTest {
     @Test
     fun liveModeListsMissingSettings() {
         assertEquals(
-            listOf("GROQ_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL"),
+            listOf("GROQ_API_KEY", "ANTHROPIC_API_KEY", "CLAUDE_MODEL"),
             ServerConfig(aiMode = AiMode.LIVE).missingLiveSettings(),
         )
-        val complete = ServerConfig(aiMode = AiMode.LIVE, groqApiKey = "g", geminiApiKey = "k", geminiModel = "m")
+        val complete = ServerConfig(aiMode = AiMode.LIVE, groqApiKey = "g", anthropicApiKey = "k", claudeModel = "m")
         assertEquals(emptyList(), complete.missingLiveSettings())
     }
 }

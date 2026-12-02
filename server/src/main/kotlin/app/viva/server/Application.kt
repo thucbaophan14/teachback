@@ -6,7 +6,7 @@ import app.viva.model.ErrorResponse
 import app.viva.model.HealthResponse
 import app.viva.model.VivaJson
 import app.viva.server.ai.AiServices
-import app.viva.server.ai.GeminiGrader
+import app.viva.server.ai.ClaudeGrader
 import app.viva.server.ai.GroqTranscriber
 import app.viva.server.ai.MockAi
 import app.viva.server.ai.providerHttpClient
@@ -77,7 +77,10 @@ private fun createAiServices(config: ServerConfig): AiServices = when (config.ai
         val client = providerHttpClient()
         AiServices(
             transcriber = GroqTranscriber(client, apiKey = config.groqApiKey.orEmpty(), model = config.whisperModel),
-            grader = GeminiGrader(client, apiKey = config.geminiApiKey.orEmpty(), model = config.geminiModel.orEmpty()),
+            grader = ClaudeGrader(
+                client = ClaudeGrader.createClient(apiKey = config.anthropicApiKey.orEmpty()),
+                model = config.claudeModel.orEmpty(),
+            ),
         )
     }
 }

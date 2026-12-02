@@ -12,7 +12,7 @@ fun interface Transcriber {
     suspend fun transcribe(audio: File, language: Language): Transcript
 }
 
-/** Grading and follow-up questions (Gemini in live mode, SPEC 3.4). */
+/** Grading and follow-up questions (Claude in live mode, SPEC 3.4). */
 interface Grader {
     /** Returns the raw review from the model. It is validated and scored by shared code afterwards. */
     suspend fun grade(topic: Topic, transcript: Transcript): Review

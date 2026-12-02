@@ -52,7 +52,7 @@ private class Recorder {
     )
 }
 
-private val topic = Topic(
+internal val topic = Topic(
     id = "t1",
     classId = "c1",
     title = "Electric resistance",
@@ -61,22 +61,12 @@ private val topic = Topic(
     keyPoints = listOf(KeyPoint("k1", "Resistance opposes current.", listOf("Resistance uses up current"))),
 )
 
-private val transcript = Transcript(
+internal val transcript = Transcript(
     listOf(
         Segment("s0", 0, 4_000, "Resistance opposes the current.", lowConfidence = false),
         Segment("s1", 4_000, 9_500, "um like a dam", lowConfidence = true),
     ),
 )
-
-/** A Gemini answer whose only part is [json]. */
-private fun geminiAnswer(json: String): String = buildJsonObject {
-    putJsonArray("candidates") {
-        addJsonObject {
-            putJsonObject("content") { putJsonArray("parts") { addJsonObject { put("text", json) } } }
-            put("finishReason", "STOP")
-        }
-    }
-}.toString()
 
 class PromptsTest {
     @Test
@@ -102,7 +92,7 @@ class PromptsTest {
     @Test
     fun everyPromptHasItsSchemaAndNoLeftoverPlaceholders() {
         listOf("grade_explanation", "follow_up_question").forEach { name ->
-            assertEquals("OBJECT", Prompts.schema(name).jsonObject["type"]?.jsonPrimitive?.content)
+            assertEquals("object", Prompts.schema(name).jsonObject["type"]?.jsonPrimitive?.content)
             val rendered = Prompts.render(
                 Prompts.template(name),
                 mapOf("title" to "", "language" to "", "keyPoints" to "", "segments" to "", "reviewJson" to ""),
@@ -176,85 +166,5 @@ class GroqTranscriberTest {
             GroqTranscriber(client, "key", "m", "http://groq").transcribe(audio, Language.EN)
         }
         assertTrue(error.message.orEmpty().contains("401"))
-    }
-}
-
-class GeminiGraderTest {
-    private val reviewJson = """
-        {"pointResults": [{"keyPointId": "k1", "verdict": "COVERED",
-          "evidence": [{"segmentId": "s0", "quote": "Resistance opposes the current"}],
-          "feedback": "You said it."}],
-         "analogies": [{"quote": "like a dam", "segmentId": "s1",
-          "mappings": [{"analogyElement": "dam", "conceptElement": "resistor", "correct": true}],
-          "breakMatters": false}],
-         "summary": "Good start."}
-    """.trimIndent()
-
-    @Test
-    fun gradeSendsPromptSchemaAndZeroTemperature() = runTest {
-        val recorder = Recorder()
-        val client = recorder.client { respond(geminiAnswer(reviewJson), HttpStatusCode.OK, JsonHeaders) }
-
-        val review = GeminiGrader(
-            client,
-            apiKey = "key",
-            model = "flash-x",
-            baseUrl = "http://gemini",
-        ).grade(topic, transcript)
-
-        val request = recorder.requests.single()
-        assertEquals("http://gemini/models/flash-x:generateContent", request.url.toString())
-        assertEquals("key", request.headers["x-goog-api-key"])
-        val sent = VivaJson.parseToJsonElement(
-            (request.body as TextContent).text,
-        ).jsonObject
-        val prompt = sent["contents"]!!.jsonArray[0].jsonObject["parts"]!!.jsonArray[0].jsonObject["text"]!!
-            .jsonPrimitive.content
-        assertTrue("[k1] Resistance opposes current. | common mistakes: Resistance uses up current" in prompt)
-        assertTrue("[s1 00:04-00:09] um like a dam [low-confidence]" in prompt)
-        val config = sent["generationConfig"] as JsonObject
-        assertEquals("0.0", config["temperature"]!!.jsonPrimitive.content)
-        assertEquals("application/json", config["responseMimeType"]!!.jsonPrimitive.content)
-
-        assertEquals(Verdict.COVERED, review.pointResults.single().verdict)
-        assertNull(review.analogies.single().breaksDownAt)
-        assertEquals(0, review.scorePercent)
-    }
-
-    @Test
-    fun followUpDropsTargetsThatDoNotExist() = runTest {
-        val answer = """
-            {"question": "What if the wire is twice as long?", "targetKeyPointId": "k9", "targetAnalogyIndex": 3}
-        """.trimIndent()
-        val client = Recorder().client { respond(geminiAnswer(answer), HttpStatusCode.OK, JsonHeaders) }
-        val review = Review(
-            pointResults = emptyList(),
-            analogies = listOf(AnalogyCheck("q", "s1", 0, listOf(Mapping("a", "b", true)), null, false, null)),
-            summary = "",
-        )
-
-        val followUp = GeminiGrader(client, "key", "m", "http://gemini").followUpQuestion(topic, review)
-
-        assertEquals("What if the wire is twice as long?", followUp.question)
-        assertNull(followUp.targetKeyPointId)
-        assertNull(followUp.targetAnalogyIndex)
-    }
-
-    @Test
-    fun blockedAnswerBecomesProviderException() = runTest {
-        val client = Recorder().client {
-            respond("""{"candidates": [{"finishReason": "SAFETY"}]}""", HttpStatusCode.OK, JsonHeaders)
-        }
-        assertFailsWith<AiProviderException> {
-            GeminiGrader(client, "key", "m", "http://gemini").grade(topic, transcript)
-        }
-    }
-
-    @Test
-    fun malformedJsonBecomesProviderException() = runTest {
-        val client = Recorder().client { respond(geminiAnswer("""{"summary": 1}"""), HttpStatusCode.OK, JsonHeaders) }
-        assertFailsWith<AiProviderException> {
-            GeminiGrader(client, "key", "m", "http://gemini").grade(topic, transcript)
-        }
     }
 }

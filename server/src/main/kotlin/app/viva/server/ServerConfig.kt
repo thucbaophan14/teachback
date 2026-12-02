@@ -12,8 +12,8 @@ data class ServerConfig(
     val port: Int = DEFAULT_PORT,
     val dataDir: File = File("./data"),
     val groqApiKey: String? = null,
-    val geminiApiKey: String? = null,
-    val geminiModel: String? = null,
+    val anthropicApiKey: String? = null,
+    val claudeModel: String? = null,
     val whisperModel: String = DEFAULT_WHISPER_MODEL,
     /** Delay per pipeline step in mock mode (SPEC 8.5). */
     val mockStepDelay: Duration = DEFAULT_MOCK_STEP_DELAY,
@@ -22,8 +22,8 @@ data class ServerConfig(
     /** Environment variables that live mode needs but are not set (SPEC 3.5). */
     fun missingLiveSettings(): List<String> = listOfNotNull(
         "GROQ_API_KEY".takeIf { groqApiKey.isNullOrBlank() },
-        "GEMINI_API_KEY".takeIf { geminiApiKey.isNullOrBlank() },
-        "GEMINI_MODEL".takeIf { geminiModel.isNullOrBlank() },
+        "ANTHROPIC_API_KEY".takeIf { anthropicApiKey.isNullOrBlank() },
+        "CLAUDE_MODEL".takeIf { claudeModel.isNullOrBlank() },
     )
 
     companion object {
@@ -42,8 +42,8 @@ data class ServerConfig(
                 port = env["PORT"]?.toIntOrNull() ?: DEFAULT_PORT,
                 dataDir = File(env["DATA_DIR"] ?: "./data"),
                 groqApiKey = env["GROQ_API_KEY"],
-                geminiApiKey = env["GEMINI_API_KEY"],
-                geminiModel = env["GEMINI_MODEL"],
+                anthropicApiKey = env["ANTHROPIC_API_KEY"],
+                claudeModel = env["CLAUDE_MODEL"],
                 whisperModel = env["WHISPER_MODEL"] ?: DEFAULT_WHISPER_MODEL,
             )
         }

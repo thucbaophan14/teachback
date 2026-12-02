@@ -1,62 +1,140 @@
 {
-  "type": "OBJECT",
+  "type": "object",
   "properties": {
     "pointResults": {
-      "type": "ARRAY",
+      "type": "array",
       "items": {
-        "type": "OBJECT",
+        "type": "object",
         "properties": {
-          "keyPointId": { "type": "STRING" },
-          "verdict": { "type": "STRING", "enum": ["COVERED", "PARTIAL", "MISSING", "INCORRECT"] },
+          "keyPointId": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "COVERED",
+              "PARTIAL",
+              "MISSING",
+              "INCORRECT"
+            ]
+          },
           "evidence": {
-            "type": "ARRAY",
+            "type": "array",
             "items": {
-              "type": "OBJECT",
+              "type": "object",
               "properties": {
-                "segmentId": { "type": "STRING" },
-                "quote": { "type": "STRING" }
+                "segmentId": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                }
               },
-              "required": ["segmentId", "quote"],
-              "propertyOrdering": ["segmentId", "quote"]
+              "required": [
+                "segmentId",
+                "quote"
+              ],
+              "additionalProperties": false
             }
           },
-          "feedback": { "type": "STRING" }
+          "feedback": {
+            "type": "string"
+          }
         },
-        "required": ["keyPointId", "verdict", "evidence", "feedback"],
-        "propertyOrdering": ["keyPointId", "verdict", "evidence", "feedback"]
+        "required": [
+          "keyPointId",
+          "verdict",
+          "evidence",
+          "feedback"
+        ],
+        "additionalProperties": false
       }
     },
     "analogies": {
-      "type": "ARRAY",
+      "type": "array",
       "items": {
-        "type": "OBJECT",
+        "type": "object",
         "properties": {
-          "quote": { "type": "STRING" },
-          "segmentId": { "type": "STRING" },
+          "quote": {
+            "type": "string"
+          },
+          "segmentId": {
+            "type": "string"
+          },
           "mappings": {
-            "type": "ARRAY",
+            "type": "array",
             "items": {
-              "type": "OBJECT",
+              "type": "object",
               "properties": {
-                "analogyElement": { "type": "STRING" },
-                "conceptElement": { "type": "STRING" },
-                "correct": { "type": "BOOLEAN" },
-                "note": { "type": "STRING", "nullable": true }
+                "analogyElement": {
+                  "type": "string"
+                },
+                "conceptElement": {
+                  "type": "string"
+                },
+                "correct": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
               },
-              "required": ["analogyElement", "conceptElement", "correct"],
-              "propertyOrdering": ["analogyElement", "conceptElement", "correct", "note"]
+              "required": [
+                "analogyElement",
+                "conceptElement",
+                "correct"
+              ],
+              "additionalProperties": false
             }
           },
-          "breaksDownAt": { "type": "STRING", "nullable": true },
-          "breakMatters": { "type": "BOOLEAN" },
-          "revealedMisconception": { "type": "STRING", "nullable": true }
+          "breaksDownAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "breakMatters": {
+            "type": "boolean"
+          },
+          "revealedMisconception": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         },
-        "required": ["quote", "segmentId", "mappings", "breakMatters"],
-        "propertyOrdering": ["quote", "segmentId", "mappings", "breaksDownAt", "breakMatters", "revealedMisconception"]
+        "required": [
+          "quote",
+          "segmentId",
+          "mappings",
+          "breakMatters"
+        ],
+        "additionalProperties": false
       }
     },
-    "summary": { "type": "STRING" }
+    "summary": {
+      "type": "string"
+    }
   },
-  "required": ["pointResults", "analogies", "summary"],
-  "propertyOrdering": ["pointResults", "analogies", "summary"]
+  "required": [
+    "pointResults",
+    "analogies",
+    "summary"
+  ],
+  "additionalProperties": false
 }

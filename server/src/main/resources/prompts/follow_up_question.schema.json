@@ -1,10 +1,32 @@
 {
-  "type": "OBJECT",
+  "type": "object",
   "properties": {
-    "question": { "type": "STRING" },
-    "targetKeyPointId": { "type": "STRING", "nullable": true },
-    "targetAnalogyIndex": { "type": "INTEGER", "nullable": true }
+    "question": {
+      "type": "string"
+    },
+    "targetKeyPointId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "targetAnalogyIndex": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
   },
-  "required": ["question"],
-  "propertyOrdering": ["question", "targetKeyPointId", "targetAnalogyIndex"]
+  "required": [
+    "question"
+  ],
+  "additionalProperties": false
 }

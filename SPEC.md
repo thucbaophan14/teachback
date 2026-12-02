@@ -66,7 +66,7 @@ viva/
 │                  platform audio recorder/player implementations
 ├── iosApp/        Xcode wrapper project for the iOS app
 └── server/        Ktor server (JVM), depends on :shared
-                   REST routes, SQLite storage, Whisper + Gemini clients, mock mode
+                   REST routes, SQLite storage, Whisper + Claude clients, mock mode
 ```
 
 Generate the skeleton with the official Kotlin Multiplatform wizard (kmp.jetbrains.com) with targets Android, iOS (shared UI), Desktop and Server. Use the latest stable versions the wizard produces; do not pin older versions.
@@ -130,10 +130,10 @@ All processing runs inside the server process. Use a `Channel`-based worker with
 POST /attempts (WAV)
   → status UPLOADED, save file
   → TRANSCRIBING: Groq Whisper → Transcript (segments + low-confidence flags)
-  → GRADING: Gemini → raw review JSON
+  → GRADING: Claude → raw review JSON
   → validate evidence quotes against transcript (shared code, 5.2)
   → compute score (shared code, 5.1)
-  → generate follow-up question (Gemini)
+  → generate follow-up question (Claude)
   → status DONE
 any failure → status FAILED with a user-readable message
 ```
@@ -145,7 +145,7 @@ On HTTP 429 from either provider: retry with exponential backoff (2 s, 4 s, 8 s)
 | Step | Provider | Notes |
 |---|---|---|
 | Transcription | Groq, model `whisper-large-v3` | `POST https://api.groq.com/openai/v1/audio/transcriptions`, multipart: `file`, `model`, `language` (`en`/`vi`), `response_format=verbose_json`. Use segment `start`, `end`, `text`, `avg_logprob`, `no_speech_prob` |
-| Grading, key-point extraction, follow-up | Gemini API, a Flash model | `generateContent` with `responseMimeType: application/json` and a `responseSchema`; temperature 0 for grading |
+| Grading, key-point extraction, follow-up | Claude (Anthropic API, official Java SDK) | Messages API with structured outputs (`output_config.format` with a JSON schema); effort `high` for grading, `medium` for the follow-up question. Current Claude models reject `temperature`, so effort replaces "temperature 0" |
 
 A segment is **low-confidence** when `avg_logprob < -1.0` or `no_speech_prob > 0.5`. Make both thresholds constants in shared code.
 
@@ -157,10 +157,10 @@ Server environment variables:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `AI_MODE` | `mock` | `live` calls Groq/Gemini; `mock` returns fixtures so the server runs with no keys |
+| `AI_MODE` | `mock` | `live` calls Groq/Claude; `mock` returns fixtures so the server runs with no keys |
 | `GROQ_API_KEY` | – | required in `live` |
-| `GEMINI_API_KEY` | – | required in `live` |
-| `GEMINI_MODEL` | – | required in `live`; a current Flash model id from ai.google.dev |
+| `ANTHROPIC_API_KEY` | – | required in `live` |
+| `CLAUDE_MODEL` | – | required in `live`; a current Claude model id, e.g. `claude-opus-5-5` |
 | `WHISPER_MODEL` | `whisper-large-v3` | |
 | `PORT` | `8080` | |
 | `DATA_DIR` | `./data` | SQLite file and audio files |
@@ -502,7 +502,7 @@ In `AI_MODE=mock` the server returns fixtures from `server/src/main/resources/fi
 - No passwords. A student is identified by the id returned from `/classes/join`, stored in local settings. A teacher is identified by a `teacherToken` returned from `POST /classes` and sent as a header on teacher routes. State this limitation in the README.
 - Student-facing topic responses must not include `keyPoints` or `sourceText`. Use a separate DTO `TopicForStudent(id, title, language, timeLimitSec, warnAtSec, mode)`.
 - API keys live only in server environment variables; never commit them. Add `.env` to `.gitignore` and provide `.env.example`.
-- README note: the Gemini free tier may use submitted content to improve Google products, so the demo uses the author's own voice, not real students.
+- README note: recordings and transcripts are sent to Groq and Anthropic in live mode, so the demo uses the author's own voice, not real students.
 
 ---
 
@@ -543,7 +543,7 @@ The contest requires clear install instructions for every target. README section
 2. Screenshots: iOS student result, desktop teacher dashboard, Android recording.
 3. **Quick try (2 minutes)**: run the desktop app, choose Try the demo. `./gradlew :composeApp:run`.
 4. Run each target: Android (Android Studio or `./gradlew :composeApp:installDebug`), iOS (open `iosApp/iosApp.xcodeproj` in Xcode, pick an iOS simulator, Run), Desktop.
-5. Run the server: mock mode with no keys (`./gradlew :server:run`), live mode with `.env` (`GROQ_API_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_MODE=live`). Where to get each free key.
+5. Run the server: mock mode with no keys (`./gradlew :server:run`), live mode with `.env` (`GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `AI_MODE=live`). Where to get each key.
 6. How it works: architecture diagram, what is shared, the platform-specific table from 3.2, the code-sharing table from 11.
 7. How grading stays honest: evidence quotes, validation, low-confidence handling, teacher override. Include the accuracy test result (AI vs. teacher agreement on 20 recordings).
 8. Limitations and future work (no real auth, single server, IELTS-style language practice as a future mode).
@@ -557,7 +557,7 @@ The contest requires clear install instructions for every target. README section
 |---|---|---|
 | M0 Setup | Nov 16–17 | Wizard skeleton builds on all 4 targets; ktlint, detekt, CI green; shared models compile |
 | M1 Student flow | Nov 18–24 | On iOS simulator and desktop: join class → record → server (mock and live) → result screen with key-point cards and evidence playback. Shared logic 5.1, 5.2, 5.5 with tests. Key points for the test topic hand-written in a seed file |
-| M2 Teacher flow + Android | Nov 25–Dec 1 | Topic editor with extraction and lint; publish; topic dashboard with matrix and top misses; attempt detail with override. Android recorder/player/permission. Analogy card. Author has run live mode on 10 real recordings (EN + VI) to confirm Whisper + Gemini quality |
+| M2 Teacher flow + Android | Nov 25–Dec 1 | Topic editor with extraction and lint; publish; topic dashboard with matrix and top misses; attempt detail with override. Android recorder/player/permission. Analogy card. Author has run live mode on 10 real recordings (EN + VI) to confirm Whisper + Claude quality |
 | M3 Follow-up + demo mode | Dec 2–5 | Follow-up question and answer grading; demo mode on all platforms with bundled samples; empty, loading and error states on every screen |
 | M4 Submission | Dec 6–7 | README complete; fresh clone builds on a second machine following only the README; 3–5 min screencast; 300-word essay; LICENSE; submitted on Dec 7 Vietnam time (well before the CET deadline) |
 

@@ -21,6 +21,7 @@ dependencies {
     implementation(libs.ktor.serializationJson)
     implementation(libs.sqlite.jdbc)
     implementation(libs.ktor.clientOkhttp)
+    implementation(libs.anthropic.java)
     implementation(libs.ktor.clientContentNegotiation)
     testImplementation(libs.ktor.serverTestHost)
     testImplementation(libs.ktor.clientMock)
