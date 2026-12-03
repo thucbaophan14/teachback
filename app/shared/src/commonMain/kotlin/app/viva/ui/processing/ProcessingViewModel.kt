@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.viva.api.VivaApiException
 import app.viva.api.VivaRepository
+import app.viva.data.StudentSession
 import app.viva.model.AttemptStatus
 import app.viva.student.ProcessingStep
+import app.viva.student.SelfEstimate
 import app.viva.student.StepState
 import app.viva.student.processingSteps
 import kotlinx.coroutines.Job
@@ -22,12 +24,26 @@ data class ProcessingUiState(
     val connectionError: String? = null,
     /** The server gave up on this attempt; the student has to record again. */
     val failure: String? = null,
-    val done: Boolean = false,
-)
+    /** The attempt is graded. */
+    val isGraded: Boolean = false,
+    /** The student's guess of their result (SPEC 5.9), asked while waiting. */
+    val estimate: SelfEstimate? = null,
+    val estimateSkipped: Boolean = false,
+) {
+    /** Show the result once it is graded and the student has guessed or skipped, so the guess comes first. */
+    val done: Boolean get() = isGraded && (estimate != null || estimateSkipped)
+}
 
-/** Polls the attempt every 2 seconds until it is graded or failed (SPEC 6.2). */
-class ProcessingViewModel(private val attemptId: String, private val repository: VivaRepository) : ViewModel() {
-    private val mutableState = MutableStateFlow(ProcessingUiState())
+/**
+ * Polls the attempt every 2 seconds until it is graded or failed (SPEC 6.2). Meanwhile the student guesses
+ * how much they got right; the guess is kept on the device and compared with the score (SPEC 5.9).
+ */
+class ProcessingViewModel(
+    private val attemptId: String,
+    private val repository: VivaRepository,
+    private val session: StudentSession,
+) : ViewModel() {
+    private val mutableState = MutableStateFlow(ProcessingUiState(estimate = session.estimate(attemptId)))
     val state: StateFlow<ProcessingUiState> = mutableState.asStateFlow()
     private var polling: Job? = null
 
@@ -36,6 +52,13 @@ class ProcessingViewModel(private val attemptId: String, private val repository:
     }
 
     fun onRetry() = poll()
+
+    fun onEstimate(estimate: SelfEstimate) {
+        session.saveEstimate(attemptId, estimate)
+        mutableState.update { it.copy(estimate = estimate) }
+    }
+
+    fun onSkipEstimate() = mutableState.update { it.copy(estimateSkipped = true) }
 
     private fun poll() {
         polling?.cancel()
@@ -51,7 +74,7 @@ class ProcessingViewModel(private val attemptId: String, private val repository:
                 mutableState.update {
                     it.copy(
                         steps = processingSteps(attempt.status),
-                        done = attempt.status == AttemptStatus.DONE,
+                        isGraded = attempt.status == AttemptStatus.DONE,
                         failure = if (attempt.status == AttemptStatus.FAILED) {
                             attempt.errorMessage ?: DEFAULT_FAILURE
                         } else {

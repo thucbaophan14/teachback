@@ -6,14 +6,23 @@ import app.viva.api.VivaApiException
 import app.viva.api.VivaRepository
 import app.viva.data.RecordingFiles
 import app.viva.model.AnalogyCheck
+import app.viva.model.Attempt
 import app.viva.model.Evidence
 import app.viva.model.FollowUp
+import app.viva.model.Review
 import app.viva.model.Segment
 import app.viva.model.Transcript
 import app.viva.platform.AudioPlayer
 import app.viva.playback.playbackWindow
+import app.viva.student.AttemptProgress
+import app.viva.student.Calibration
 import app.viva.student.NumberedPoint
+import app.viva.student.PointChange
+import app.viva.student.SelfEstimate
+import app.viva.student.calibrate
 import app.viva.student.cardsForStudent
+import app.viva.student.previousAttempt
+import app.viva.student.progressSince
 import app.viva.ui.common.toUserMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,7 +48,15 @@ data class ResultUiState(
     val playbackError: String? = null,
     /** Demo mode shows a prepared result, and says so (SPEC 10). */
     val isDemo: Boolean = false,
+    /** Compared with the previous try at this topic; `null` for a first try (SPEC 5.8). */
+    val progress: AttemptProgress? = null,
+    /** How each key point changed since the previous try, by key point id. */
+    val changes: Map<String, PointChange> = emptyMap(),
+    /** The student's guess made while waiting, compared with the score; `null` when skipped (SPEC 5.9). */
+    val selfCheck: SelfCheck? = null,
 )
+
+data class SelfCheck(val estimate: SelfEstimate, val calibration: Calibration)
 
 /** Shows a graded attempt and plays the recording around each evidence quote (SPEC 5.5, 6.2). */
 class ResultViewModel(
@@ -48,6 +65,7 @@ class ResultViewModel(
     private val player: AudioPlayer,
     private val files: RecordingFiles,
     isDemo: Boolean = false,
+    private val estimate: SelfEstimate? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ResultUiState(isDemo = isDemo))
     val state: StateFlow<ResultUiState> = mutableState.asStateFlow()
@@ -68,6 +86,7 @@ class ResultViewModel(
                 val attempt = repository.attempt(attemptId)
                 val review = checkNotNull(attempt.review) { "This attempt has no result yet." }
                 transcript = attempt.transcript ?: Transcript(emptyList())
+                val progress = progressSincePreviousTry(attempt, review)
                 mutableState.update {
                     it.copy(
                         isLoading = false,
@@ -77,6 +96,9 @@ class ResultViewModel(
                         analogies = review.analogies,
                         segments = transcript.segments,
                         followUp = attempt.followUp,
+                        progress = progress,
+                        selfCheck = estimate?.let { guess -> SelfCheck(guess, calibrate(guess, review.scorePercent)) },
+                        changes = progress?.points?.associate { point -> point.keyPointId to point.change }.orEmpty(),
                     )
                 }
             } catch (e: VivaApiException) {
@@ -85,6 +107,15 @@ class ResultViewModel(
                 mutableState.update { it.copy(isLoading = false, error = e.message) }
             }
         }
+    }
+
+    /** Best effort: without the history the result is still shown, just without the comparison. */
+    private suspend fun progressSincePreviousTry(attempt: Attempt, review: Review): AttemptProgress? = try {
+        previousAttempt(attempt, repository.studentAttempts(attempt.studentId))?.review?.let {
+            progressSince(it, review)
+        }
+    } catch (_: VivaApiException) {
+        null
     }
 
     fun onTabSelected(tab: ResultTab) = mutableState.update { it.copy(tab = tab) }

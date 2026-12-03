@@ -2,6 +2,7 @@ package app.viva.ui.common
 
 import app.viva.model.FollowUpVerdict
 import app.viva.model.Verdict
+import app.viva.student.SelfEstimate
 
 fun Verdict.label(): String = when (this) {
     Verdict.COVERED -> "Covered"
@@ -31,3 +32,12 @@ fun FollowUpVerdict.tagStyle(): TagStyle = when (this) {
     FollowUpVerdict.PARTLY_RESOLVED -> TagStyle.Attention
     FollowUpVerdict.NOT_RESOLVED -> TagStyle.Strong
 }
+
+/** "Almost none" … "Almost all", with the range. */
+fun SelfEstimate.label(): String = when (this) {
+    SelfEstimate.ALMOST_NONE -> "Almost none"
+    SelfEstimate.SOME -> "Some"
+    SelfEstimate.ABOUT_HALF -> "About half"
+    SelfEstimate.MOST -> "Most"
+    SelfEstimate.ALMOST_ALL -> "Almost all"
+} + " ($lowPercent–$highPercent%)"

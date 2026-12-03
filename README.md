@@ -7,6 +7,21 @@ does that stop being true?), and a follow-up question targets the weakest point 
 lesson word for word is not enough. The teacher sees a student × key-point matrix of the whole class
 and can override any verdict.
 
+A few things help students judge their own understanding, not only get a score:
+
+- **Guess first.** While the recording is checked, the student guesses how much they got right. The
+  result shows how close the guess was: explanations often feel more complete than they are.
+- **Since your last try.** A second try at a topic shows which points got better, slipped or still
+  need work.
+
+And a few help the teacher teach the next lesson:
+
+- **Misconceptions grouped by meaning.** "The resistor uses up the current" and "current is used up
+  by a resistor" count as one, without asking the AI, while "current is *not* used up" stays apart.
+- **Analogies from the class.** Every comparison the students made, the ones that hold up first, to
+  reuse in class.
+- **The AI and you.** How often the AI agrees with the teacher's own checks.
+
 Built with Kotlin Multiplatform and Compose Multiplatform for **Android, iOS and Desktop**, with a
 **Ktor server** that shares its models and grading rules with the apps.
 
@@ -22,7 +37,9 @@ Built with Kotlin Multiplatform and Compose Multiplatform for **Android, iOS and
 Choose **Try the demo**. Four bundled topics (two physics, one logic, one data analysis) run fully inside
 the app: you can record, and the app plays your recording back with a prepared result. The banner
 says so. While you record, the topic outline is on screen and the part being explained is
-highlighted in yellow; in the demo the cursor follows the prepared transcript.
+highlighted in yellow; in the demo the cursor follows the prepared transcript. Record the same topic twice to
+see *Since your last try*: in the demo, the second try is one step better on the point the follow-up
+question asked about.
 
 ## Run each target
 
@@ -165,7 +182,8 @@ package and the iOS framework.
 - One server, one SQLite file, no deployment.
 - In live mode, recordings and transcripts are sent to Groq and Anthropic, so the demo samples use
   the author's own voice, not real students.
-- Future: an IELTS-style speaking practice mode, and grouping similar misconceptions.
+- Future: an IELTS-style speaking practice mode. Misconceptions are grouped by shared words, not by
+  meaning, so paraphrases with different words stay apart.
 
 ## License
 

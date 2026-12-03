@@ -5,6 +5,7 @@ import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
 import app.viva.model.KeyPoint
 import app.viva.model.Language
+import app.viva.model.Mapping
 import app.viva.model.PointResult
 import app.viva.model.Review
 import app.viva.model.Student
@@ -12,6 +13,7 @@ import app.viva.model.Topic
 import app.viva.model.Verdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -154,6 +156,65 @@ class ClassSummaryTest {
         assertEquals("Current is used up.", top.text)
         assertEquals(2, top.count)
         assertEquals(listOf(2, 1), summary.misconceptions.map { it.count })
+    }
+
+    @Test
+    fun similarMisconceptionsAreGroupedAndEachAttemptCountsOnce() {
+        val summary = buildSummary(
+            topic,
+            listOf(
+                attempt("a1", "s1", 1, Verdict.COVERED to Verdict.COVERED, misconception = "Current is used up."),
+                attempt(
+                    "a2",
+                    "s2",
+                    1,
+                    Verdict.COVERED to Verdict.INCORRECT,
+                    misconception = "The current gets used up.",
+                ),
+            ),
+            students,
+        )
+        // The INCORRECT feedback of k2 in a2 ("Current is not used up.") is negated, so it stays apart.
+        val top = summary.misconceptions.first()
+        assertEquals("Current is used up.", top.text)
+        assertEquals(2, top.count)
+        assertEquals(listOf("The current gets used up."), top.otherWordings)
+        assertEquals(listOf(2, 1), summary.misconceptions.map { it.count })
+    }
+
+    @Test
+    fun analogiesOfTheLatestAttemptsComeWithTheStudentAndHoldingOnesFirst() {
+        val summary = buildSummary(
+            topic,
+            listOf(
+                attempt("a1", "s1", 1, Verdict.COVERED to Verdict.COVERED, misconception = "Old try."),
+                attempt("a2", "s1", 2, Verdict.COVERED to Verdict.COVERED, misconception = "Current is used up."),
+                attempt("a3", "s2", 1, Verdict.COVERED to Verdict.COVERED).let { attempt ->
+                    val water = AnalogyCheck(
+                        "like water in a pipe",
+                        "s1",
+                        0,
+                        listOf(Mapping("pipe", "wire", correct = true)),
+                        breaksDownAt = "Water can leak.",
+                        breakMatters = false,
+                        revealedMisconception = null,
+                    )
+                    attempt.copy(review = attempt.review?.copy(analogies = listOf(water)))
+                },
+            ),
+            students,
+        )
+        assertEquals(listOf("a3", "a2"), summary.analogies.map { it.attemptId })
+        assertEquals(listOf("An", "Bao"), summary.analogies.map { it.displayName })
+        assertEquals(listOf(true, false), summary.analogies.map { it.analogy.holdsUp })
+    }
+
+    @Test
+    fun anAnalogyWithAWrongMappingDoesNotHoldUp() {
+        val analogy = AnalogyCheck("q", "s0", 0, listOf(Mapping("dam", "resistor", correct = false)), null, false, null)
+        assertFalse(analogy.holdsUp)
+        assertTrue(analogy.copy(mappings = emptyList()).holdsUp)
+        assertFalse(analogy.copy(mappings = emptyList(), revealedMisconception = "Heat is temperature.").holdsUp)
     }
 
     @Test

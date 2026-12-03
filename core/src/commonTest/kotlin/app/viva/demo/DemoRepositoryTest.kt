@@ -96,6 +96,20 @@ class DemoRepositoryTest {
     }
 
     @Test
+    fun aSecondTryShowsProgressOnTheFollowUpTarget() = runTest {
+        val first = repository.uploadAttempt("t1", "demo-student", wav(25)).id
+        val second = repository.uploadAttempt("t1", "demo-student", wav(25)).id
+        clock += 5.seconds
+        val before = assertNotNull(repository.attempt(first).review)
+        val after = assertNotNull(repository.attempt(second).review)
+
+        // k2 was MISSING (invented quote); the follow-up targets it, so the second try has it PARTIAL.
+        assertEquals(Verdict.PARTIAL, after.pointResults[1].verdict)
+        assertEquals(75, after.scorePercent)
+        assertEquals(50, before.scorePercent)
+    }
+
+    @Test
     fun liveTranscriptGivesThePreparedWordsOfThatMoment() = runTest {
         assertEquals("Resistance opposes the current.", repository.liveTranscript("t1", wav(4), startMs = 0))
         assertEquals("", repository.liveTranscript("t1", wav(4), startMs = 8_000))

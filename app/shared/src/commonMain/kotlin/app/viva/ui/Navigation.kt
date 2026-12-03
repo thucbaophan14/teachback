@@ -186,7 +186,7 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
         composable<ProcessingRoute> { entry ->
             val attemptId = entry.toRoute<ProcessingRoute>().attemptId
             ProcessingScreen(
-                viewModel = viewModel { ProcessingViewModel(attemptId, container.repository) },
+                viewModel = viewModel { ProcessingViewModel(attemptId, container.repository, container.session) },
                 onDone = { navController.navigate(ResultRoute(attemptId)) { popUpTo<TopicsRoute>() } },
                 onRecordAgain = navController::popBackStack,
             )
@@ -201,6 +201,7 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
                         player = container.audioPlayer,
                         files = container.recordingFiles,
                         isDemo = container.session.isDemo,
+                        estimate = container.session.estimate(route.attemptId),
                     )
                 },
                 onBack = navController::popBackStack,

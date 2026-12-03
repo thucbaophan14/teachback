@@ -6,6 +6,7 @@ import app.viva.api.ClassReviewRepository
 import app.viva.api.TeacherRepository
 import app.viva.api.VivaApiException
 import app.viva.data.TeacherSession
+import app.viva.model.AnalogyCheck
 import app.viva.model.KeyPoint
 import app.viva.model.MisconceptionStat
 import app.viva.model.StudentRow
@@ -13,6 +14,7 @@ import app.viva.model.VerdictPair
 import app.viva.teacher.AgreementStrength
 import app.viva.teacher.counted
 import app.viva.teacher.formatKappa
+import app.viva.teacher.holdsUp
 import app.viva.teacher.missed
 import app.viva.teacher.mostMissed
 import app.viva.teacher.percent
@@ -38,6 +40,9 @@ data class AgreementView(
     val disagreements: List<VerdictPair>,
 )
 
+/** One student's analogy; [row] opens the attempt. */
+data class AnalogyItem(val row: StudentRow, val analogy: AnalogyCheck, val holdsUp: Boolean)
+
 data class DashboardUiState(
     val title: String = "",
     val isLoading: Boolean = true,
@@ -50,9 +55,14 @@ data class DashboardUiState(
     val attemptCount: Int = 0,
     /** `null` until the teacher has checked a point. */
     val agreement: AgreementView? = null,
+    /** Analogies across the class, the ones that hold up first (SPEC 5.7). */
+    val analogies: List<AnalogyItem> = emptyList(),
 )
 
-/** Class results for one topic: most-missed points, misconceptions and the student matrix (SPEC 6.3). */
+/**
+ * Class results for one topic: most-missed points, misconceptions, the student matrix, the class's analogies
+ * and the agreement between the AI and the teacher (SPEC 6.3).
+ */
 class DashboardViewModel(
     private val repository: TeacherRepository,
     private val review: ClassReviewRepository,
@@ -88,6 +98,11 @@ class DashboardViewModel(
                         rows = summary.matrix,
                         averageScore = summary.averageScore,
                         attemptCount = summary.attemptCount,
+                        analogies = summary.analogies.mapNotNull { entry ->
+                            summary.matrix.firstOrNull { it.attemptId == entry.attemptId }?.let { row ->
+                                AnalogyItem(row, entry.analogy, entry.analogy.holdsUp)
+                            }
+                        },
                         agreement = summary.agreement?.let { agreement ->
                             AgreementView(
                                 percent = agreement.percent,

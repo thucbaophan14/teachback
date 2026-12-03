@@ -13,6 +13,7 @@ import app.viva.model.Transcript
 import app.viva.model.forStudent
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
@@ -32,7 +33,16 @@ class DemoRepository(
     private var topics: List<DemoTopic>? = null
     private val attempts = mutableListOf<StoredAttempt>()
 
-    private inner class StoredAttempt(val attempt: Attempt, val audio: ByteArray, val uploadedAt: TimeMark) {
+    /** Makes attempt ids unique across app launches, so data kept on the device never matches an old attempt. */
+    private val runId = Random.nextLong(RUN_ID_BOUND).toString(RUN_ID_RADIX)
+
+    /** [isRetry] is true from the student's second try at a topic, which gets [DemoTopic.retryReview]. */
+    private inner class StoredAttempt(
+        val attempt: Attempt,
+        val audio: ByteArray,
+        val uploadedAt: TimeMark,
+        val isRetry: Boolean,
+    ) {
         val topicId: String get() = attempt.topicId
         var followUpAnswered = false
 
@@ -47,7 +57,7 @@ class DemoRepository(
                 else -> attempt.copy(
                     status = AttemptStatus.DONE,
                     transcript = demo.transcript,
-                    review = demo.preparedReview(),
+                    review = if (isRetry) demo.retryReview() else demo.preparedReview(),
                     followUp = if (followUpAnswered) {
                         demo.followUp.answered(Transcript(emptyList()), demo.followUpAnswer)
                     } else {
@@ -72,14 +82,15 @@ class DemoRepository(
         }
         return lock.withLock {
             val attempt = Attempt(
-                id = "demo-attempt-${attempts.size + 1}",
+                id = "demo-attempt-$runId-${attempts.size + 1}",
                 topicId = topicId,
                 studentId = studentId,
                 durationMs = info.durationMs,
                 status = AttemptStatus.UPLOADED,
                 createdAt = attempts.size.toLong(),
             )
-            attempts += StoredAttempt(attempt, wav, timeSource.markNow())
+            val isRetry = attempts.any { it.topicId == topicId && it.attempt.studentId == studentId }
+            attempts += StoredAttempt(attempt, wav, timeSource.markNow(), isRetry)
             attempt
         }
     }
@@ -127,5 +138,7 @@ class DemoRepository(
         /** Same pace as the mock server (SPEC 8.5). */
         val DEFAULT_STEP = 1_500.milliseconds
         private const val NOT_FOUND = 404
+        private const val RUN_ID_BOUND = 1L shl 40
+        private const val RUN_ID_RADIX = 36
     }
 }

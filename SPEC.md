@@ -284,7 +284,7 @@ data class Attempt(
 )
 
 data class PointStat(val keyPointId: String, val covered: Int, val partial: Int, val missing: Int, val incorrect: Int)
-data class MisconceptionStat(val text: String, val count: Int, val exampleAttemptId: String)
+data class MisconceptionStat(val text: String, val count: Int, val exampleAttemptId: String, val otherWordings: List<String> = emptyList())
 
 data class TopicSummary(
     val topicId: String,
@@ -295,7 +295,8 @@ data class TopicSummary(
 )
 data class StudentRow(val studentId: String, val displayName: String, val attemptId: String, val verdicts: Map<String, Verdict>)
 
-// Added to TopicSummary as `agreement: Agreement?` (see 5.6)
+// Added to TopicSummary as `agreement: Agreement?` (5.6) and `analogies: List<ClassAnalogy>` (5.7)
+data class ClassAnalogy(val attemptId: String, val studentId: String, val displayName: String, val analogy: AnalogyCheck)
 data class VerdictPair(val ai: Verdict, val teacher: Verdict, val count: Int)
 data class Agreement(val checked: Int, val agreed: Int, val kappa: Double?, val disagreements: List<VerdictPair>)
 ```
@@ -326,7 +327,11 @@ Run after every grading call, before saving.
 
 ### 5.3 Class summary
 
-Build `TopicSummary` from the latest attempt per student. Misconceptions come from `AnalogyCheck.revealedMisconception` and from INCORRECT feedback; group them by exact text for now (no clustering).
+Build `TopicSummary` from the latest attempt per student. Misconceptions come from `AnalogyCheck.revealedMisconception` and from INCORRECT feedback. Similar wordings are grouped without AI (`groupSimilarTexts`):
+
+- Content words: normalized tokens (5.2) without common EN/VI function words; ASCII words of 4+ letters lose one ending of `ing`, `ed`, `es`, `s` when at least 2 letters remain ("uses", "used" → "us").
+- Two wordings are similar when the Jaccard similarity of their content words is ≥ 0.5 and both or neither contain a negation (not, no, never, isn't…, không, chẳng, chưa), so "current is used up" never joins "current is not used up".
+- Wordings are taken most frequent first and joined to the first group whose leading wording is similar. The leading wording is `text`, the others are `otherWordings`; `count` is the number of distinct attempts in the group.
 
 ### 5.4 Key-point lint
 
@@ -353,6 +358,20 @@ Measures how far the teacher can trust the AI, from the teacher's own checks.
 - `agreed / checked` as a percentage, Cohen's kappa over COVERED, PARTIAL, MISSING, INCORRECT (`null` when the expected agreement is 1), and the AI → teacher changes grouped and sorted by count.
 - Kappa is shown with two decimals and a Landis–Koch band: < 0 poor, ≤ 0.20 slight, ≤ 0.40 fair, ≤ 0.60 moderate, ≤ 0.80 substantial, else almost perfect.
 
+### 5.7 Analogies across the class
+
+`TopicSummary.analogies` lists every analogy of the latest attempts with the student's name. An analogy **holds up** when every mapping is correct, its break does not matter for the topic and it reveals no misconception. Holding ones come first, then by student name. The teacher can reuse them in class; the others show where the idea breaks.
+
+### 5.8 Progress since the previous try
+
+`previousAttempt` is the student's latest earlier graded attempt at the same topic. `progressSince(previous, current)` compares each key point by its credit (5.1, overrides included): higher → BETTER, lower → WORSE, equal and full → KEPT, equal otherwise → STILL_TO_FIX. Points missing from the previous review or NEEDS_REVIEW in either are left out. Point numbers follow topic order, like the result cards.
+
+In demo mode the second and later tries at a topic get `DemoTopic.retryReview()`: the follow-up's target point (or the first point not covered) is one step better, so the comparison has something to show.
+
+### 5.9 Self-check before the result
+
+While the attempt is being checked, the student guesses how much they explained correctly: almost none (0–20 %), some (20–40), about half (40–60), most (60–80), almost all (80–100). The result waits until the student guesses or skips. `calibrate(estimate, score)` gives OVERESTIMATED when the score is more than 10 points below the range, UNDERESTIMATED when more than 10 above, else ON_TARGET. The guess stays on the device (settings, by attempt id) and is forgotten when the student leaves the class. It never changes the score.
+
 ---
 
 ## 6. Screens
@@ -370,8 +389,8 @@ Measures how far the teacher can trust the AI, from the teacher's own checks.
 | Topics | List of published topics with best score so far; Random draw button when the topic mode is RANDOM_DRAW |
 | Intro | Title, time limit, tip, Start button, mic permission request if needed |
 | Recording | Countdown timer (amber at warning), level meter, Stop, Cancel. When the topic has an outline: the outline (heading + prompts per part) with the part being explained highlighted in yellow. Every few seconds the newest audio is transcribed (`/topics/{id}/live-transcript`) and shared code (`OutlineTracker`) moves the cursor by matching each part's cue words; the student can also tap a part. The outline only guides the student; the full recording is graded as before |
-| Processing | 3 steps with spinner/check marks; error state with Retry |
-| Result | Score ring; summary sentence; key-point cards sorted INCORRECT, PARTIAL, MISSING, NEEDS_REVIEW, COVERED; each card shows verdict, feedback, and a play button per evidence quote. Analogy card: the quote, a mapping table (analogy → concept, ✓/✗), where it breaks down. Transcript tab with low-confidence segments shown in a lighter color. Button: Answer follow-up |
+| Processing | 3 steps with spinner/check marks; error state with Retry. Below: the self-check guess (5.9), with "Skip and see my result" once grading is done |
+| Result | Score ring; summary sentence; key-point cards sorted INCORRECT, PARTIAL, MISSING, NEEDS_REVIEW, COVERED; each card shows verdict, feedback, and a play button per evidence quote. Analogy card: the quote, a mapping table (analogy → concept, ✓/✗), where it breaks down. Transcript tab with low-confidence segments shown in a lighter color. Button: Answer follow-up. Above the cards: the guess against the score (5.9) and "Since your last try" with the score before and now and the points that got better, slipped or still need work (5.8); cards carry "Better/Worse than last time" |
 | Follow-up | Question, record up to 60 s, verdict + feedback |
 | History | Past attempts per topic with scores |
 
@@ -384,7 +403,7 @@ Note: the result screen does not show the key-point statements for points that a
 | Create class | Class name → shows the join code |
 | Topics | List with status, attempt count, average score |
 | Topic editor | Title, language, source text area, Extract key points, editable list (edit text, delete, add, drag to reorder, common mistakes), lint warnings inline, time limit, mode, Save draft, Publish |
-| Topic dashboard | Top: most-missed points and top misconceptions. Main: student × key-point matrix with colored cells. Click a cell → attempt detail. Bottom: "The AI and you" card with agreement %, kappa and the most frequent disagreements (5.6) |
+| Topic dashboard | Top: most-missed points and top misconceptions (with their other wordings). Then the class's analogies, the ones that hold up first (5.7). Main: student × key-point matrix with colored cells. Click a cell → attempt detail. Bottom: "The AI and you" card with agreement %, kappa and the most frequent disagreements (5.6) |
 | Attempt detail | Transcript with evidence highlights, playback, AI verdict per point, teacher verdict ("Not checked" or a verdict, also when it matches the AI) + note, analogy checks, follow-up question and answer |
 
 ---

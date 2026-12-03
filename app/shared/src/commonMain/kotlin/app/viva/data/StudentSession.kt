@@ -3,6 +3,7 @@ package app.viva.data
 import app.viva.demo.DemoStudent
 import app.viva.model.Student
 import app.viva.student.DEFAULT_SERVER_URL
+import app.viva.student.SelfEstimate
 import app.viva.student.normalizeServerUrl
 import com.russhwolf.settings.Settings
 
@@ -37,9 +38,17 @@ class StudentSession(private val settings: Settings, private val defaultServerUr
         settings.putString(KEY_DISPLAY_NAME, student.displayName)
     }
 
-    /** Forgets the class and leaves demo mode. The server address is kept. */
+    /** The student's guess for an attempt, made while it was being checked (SPEC 5.9). */
+    fun estimate(attemptId: String): SelfEstimate? = settings.getStringOrNull(KEY_ESTIMATE_PREFIX + attemptId)
+        ?.let { name -> SelfEstimate.entries.firstOrNull { it.name == name } }
+
+    fun saveEstimate(attemptId: String, estimate: SelfEstimate) =
+        settings.putString(KEY_ESTIMATE_PREFIX + attemptId, estimate.name)
+
+    /** Forgets the class, the guesses and demo mode. The server address is kept. */
     fun leaveClass() {
         listOf(KEY_STUDENT_ID, KEY_CLASS_ID, KEY_DISPLAY_NAME, KEY_DEMO).forEach(settings::remove)
+        settings.keys.filter { it.startsWith(KEY_ESTIMATE_PREFIX) }.forEach(settings::remove)
     }
 
     /** Forgets everything, the server address included (Settings › Reset local data). */
@@ -54,5 +63,6 @@ class StudentSession(private val settings: Settings, private val defaultServerUr
         const val KEY_CLASS_ID = "classId"
         const val KEY_DISPLAY_NAME = "displayName"
         const val KEY_DEMO = "demo"
+        const val KEY_ESTIMATE_PREFIX = "estimate."
     }
 }

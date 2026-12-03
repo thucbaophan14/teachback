@@ -8,9 +8,11 @@ import app.viva.model.HealthResponse
 import app.viva.model.Student
 import app.viva.model.TopicForStudent
 import app.viva.platform.AppDirs
+import app.viva.platform.AudioPlayer
 import app.viva.platform.AudioRecorder
 import app.viva.platform.Recording
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
@@ -105,4 +107,13 @@ class FakeRecorder : AudioRecorder {
     override fun cancel() {
         cancelled = true
     }
+}
+
+/** Plays nothing. */
+class SilentPlayer : AudioPlayer {
+    override val positionMs = MutableStateFlow(0L)
+    override val isPlaying = MutableStateFlow(false)
+    override suspend fun load(path: String) = Unit
+    override fun play(fromMs: Long, toMs: Long?) = Unit
+    override fun stop() = Unit
 }

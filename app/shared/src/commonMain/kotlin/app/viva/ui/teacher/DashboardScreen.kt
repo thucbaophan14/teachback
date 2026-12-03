@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,9 +20,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.viva.model.KeyPoint
+import app.viva.model.MisconceptionStat
 import app.viva.model.StudentRow
 import app.viva.model.Verdict
 import app.viva.teacher.AgreementStrength
@@ -30,8 +33,11 @@ import app.viva.ui.common.EmptyMessage
 import app.viva.ui.common.ErrorCard
 import app.viva.ui.common.Eyebrow
 import app.viva.ui.common.LoadingBox
+import app.viva.ui.common.MappingRow
 import app.viva.ui.common.PageHeader
 import app.viva.ui.common.ScreenColumn
+import app.viva.ui.common.Tag
+import app.viva.ui.common.TagStyle
 import app.viva.ui.common.VivaCard
 import app.viva.ui.common.VivaColors
 import app.viva.ui.common.VivaScaffold
@@ -72,14 +78,8 @@ fun DashboardScreen(
                 Eyebrow("MOST MISSED")
                 state.mostMissed.forEach { MissedCard(it) }
             }
-            if (state.misconceptions.isNotEmpty()) {
-                Callout {
-                    Eyebrow("MISCONCEPTIONS")
-                    state.misconceptions.forEach { stat ->
-                        Text("${stat.count} × ${stat.text}", style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
+            Misconceptions(state.misconceptions)
+            ClassAnalogies(state.analogies, onAttempt)
             Eyebrow("STUDENTS × KEY POINTS")
             Matrix(state.keyPoints, state.rows, onAttempt)
             Legend()
@@ -113,44 +113,6 @@ private fun MissedCard(point: MissedPoint) {
             }
         }
     }
-}
-
-/** Agreement between the AI and the teacher on the points the teacher checked. */
-@Composable
-private fun AgreementCard(agreement: AgreementView) {
-    VivaCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("${agreement.percent}%", style = MaterialTheme.typography.headlineMedium, color = VivaColors.Blue)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    "The AI agrees with you on ${agreement.agreed} of the ${agreement.checked} points you checked.",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                val kappa = agreement.kappa?.let { "Cohen's κ $it" }
-                val strength = agreement.strength?.let { "${it.label()} agreement beyond chance" }
-                listOfNotNull(kappa, strength).takeIf { it.isNotEmpty() }?.let {
-                    Text(it.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = VivaColors.Muted)
-                }
-            }
-        }
-        agreement.disagreements.forEach { pair ->
-            val ai = pair.ai.label().lowercase()
-            val teacher = pair.teacher.label().lowercase()
-            Text(
-                "${pair.count} × the AI said $ai, you said $teacher",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
-}
-
-private fun AgreementStrength.label(): String = when (this) {
-    AgreementStrength.POOR -> "No"
-    AgreementStrength.SLIGHT -> "Slight"
-    AgreementStrength.FAIR -> "Fair"
-    AgreementStrength.MODERATE -> "Moderate"
-    AgreementStrength.SUBSTANTIAL -> "Substantial"
-    AgreementStrength.ALMOST_PERFECT -> "Almost perfect"
 }
 
 /** One row per student; each cell is that student's verdict for a key point. Click a row to open it. */

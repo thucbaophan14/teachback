@@ -1,8 +1,10 @@
 package app.viva.teacher
 
 import app.viva.grading.Score
+import app.viva.model.AnalogyCheck
 import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
+import app.viva.model.ClassAnalogy
 import app.viva.model.MisconceptionStat
 import app.viva.model.PointStat
 import app.viva.model.Student
@@ -14,7 +16,8 @@ import kotlin.math.roundToInt
 
 /**
  * Builds the class summary for a topic from the latest graded attempt of each student (SPEC 5.3).
- * Misconceptions come from analogies and from INCORRECT feedback, grouped by exact text.
+ * Misconceptions come from analogies and from INCORRECT feedback; similar wordings are grouped and each
+ * attempt counts once per group.
  * Agreement with the teacher counts every graded attempt, because the teacher may check older ones.
  */
 fun buildSummary(topic: Topic, attempts: List<Attempt>, students: List<Student>): TopicSummary {
@@ -52,6 +55,7 @@ fun buildSummary(topic: Topic, attempts: List<Attempt>, students: List<Student>)
             it.review?.scorePercent
         }.takeIf { it.isNotEmpty() }?.average()?.roundToInt(),
         agreement = agreement(graded.flatMap { it.review?.pointResults.orEmpty() }),
+        analogies = classAnalogies(latest, names),
     )
 }
 
@@ -64,10 +68,33 @@ private fun misconceptions(attempts: List<Attempt>): List<MisconceptionStat> {
         }.map { it.feedback.trim() }
         (fromAnalogies + fromIncorrect).filter { it.isNotEmpty() }.distinct().map { it to attempt.id }
     }
-    return mentions.groupBy({ it.first }, { it.second })
-        .map { (text, attemptIds) -> MisconceptionStat(text, attemptIds.size, attemptIds.first()) }
+    return groupSimilarTexts(mentions)
+        .map { group ->
+            val attemptIds = group.items.distinct()
+            MisconceptionStat(
+                text = group.wordings.first(),
+                count = attemptIds.size,
+                exampleAttemptId = attemptIds.first(),
+                otherWordings = group.wordings.drop(1),
+            )
+        }
         .sortedByDescending { it.count }
 }
+
+/** The analogies of [attempts]: the ones that hold up first, then by student name. */
+private fun classAnalogies(attempts: List<Attempt>, names: Map<String, String>): List<ClassAnalogy> = attempts
+    .flatMap { attempt ->
+        val name = names[attempt.studentId] ?: UNKNOWN_STUDENT
+        attempt.review?.analogies.orEmpty().map { ClassAnalogy(attempt.id, attempt.studentId, name, it) }
+    }
+    .sortedWith(compareByDescending<ClassAnalogy> { it.analogy.holdsUp }.thenBy { it.displayName.lowercase() })
+
+/**
+ * An analogy holds up for the topic when every mapping is correct and it reveals no misconception.
+ * A break that does not matter for this topic is fine: every analogy stops matching somewhere.
+ */
+val AnalogyCheck.holdsUp: Boolean
+    get() = mappings.all { it.correct } && !breakMatters && revealedMisconception.isNullOrBlank()
 
 /** Students who missed the point or got it wrong. */
 val PointStat.missed: Int get() = missing + incorrect

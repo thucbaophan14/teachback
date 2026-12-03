@@ -33,7 +33,11 @@ import app.viva.model.Mapping
 import app.viva.model.Segment
 import app.viva.model.Verdict
 import app.viva.playback.formatMs
+import app.viva.student.AttemptProgress
+import app.viva.student.Calibration
 import app.viva.student.NumberedPoint
+import app.viva.student.PointChange
+import app.viva.student.pointList
 import app.viva.ui.common.AnalogyCard
 import app.viva.ui.common.Callout
 import app.viva.ui.common.ContentMaxWidth
@@ -75,6 +79,8 @@ fun ResultScreen(viewModel: ResultViewModel, onBack: () -> Unit, onAnswerFollowU
                 val width = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()
                 if (state.isDemo) item { DemoBanner(width) }
                 item { ScoreHeader(state.scorePercent, state.summary, width) }
+                state.selfCheck?.let { check -> item { SelfCheckCard(check, state.scorePercent, width) } }
+                state.progress?.let { progress -> item { ProgressCard(progress, width) } }
                 item {
                     PillTabs(
                         options = listOf("Feedback", "Transcript"),
@@ -100,7 +106,13 @@ private fun LazyListScope.feedbackItems(
     onAnswerFollowUp: (question: String) -> Unit,
 ) {
     items(state.cards, key = { it.result.keyPointId }) { card ->
-        PointCard(card, playing = state.playing, onPlay = viewModel::onPlay, modifier = width)
+        PointCard(
+            card,
+            change = state.changes[card.result.keyPointId],
+            playing = state.playing,
+            onPlay = viewModel::onPlay,
+            modifier = width,
+        )
     }
     items(state.analogies) { analogy ->
         AnalogyCard(analogy, state.playing?.quote == analogy.quote, { viewModel.onPlayAnalogy(analogy) }, width)
@@ -175,8 +187,61 @@ private fun ScoreHeader(scorePercent: Int, summary: String, modifier: Modifier) 
     }
 }
 
+/** The guess made while waiting, next to the real score. */
 @Composable
-private fun PointCard(card: NumberedPoint, playing: Evidence?, onPlay: (Evidence) -> Unit, modifier: Modifier) {
+private fun SelfCheckCard(check: SelfCheck, scorePercent: Int, modifier: Modifier) {
+    Callout(modifier) {
+        Eyebrow("YOUR GUESS")
+        Text(
+            "You guessed ${check.estimate.label().lowercase()}. You got $scorePercent%.",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            when (check.calibration) {
+                Calibration.OVERESTIMATED ->
+                    "An explanation often feels more complete than it is. Look at the points below that you " +
+                        "thought you had covered."
+
+                Calibration.ON_TARGET -> "Close. You have a good sense of what you know."
+
+                Calibration.UNDERESTIMATED -> "You know more than you thought. Trust it next time."
+            },
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+}
+
+/** "Since your last try": score before and now, and which points got better, worse or still need work. */
+@Composable
+private fun ProgressCard(progress: AttemptProgress, modifier: Modifier) {
+    VivaCard(modifier) {
+        Eyebrow("SINCE YOUR LAST TRY")
+        Text(
+            "${progress.previousScore}% → ${progress.currentScore}%",
+            style = MaterialTheme.typography.headlineSmall,
+            color = VivaColors.Blue,
+        )
+        listOf(
+            "Better on" to progress.better,
+            "Slipped on" to progress.worse,
+            "Still to fix" to progress.stillToFix,
+        ).filter { it.second.isNotEmpty() }.forEach { (label, numbers) ->
+            Text("$label: ${pointList(numbers)}", style = MaterialTheme.typography.bodyLarge)
+        }
+        if (progress.better.isEmpty() && progress.worse.isEmpty() && progress.stillToFix.isEmpty()) {
+            Text("Same result on every point as last time.", style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun PointCard(
+    card: NumberedPoint,
+    change: PointChange?,
+    playing: Evidence?,
+    onPlay: (Evidence) -> Unit,
+    modifier: Modifier,
+) {
     val verdict = card.result.effectiveVerdict
     VivaCard(
         modifier = modifier,
@@ -188,6 +253,11 @@ private fun PointCard(card: NumberedPoint, playing: Evidence?, onPlay: (Evidence
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Point ${card.number}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            when (change) {
+                PointChange.BETTER -> Tag("Better than last time", TagStyle.Ok)
+                PointChange.WORSE -> Tag("Worse than last time", TagStyle.Strong)
+                else -> Unit
+            }
             Tag(verdict.label(), verdict.tagStyle())
         }
         Text(card.result.feedback, style = MaterialTheme.typography.bodyLarge)
