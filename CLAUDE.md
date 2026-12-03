@@ -9,6 +9,7 @@ Project: **Viva**, a Kotlin Multiplatform app (Android, iOS, Desktop + Ktor serv
 | `shared` | `:core` | Models, scoring, evidence validation, lint, API client. Used by the apps and the server |
 | `composeApp` | `:app:shared` | Compose screens, view models, platform audio. Builds the iOS `Shared` framework |
 | (desktop entry) | `:app:desktopApp` | `main()` for desktop only |
+| (Android entry) | `:app:androidApp` | `Application` + `MainActivity` only |
 | `iosApp` | `app/iosApp` | Xcode wrapper |
 | `server` | `:server` | Ktor server |
 
@@ -43,9 +44,10 @@ Every decision should be checked against these. Concretely: put logic in `common
 ./gradlew :app:desktopApp:run             # desktop app
 ./gradlew :server:run                     # server (mock mode unless AI_MODE=live)
 ./gradlew ktlintFormat                    # auto-format
-./gradlew check                           # ktlint + detekt + tests
+./gradlew check                           # ktlint, detekt, Android lint, tests (JVM, Android host, iOS simulator)
 # iOS: open app/iosApp/iosApp.xcodeproj in Xcode and run on a simulator
-# (Android is not set up yet.)
+./gradlew :app:androidApp:installDebug   # Android (emulator running)
+scripts/code-share.sh                     # Kotlin lines per source set, for the README
 ```
 
 ## Workflow

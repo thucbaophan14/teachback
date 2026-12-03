@@ -1,41 +1,162 @@
-This is a Kotlin Multiplatform project targeting iOS, Desktop (JVM), Server.
+# Viva – spoken check-ins for students
 
-* [/app/iosApp](./app/iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+Viva asks a student to explain a topic out loud for a few minutes, then shows which of the teacher's
+key points they covered, with the student's own words as evidence. Every verdict links to the second
+of the recording where it was said. Analogies are checked too ("resistance is like a dam" – where
+does that stop being true?), and a follow-up question targets the weakest point so that repeating the
+lesson word for word is not enough. The teacher sees a student × key-point matrix of the whole class
+and can override any verdict.
 
-* [/app/shared](./app/shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./app/shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./app/shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./app/shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+Built with Kotlin Multiplatform and Compose Multiplatform for **Android, iOS and Desktop**, with a
+**Ktor server** that shares its models and grading rules with the apps.
 
-* [/core](./core/src) is for the code that will be shared between all targets in the project.
-  The most important subfolder is [commonMain](./core/src/commonMain/kotlin). If preferred, you
-  can add code to the platform-specific folders here too.
+> TODO before submission: GIF of the student flow, screenshots (iOS student result, desktop teacher
+> dashboard, Android recording) and the screencast link.
 
-* [/server](./server/src/main/kotlin) is for the Ktor server application.
+## Quick try (2 minutes, no server)
 
-### Running the apps
+```bash
+./gradlew :app:desktopApp:run
+```
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+Choose **Try the demo**. Three bundled topics (two in English, one in Vietnamese) run fully inside
+the app: you can record, and the app plays your recording back with a prepared result. The banner
+says so.
 
-- Desktop app:
-  - Hot reload: `./gradlew :app:desktopApp:hotRun --auto`
-  - Standard run: `./gradlew :app:desktopApp:run`
-- Server: `./gradlew :server:run`
-- iOS app: open the [/app/iosApp](./app/iosApp) directory in Xcode and run it from there.
+## Run each target
 
-### Running tests
+Requirements: JDK 21 (Gradle downloads it if missing), Android SDK for Android, Xcode for iOS.
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+| Target | How |
+|---|---|
+| Desktop | `./gradlew :app:desktopApp:run` |
+| Android | Start an emulator in Android Studio, then `./gradlew :app:androidApp:installDebug`, or open the project in Android Studio and run `androidApp` |
+| iOS | Open `app/iosApp/iosApp.xcodeproj` in Xcode, pick an iOS simulator, Run |
 
-- Desktop tests: `./gradlew :app:shared:jvmTest`
-- Server tests: `./gradlew :server:test`
-- iOS tests: `./gradlew :app:shared:iosSimulatorArm64Test`
+The apps talk to `http://localhost:8080` (iOS simulator, desktop) or `http://10.0.2.2:8080`
+(Android emulator) until you change it in **Settings** on the welcome screen.
 
----
+## Run the server
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+**Mock mode** needs no keys. It answers with fixtures after a short delay, so the whole flow works:
+
+```bash
+./gradlew :server:run
+```
+
+The server seeds a class: students join with code **PHYS26**; teachers open it with the key
+**demo-teacher-token**.
+
+**Live mode** transcribes with Groq Whisper and grades with Claude:
+
+```bash
+cp .env.example .env   # fill in the keys, set AI_MODE=live
+set -a && source .env && set +a && ./gradlew :server:run
+```
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `AI_MODE` | `mock` | `live` calls Groq and Claude |
+| `GROQ_API_KEY` | – | Required in live mode. Create one at console.groq.com |
+| `ANTHROPIC_API_KEY` | – | Required in live mode. Create one in the Anthropic Console |
+| `CLAUDE_MODEL` | – | Required in live mode, a current Claude model id |
+| `WHISPER_MODEL` | `whisper-large-v3` | |
+| `PORT` | `8080` | |
+| `DATA_DIR` | `./data` | SQLite database and recordings |
+
+Keys live only on the server. The apps never see them.
+
+## How it works
+
+```
+ Android ─┐                         ┌─ Groq Whisper (transcript with timestamps)
+ iOS ─────┼── :app:shared ── :core ─┤
+ Desktop ─┘   (Compose UI,    │     └─ Claude (verdicts, quotes, follow-up)
+              view models)    │
+                              └── :server (Ktor, SQLite)
+```
+
+| Module | Contents |
+|---|---|
+| `:core` | Models, scoring, evidence validation, key-point lint, class summary, history, API client, demo repository. Used by the apps and the server |
+| `:app:shared` | All screens and view models (Compose Multiplatform), platform audio |
+| `:app:androidApp`, `:app:desktopApp`, `app/iosApp` | Thin entry points |
+| `:server` | Ktor routes, processing pipeline, Groq and Claude clients, mock mode |
+
+Request and response models are written once in `:core` and used on both sides of the network.
+
+### Platform-specific code
+
+Each platform implements an interface from `commonMain`; `expect fun` is used only for the factories.
+
+| Interface | Android | iOS | Desktop (JVM) |
+|---|---|---|---|
+| `AudioRecorder` | `AudioRecord`, 16 kHz mono 16-bit PCM written as WAV | `AVAudioRecorder`, Linear PCM 16 kHz mono, WAV | `javax.sound` `TargetDataLine`, WAV |
+| `AudioPlayer` | `MediaPlayer` | `AVAudioPlayer` | `javax.sound` `Clip` |
+| `MicPermission` | `RECORD_AUDIO` runtime request | `AVAudioSession` record permission | Not needed |
+| `AppDirs` | `context.cacheDir` | `NSCachesDirectory` | `java.io.tmpdir/viva` |
+| HTTP engine | OkHttp | Darwin | OkHttp |
+
+Audio is WAV, 16 kHz, mono, 16-bit everywhere, so any device can play any recording and the server
+never transcodes.
+
+### Code sharing
+
+Generated with `scripts/code-share.sh` (non-blank Kotlin lines, tests excluded):
+
+| Module | Source set | Kotlin lines |
+|---|---|---:|
+| `core` | androidMain | 4 |
+| `core` | commonMain | 1239 |
+| `core` | iosMain | 4 |
+| `core` | jvmMain | 4 |
+| `app/shared` | androidMain | 250 |
+| `app/shared` | commonMain | 4008 |
+| `app/shared` | iosMain | 171 |
+| `app/shared` | jvmMain | 181 |
+| `app/androidApp` | main | 30 |
+| `app/desktopApp` | main | 11 |
+| `server` | main | 1124 |
+| **Apps** (`core`, `app`) | **common** | **5247 of 5902 (88%)** |
+| **Everything** (with `server`) | **common** | **5247 of 7026 (74%)** |
+
+## How grading stays honest
+
+- **The AI never computes the score.** Claude returns a verdict per key point with quotes. The score
+  is computed in shared code: covered 1, partly covered 0.5, missing or incorrect 0; points waiting
+  for the teacher are left out until resolved.
+- **Every quote is checked against the transcript** in shared code. A quote must appear in the
+  segment it cites (exactly, or 80% of its words in order, also across a segment boundary). A verdict
+  whose quotes are all invented becomes *missing*. Timestamps come from the transcript, never from
+  the model.
+- **Unclear audio is not held against the student.** Whisper segments with low confidence are shown
+  in grey; an *incorrect* verdict based only on such segments becomes *teacher will check*.
+- **Missing points are not revealed.** The student sees feedback, not the statement, so they cannot
+  read the answer and repeat it.
+- **The teacher has the last word.** Any verdict can be overridden with a note; the score is
+  recomputed.
+
+> TODO: accuracy test result (AI vs. teacher agreement on 20 recordings).
+
+## Checks
+
+```bash
+./gradlew check
+```
+
+runs ktlint, detekt, Android lint and all tests (JVM, Android host, iOS simulator, server routes with
+`testApplication` in mock mode). CI runs the same on GitHub Actions, plus the Android APK, the desktop
+package and the iOS framework.
+
+## Limitations and future work
+
+- No real authentication: a student is identified by the id returned when joining, a teacher by a
+  key sent as a header. Fine for a classroom demo, not for production.
+- One server, one SQLite file, no deployment.
+- In live mode, recordings and transcripts are sent to Groq and Anthropic, so the demo samples use
+  the author's own voice, not real students.
+- Future: an IELTS-style speaking practice mode, and grouping similar misconceptions.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
