@@ -9,17 +9,23 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import app.viva.AppContainer
 import app.viva.model.TopicForStudent
+import app.viva.ui.history.HistoryScreen
+import app.viva.ui.history.HistoryViewModel
 import app.viva.ui.intro.IntroScreen
 import app.viva.ui.intro.IntroViewModel
 import app.viva.ui.join.JoinScreen
 import app.viva.ui.join.JoinViewModel
 import app.viva.ui.processing.ProcessingScreen
 import app.viva.ui.processing.ProcessingViewModel
+import app.viva.ui.record.ExplanationSender
+import app.viva.ui.record.FollowUpSender
 import app.viva.ui.record.RecordScreen
 import app.viva.ui.record.RecordViewModel
 import app.viva.ui.record.RecordingTopic
 import app.viva.ui.result.ResultScreen
 import app.viva.ui.result.ResultViewModel
+import app.viva.ui.settings.SettingsScreen
+import app.viva.ui.settings.SettingsViewModel
 import app.viva.ui.topics.TopicsScreen
 import app.viva.ui.topics.TopicsViewModel
 import app.viva.ui.welcome.WelcomeScreen
@@ -52,6 +58,16 @@ data class ProcessingRoute(val attemptId: String)
 
 @Serializable
 data class ResultRoute(val attemptId: String)
+
+@Serializable
+object HistoryRoute
+
+@Serializable
+object SettingsRoute
+
+/** Records an answer to the follow-up question of [attemptId]. */
+@Serializable
+data class FollowUpRoute(val attemptId: String, val question: String)
 
 // Teacher flow (SPEC 6.3).
 
@@ -89,6 +105,30 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
                 onTeacher = { navController.navigate(TeacherStartRoute) },
                 onStudent = { navController.navigate(JoinRoute) },
                 onDemoStarted = { navController.navigate(TopicsRoute) { popUpTo<WelcomeRoute> { inclusive = true } } },
+                onSettings = { navController.navigate(SettingsRoute) },
+            )
+        }
+        composable<SettingsRoute> {
+            SettingsScreen(
+                viewModel = viewModel {
+                    SettingsViewModel(
+                        container.serverRepository,
+                        container.session,
+                        container.teacherSession,
+                        container.recordingFiles,
+                    )
+                },
+                onBack = navController::popBackStack,
+                onReset = {
+                    navController.navigate(WelcomeRoute) { popUpTo(navController.graph.id) { inclusive = true } }
+                },
+            )
+        }
+        composable<HistoryRoute> {
+            HistoryScreen(
+                viewModel = viewModel { HistoryViewModel(container.repository, container.session) },
+                onBack = navController::popBackStack,
+                onOpen = { navController.navigate(ResultRoute(it)) },
             )
         }
         composable<JoinRoute> {
@@ -102,6 +142,7 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
             TopicsScreen(
                 viewModel = viewModel { TopicsViewModel(container.repository, container.session) },
                 onTopic = { navController.navigate(it.introRoute()) },
+                onHistory = { navController.navigate(HistoryRoute) },
                 onLeft = { navController.navigate(WelcomeRoute) { popUpTo<TopicsRoute> { inclusive = true } } },
             )
         }
@@ -122,8 +163,12 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
                         topic = topic,
                         recorder = container.audioRecorder,
                         files = container.recordingFiles,
-                        repository = container.repository,
-                        session = container.session,
+                        sender = ExplanationSender(
+                            topic.id,
+                            container.repository,
+                            container.session,
+                            container.recordingFiles,
+                        ),
                     )
                 },
                 onUploaded = { attemptId ->
@@ -141,11 +186,11 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
             )
         }
         composable<ResultRoute> { entry ->
-            val attemptId = entry.toRoute<ResultRoute>().attemptId
+            val route = entry.toRoute<ResultRoute>()
             ResultScreen(
                 viewModel = viewModel {
                     ResultViewModel(
-                        attemptId = attemptId,
+                        attemptId = route.attemptId,
                         repository = container.repository,
                         player = container.audioPlayer,
                         files = container.recordingFiles,
@@ -153,6 +198,31 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
                     )
                 },
                 onBack = navController::popBackStack,
+                onAnswerFollowUp = { question ->
+                    navController.navigate(FollowUpRoute(route.attemptId, question))
+                },
+            )
+        }
+        composable<FollowUpRoute> { entry ->
+            val route = entry.toRoute<FollowUpRoute>()
+            val topic = RecordingTopic.followUp(route.attemptId)
+            RecordScreen(
+                viewModel = viewModel {
+                    RecordViewModel(
+                        topic = topic,
+                        recorder = container.audioRecorder,
+                        files = container.recordingFiles,
+                        sender = FollowUpSender(route.attemptId, container.repository, container.recordingFiles),
+                        prompt = route.question,
+                    )
+                },
+                // A fresh result screen loads the graded answer.
+                onUploaded = { attemptId ->
+                    navController.navigate(ResultRoute(attemptId)) {
+                        popUpTo<ResultRoute> { inclusive = true }
+                    }
+                },
+                onCancelled = navController::popBackStack,
             )
         }
         teacherGraph(container, navController)

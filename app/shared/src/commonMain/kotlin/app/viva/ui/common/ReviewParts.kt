@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.viva.model.AnalogyCheck
 import app.viva.model.Evidence
+import app.viva.model.FollowUp
 import app.viva.model.Mapping
 import app.viva.model.Segment
 import app.viva.model.Verdict
@@ -87,13 +88,23 @@ fun MappingRow(mapping: Mapping) {
 
 /** The follow-up question in a blue panel. */
 @Composable
-fun FollowUpCard(question: String, modifier: Modifier) {
+fun FollowUpCard(question: String, modifier: Modifier, answer: FollowUp? = null, onAnswer: (() -> Unit)? = null) {
     Column(
         modifier.background(VivaColors.Blue, VivaShapes.Large).padding(22.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Eyebrow("THINK ABOUT THIS NEXT", color = VivaColors.Yellow)
         Text(question, style = MaterialTheme.typography.titleMedium, color = VivaColors.Paper)
+        val verdict = answer?.answerVerdict
+        if (verdict != null) {
+            Tag(verdict.label(), verdict.tagStyle())
+            answer.answerFeedback?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = VivaColors.Paper)
+            }
+        }
+        if (onAnswer != null) {
+            YellowButton(if (verdict == null) "Answer out loud" else "Answer again", onClick = onAnswer)
+        }
     }
 }
 

@@ -4,6 +4,7 @@ import app.viva.model.ApiPaths
 import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
 import app.viva.model.ErrorResponse
+import app.viva.model.FollowUpVerdict
 import app.viva.model.JoinClassRequest
 import app.viva.model.Student
 import app.viva.model.Verdict
@@ -68,6 +69,35 @@ class AttemptRoutesTest {
 
         val history = client.get("${ApiPaths.PREFIX}/students/${student.id}/attempts").body<List<Attempt>>()
         assertEquals(listOf(done.id), history.map { it.id })
+    }
+
+    @Test
+    fun followUpAnswerIsGradedSynchronously() = vivaTest { client ->
+        val done = client.awaitFinished(
+            client.uploadAttempt(client.join().id, silentWav(seconds = 25)).body<Attempt>().id,
+        )
+
+        val response = client.answerFollowUp(done.id, silentWav(seconds = 30))
+
+        assertEquals(HttpStatusCode.OK, response.status)
+        val followUp = assertNotNull(response.body<Attempt>().followUp)
+        assertEquals(FollowUpVerdict.PARTLY_RESOLVED, followUp.answerVerdict)
+        assertTrue(followUp.answerFeedback.orEmpty().isNotBlank())
+        assertEquals(7, followUp.answerTranscript?.segments?.size)
+        assertEquals(followUp, client.get("${ApiPaths.PREFIX}/attempts/${done.id}").body<Attempt>().followUp)
+    }
+
+    @Test
+    fun followUpAnswerOver65SecondsIsRejected() = vivaTest { client ->
+        val done = client.awaitFinished(
+            client.uploadAttempt(client.join().id, silentWav(seconds = 25)).body<Attempt>().id,
+        )
+        assertEquals(HttpStatusCode.BadRequest, client.answerFollowUp(done.id, silentWav(seconds = 66)).status)
+    }
+
+    @Test
+    fun followUpForUnknownAttemptIsNotFound() = vivaTest { client ->
+        assertEquals(HttpStatusCode.NotFound, client.answerFollowUp("nope", silentWav(seconds = 30)).status)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package app.viva.ui.common
 
+import app.viva.model.FollowUpVerdict
 import app.viva.model.Verdict
 
 fun Verdict.label(): String = when (this) {
@@ -17,4 +18,16 @@ fun Verdict.tagStyle(): TagStyle = when (this) {
     Verdict.MISSING -> TagStyle.Quiet
     Verdict.INCORRECT -> TagStyle.Strong
     Verdict.NEEDS_REVIEW -> TagStyle.Info
+}
+
+fun FollowUpVerdict.label(): String = when (this) {
+    FollowUpVerdict.RESOLVED -> "Fixed"
+    FollowUpVerdict.PARTLY_RESOLVED -> "Partly fixed"
+    FollowUpVerdict.NOT_RESOLVED -> "Not fixed yet"
+}
+
+fun FollowUpVerdict.tagStyle(): TagStyle = when (this) {
+    FollowUpVerdict.RESOLVED -> TagStyle.Ok
+    FollowUpVerdict.PARTLY_RESOLVED -> TagStyle.Attention
+    FollowUpVerdict.NOT_RESOLVED -> TagStyle.Strong
 }

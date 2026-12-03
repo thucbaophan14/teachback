@@ -60,3 +60,17 @@ suspend fun HttpClient.uploadAttempt(
         )
     },
 )
+
+suspend fun HttpClient.answerFollowUp(attemptId: String, audio: ByteArray): HttpResponse = submitFormWithBinaryData(
+    url = "${ApiPaths.PREFIX}/attempts/$attemptId/follow-up",
+    formData = formData {
+        append(
+            ApiPaths.PART_AUDIO,
+            audio,
+            Headers.build {
+                append(HttpHeaders.ContentType, "audio/wav")
+                append(HttpHeaders.ContentDisposition, "filename=\"follow-up.wav\"")
+            },
+        )
+    },
+)

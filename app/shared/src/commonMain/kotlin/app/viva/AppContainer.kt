@@ -21,24 +21,35 @@ import app.viva.platform.createAppDirs
 import app.viva.platform.createAudioPlayer
 import app.viva.platform.createAudioRecorder
 import app.viva.platform.createMicPermission
+import app.viva.student.DEFAULT_SERVER_URL
 import com.russhwolf.settings.Settings
 import io.ktor.client.engine.HttpClientEngine
 
-/** Builds every long-lived object once and hands them to view models (no DI framework, SPEC 3.1). */
-class AppContainer(
-    settings: Settings,
-    engine: HttpClientEngine,
-    appDirs: AppDirs,
+/** The implementations each platform provides (SPEC 3.2). */
+class PlatformServices(
     val audioRecorder: AudioRecorder,
     val audioPlayer: AudioPlayer,
     val micPermission: MicPermission,
-) {
-    val session = StudentSession(settings)
+    val appDirs: AppDirs,
+    /** The server address that works on this platform before the user sets one (SPEC 3.5). */
+    val defaultServerUrl: String,
+)
+
+/** Builds every long-lived object once and hands them to view models (no DI framework, SPEC 3.1). */
+class AppContainer(settings: Settings, engine: HttpClientEngine, platform: PlatformServices) {
+    val audioRecorder: AudioRecorder = platform.audioRecorder
+    val audioPlayer: AudioPlayer = platform.audioPlayer
+    val micPermission: MicPermission = platform.micPermission
+
+    val session = StudentSession(settings, platform.defaultServerUrl)
     val teacherSession = TeacherSession(settings)
 
     // Two HTTP layers on one engine: student calls never carry the teacher key.
     private val apiClient = VivaApiClient(ApiHttp(engine, serverUrl = { session.serverUrl }, teacherToken = { null }))
     private val demoRepository = DemoRepository(loadTopics = ::loadDemoTopics)
+
+    /** Always the server, even in demo mode; used to test the connection in Settings. */
+    val serverRepository: VivaRepository get() = apiClient
 
     /** The demo repository in demo mode, else the server. Screens never know which one they use. */
     val repository: VivaRepository get() = if (session.isDemo) demoRepository else apiClient
@@ -48,15 +59,18 @@ class AppContainer(
     val teacherRepository: TeacherRepository = TeacherApiClient(teacherHttp)
     val reviewRepository: ClassReviewRepository = ClassReviewApiClient(teacherHttp)
 
-    val recordingFiles = RecordingFiles(appDirs)
+    val recordingFiles = RecordingFiles(platform.appDirs)
 }
 
 /** The container with this platform's implementations. Each platform entry point calls it once. */
-fun createAppContainer(): AppContainer = AppContainer(
+fun createAppContainer(defaultServerUrl: String = DEFAULT_SERVER_URL): AppContainer = AppContainer(
     settings = Settings(),
     engine = createHttpClientEngine(),
-    appDirs = createAppDirs(),
-    audioRecorder = createAudioRecorder(),
-    audioPlayer = createAudioPlayer(),
-    micPermission = createMicPermission(),
+    platform = PlatformServices(
+        audioRecorder = createAudioRecorder(),
+        audioPlayer = createAudioPlayer(),
+        micPermission = createMicPermission(),
+        appDirs = createAppDirs(),
+        defaultServerUrl = defaultServerUrl,
+    ),
 )

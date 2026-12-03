@@ -1,6 +1,7 @@
 package app.viva.server.ai
 
 import app.viva.model.FollowUp
+import app.viva.model.FollowUpGrade
 import app.viva.model.KeyPoint
 import app.viva.model.Language
 import app.viva.model.Review
@@ -23,6 +24,7 @@ class MockAi(private val stepDelay: Duration) :
     private val transcript = fixture("transcript.json", Transcript.serializer())
     private val review = fixture("review.json", Review.serializer())
     private val followUp = fixture("follow_up.json", FollowUp.serializer())
+    private val followUpGrade = fixture("follow_up_grade.json", FollowUpGrade.serializer())
     private val keyPoints = fixture("key_points.json", ExtractedKeyPoints.serializer())
 
     override suspend fun transcribe(audio: File, language: Language): Transcript {
@@ -45,6 +47,16 @@ class MockAi(private val stepDelay: Duration) :
         } else {
             followUp.copy(targetKeyPointId = null)
         }
+    }
+
+    override suspend fun gradeFollowUp(
+        topic: Topic,
+        question: String,
+        target: String,
+        answer: Transcript,
+    ): FollowUpGrade {
+        delay(stepDelay)
+        return followUpGrade
     }
 
     override suspend fun extractKeyPoints(sourceText: String, language: Language): List<KeyPoint> {

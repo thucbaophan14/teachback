@@ -7,6 +7,7 @@ import app.viva.api.VivaRepository
 import app.viva.data.RecordingFiles
 import app.viva.model.AnalogyCheck
 import app.viva.model.Evidence
+import app.viva.model.FollowUp
 import app.viva.model.Segment
 import app.viva.model.Transcript
 import app.viva.platform.AudioPlayer
@@ -31,7 +32,7 @@ data class ResultUiState(
     val cards: List<NumberedPoint> = emptyList(),
     val analogies: List<AnalogyCheck> = emptyList(),
     val segments: List<Segment> = emptyList(),
-    val followUpQuestion: String? = null,
+    val followUp: FollowUp? = null,
     val tab: ResultTab = ResultTab.FEEDBACK,
     /** The quote being played, so its button can show a stop state. */
     val playing: Evidence? = null,
@@ -75,7 +76,7 @@ class ResultViewModel(
                         cards = review.cardsForStudent(),
                         analogies = review.analogies,
                         segments = transcript.segments,
-                        followUpQuestion = attempt.followUp?.question,
+                        followUp = attempt.followUp,
                     )
                 }
             } catch (e: VivaApiException) {

@@ -33,7 +33,12 @@ import app.viva.ui.common.VivaColors
 import app.viva.ui.common.VivaScaffold
 
 @Composable
-fun TopicsScreen(viewModel: TopicsViewModel, onTopic: (TopicForStudent) -> Unit, onLeft: () -> Unit) {
+fun TopicsScreen(
+    viewModel: TopicsViewModel,
+    onTopic: (TopicForStudent) -> Unit,
+    onHistory: () -> Unit,
+    onLeft: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
     LaunchedEffect(state.left) { if (state.left) onLeft() }
@@ -79,6 +84,9 @@ fun TopicsScreen(viewModel: TopicsViewModel, onTopic: (TopicForStudent) -> Unit,
             }
             if (state.rows.isEmpty() && !state.canDraw && state.error == null) {
                 item { EmptyMessage("Your teacher has not published a topic yet.", width) }
+            }
+            if (state.rows.any { it.bestScore != null }) {
+                item { SecondaryButton("Your attempts", onClick = onHistory, modifier = width.padding(top = 8.dp)) }
             }
         }
     }

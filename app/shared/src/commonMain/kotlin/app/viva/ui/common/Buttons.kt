@@ -72,6 +72,20 @@ fun PrimaryButton(
     }
 }
 
+/** Yellow call to action for use on a blue background. */
+@Composable
+fun YellowButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 46.dp),
+        shape = VivaShapes.Small,
+        colors = ButtonDefaults.buttonColors(containerColor = VivaColors.Yellow, contentColor = VivaColors.Ink),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     OutlinedButton(

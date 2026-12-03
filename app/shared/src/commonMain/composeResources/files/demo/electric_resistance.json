@@ -207,5 +207,9 @@
     "question": "Two identical bulbs are in series with a battery. An ammeter reads 0.2 A before the first bulb. What does it read between the two bulbs, and after the second one? Where does your dam analogy stop working here?",
     "targetKeyPointId": "k6",
     "targetAnalogyIndex": null
+  },
+  "followUpAnswer": {
+    "verdict": "PARTLY_RESOLVED",
+    "feedback": "You now say the ammeter reads 0.2 A everywhere, which is right. You still said the second bulb gets “what is left”, so the current is not used up: each bulb takes energy, not current."
   }
 }

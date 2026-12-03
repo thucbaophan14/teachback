@@ -29,6 +29,7 @@ class ServerUrlTest {
     @Test
     fun blankInputGivesTheDefault() {
         assertEquals(DEFAULT_SERVER_URL, normalizeServerUrl("   "))
+        assertEquals(ANDROID_EMULATOR_SERVER_URL, normalizeServerUrl("", default = ANDROID_EMULATOR_SERVER_URL))
     }
 }
 

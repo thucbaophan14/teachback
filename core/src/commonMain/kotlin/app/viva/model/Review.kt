@@ -68,4 +68,18 @@ data class FollowUp(
     val answerTranscript: Transcript? = null,
     val answerVerdict: FollowUpVerdict? = null,
     val answerFeedback: String? = null,
+) {
+    val isAnswered: Boolean get() = answerVerdict != null
+
+    /** This follow-up with the student's answer and its grade filled in. */
+    fun answered(transcript: Transcript, grade: FollowUpGrade): FollowUp =
+        copy(answerTranscript = transcript, answerVerdict = grade.verdict, answerFeedback = grade.feedback)
+}
+
+/** How well a follow-up answer fixed the weakness it targets (SPEC 8.4). */
+@Serializable
+data class FollowUpGrade(
+    val verdict: FollowUpVerdict,
+    /** 1–2 sentences, addressed to the student. */
+    val feedback: String,
 )

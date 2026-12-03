@@ -3,7 +3,10 @@ package app.viva.ui
 import app.viva.api.VivaApiException
 import app.viva.data.RecordingFiles
 import app.viva.data.StudentSession
+import app.viva.model.AttemptStatus
 import app.viva.model.Student
+import app.viva.ui.record.ExplanationSender
+import app.viva.ui.record.FollowUpSender
 import app.viva.ui.record.RecordPhase
 import app.viva.ui.record.RecordViewModel
 import app.viva.ui.record.RecordingTopic
@@ -44,7 +47,14 @@ class RecordViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.startedViewModel(): RecordViewModel {
-        val viewModel = RecordViewModel(topic, recorder, files, repository, session, clock)
+        val viewModel =
+            RecordViewModel(
+                topic,
+                recorder,
+                files,
+                ExplanationSender(topic.id, repository, session, files),
+                timeSource = clock,
+            )
         runCurrent()
         return viewModel
     }
@@ -122,5 +132,47 @@ class RecordViewModelTest {
         assertEquals(RecordPhase.FAILED, viewModel.state.value.phase)
         assertEquals("The microphone could not be started.", viewModel.state.value.message)
         assertNull(viewModel.state.value.uploadedAttemptId)
+    }
+
+    @Test
+    fun followUpAnswerIsSentToItsAttemptWithTheQuestionShown() = runTest(dispatcher) {
+        repository.followUpResult = Result.success(attempt("a7", AttemptStatus.DONE))
+        val viewModel = RecordViewModel(
+            topic = RecordingTopic.followUp("a7"),
+            recorder = recorder,
+            files = files,
+            sender = FollowUpSender("a7", repository, files),
+            prompt = "What if the wire is longer?",
+            timeSource = clock,
+        )
+        runCurrent()
+        assertEquals("What if the wire is longer?", viewModel.state.value.prompt)
+        assertEquals(60_000, viewModel.state.value.countdown.remainingMs)
+
+        elapse(61)
+        runCurrent()
+
+        assertEquals("a7", viewModel.state.value.uploadedAttemptId)
+        assertEquals(1, repository.followUpUploads.size)
+        assertTrue(repository.uploads.isEmpty())
+        assertTrue(files.exists(files.followUpAudioPath("a7")))
+    }
+
+    @Test
+    fun uploadWithoutAJoinedStudentFails() = runTest(dispatcher) {
+        val viewModel = RecordViewModel(
+            topic = topic,
+            recorder = recorder,
+            files = files,
+            sender = ExplanationSender(topic.id, repository, StudentSession(MapSettings()), files),
+            timeSource = clock,
+        )
+        runCurrent()
+        elapse(25)
+        viewModel.onStop()
+        runCurrent()
+
+        assertEquals(RecordPhase.FAILED, viewModel.state.value.phase)
+        assertTrue(repository.uploads.isEmpty())
     }
 }

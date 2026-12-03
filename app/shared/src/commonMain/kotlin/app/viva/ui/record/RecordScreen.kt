@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.viva.playback.formatMs
 import app.viva.ui.common.ErrorCard
 import app.viva.ui.common.Eyebrow
+import app.viva.ui.common.FollowUpCard
 import app.viva.ui.common.LevelBar
 import app.viva.ui.common.PrimaryButton
 import app.viva.ui.common.ProgressRing
@@ -34,6 +35,7 @@ fun RecordScreen(viewModel: RecordViewModel, onUploaded: (attemptId: String) -> 
 
     VivaScaffold(title = state.title) { padding ->
         ScreenColumn(padding) {
+            state.prompt?.let { FollowUpCard(it, Modifier.fillMaxWidth()) }
             Column(
                 Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,

@@ -207,5 +207,9 @@
     "question": "Two identical carts roll toward each other at the same speed and stick together. What is their total momentum before and after, and how much kinetic energy is left right after they stick?",
     "targetKeyPointId": "k5",
     "targetAnalogyIndex": null
+  },
+  "followUpAnswer": {
+    "verdict": "RESOLVED",
+    "feedback": "You said the total momentum is zero before and after, and that the kinetic energy turns into heat and sound when the carts stick. That is exactly the point."
   }
 }

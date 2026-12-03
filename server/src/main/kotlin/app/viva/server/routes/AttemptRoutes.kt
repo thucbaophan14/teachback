@@ -7,11 +7,14 @@ import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
 import app.viva.model.TopicStatus
 import app.viva.playback.formatMs
+import app.viva.server.ai.AiProviderException
 import app.viva.server.pipeline.AttemptProcessor
 import app.viva.server.storage.Repositories
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.PartData
 import io.ktor.http.content.forEachPart
+import io.ktor.server.application.log
 import io.ktor.server.request.receiveMultipart
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondFile
@@ -24,6 +27,9 @@ import io.ktor.utils.io.toByteArray
 private const val MULTIPART_LIMIT = AudioFormat.MAX_UPLOAD_BYTES + 64 * 1024
 
 private val WavContentType = ContentType("audio", "wav")
+
+/** A follow-up answer may run 5 s over its 60 s limit (SPEC 7). */
+private const val FOLLOW_UP_MAX_MS = AudioFormat.FOLLOW_UP_LIMIT_SEC * 1_000L + AudioFormat.TIME_LIMIT_SLACK_MS
 
 fun Route.attemptRoutes(
     repos: Repositories,
@@ -86,6 +92,36 @@ fun Route.attemptRoutes(
 
     get("/students/{id}/attempts") {
         call.respond(repos.attempts.byStudent(call.parameters["id"].orEmpty()))
+    }
+
+    followUpRoute(repos, processor)
+}
+
+/** `POST /attempts/{id}/follow-up`: transcribes and grades the answer before responding (SPEC 7). */
+private fun Route.followUpRoute(repos: Repositories, processor: AttemptProcessor) {
+    post("/attempts/{id}/follow-up") {
+        val attempt = repos.attempts.byId(call.parameters["id"].orEmpty()) ?: notFound("Attempt not found.")
+        if (attempt.status != AttemptStatus.DONE || attempt.followUp == null) {
+            badRequest("This attempt has no follow-up question yet.")
+        }
+        var audio: ByteArray? = null
+        call.receiveMultipart(formFieldLimit = MULTIPART_LIMIT).forEachPart { part ->
+            if (part is PartData.FileItem && part.name == ApiPaths.PART_AUDIO) audio = part.provider().toByteArray()
+            part.release()
+        }
+        val bytes = audio ?: badRequest("The recording is missing.")
+        validateRecording(bytes, maxDurationMs = FOLLOW_UP_MAX_MS)
+        repos.attempts.followUpAudioFile(attempt.id).writeBytes(bytes)
+        val graded = try {
+            processor.gradeFollowUp(attempt.id)
+        } catch (e: AiProviderException) {
+            call.application.log.error("Follow-up for attempt ${attempt.id} failed", e)
+            throw ApiException(
+                HttpStatusCode.BadGateway,
+                "We could not check your answer. Please try again in a minute.",
+            )
+        }
+        call.respond(graded)
     }
 }
 

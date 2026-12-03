@@ -1,0 +1,16 @@
+A student explained "{title}" and was then asked a follow-up question.
+
+Question: {question}
+What the question targets:
+{targetDescription}
+
+Student's answer (transcript, one segment per line):
+{segments}
+
+Did the answer fix the weakness the question targets?
+Answer RESOLVED, PARTLY_RESOLVED or NOT_RESOLVED, plus 1 or 2 sentences of feedback in {language},
+addressing the student as "you". Quote the student when you refer to what they said.
+Never write ids like k2 or s3 in the feedback.
+Segments marked [low-confidence] may be misheard; do not judge the student on them alone.
+
+Return JSON: {"verdict": "RESOLVED" | "PARTLY_RESOLVED" | "NOT_RESOLVED", "feedback": "..."}

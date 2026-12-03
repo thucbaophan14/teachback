@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "RESOLVED",
+        "PARTLY_RESOLVED",
+        "NOT_RESOLVED"
+      ]
+    },
+    "feedback": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "verdict",
+    "feedback"
+  ],
+  "additionalProperties": false
+}

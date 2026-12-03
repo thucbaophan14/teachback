@@ -18,7 +18,6 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.client.request.post
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.content.OutgoingContent
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
@@ -151,7 +150,7 @@ class GroqTranscriberTest {
         val request = recorder.requests.single()
         assertEquals("http://groq/audio/transcriptions", request.url.toString())
         assertEquals("Bearer key", request.headers[HttpHeaders.Authorization])
-        assertTrue((request.body as OutgoingContent).contentType.toString().startsWith("multipart/form-data"))
+        assertTrue(request.body.contentType.toString().startsWith("multipart/form-data"))
         assertEquals(listOf("s0", "s1"), result.segments.map { it.id })
         assertEquals("Resistance opposes current.", result.segments[0].text)
         assertEquals(3_520, result.segments[0].endMs)

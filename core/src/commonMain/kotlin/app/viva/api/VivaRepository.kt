@@ -6,8 +6,8 @@ import app.viva.model.Student
 import app.viva.model.TopicForStudent
 
 /**
- * Everything the student screens need from the backend. The network client implements it now;
- * the demo mode (SPEC 10) will implement it with bundled data, so screens never know which one they use.
+ * Everything the student screens need from the backend. The network client implements it, and
+ * so does the demo mode (SPEC 10) with bundled data, so screens never know which one they use.
  */
 interface VivaRepository {
     suspend fun health(): HealthResponse
@@ -26,6 +26,9 @@ interface VivaRepository {
     suspend fun attemptAudio(attemptId: String): ByteArray
 
     suspend fun studentAttempts(studentId: String): List<Attempt>
+
+    /** Uploads a spoken answer to the attempt's follow-up question; returns the attempt with the answer graded. */
+    suspend fun answerFollowUp(attemptId: String, wav: ByteArray): Attempt
 }
 
 /** A request failed. [message] is readable and can be shown to the user as it is. */

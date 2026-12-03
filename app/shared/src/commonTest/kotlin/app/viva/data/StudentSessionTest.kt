@@ -52,4 +52,22 @@ class StudentSessionTest {
         assertFalse(session.isDemo)
         assertNull(session.student)
     }
+
+    @Test
+    fun resetForgetsTheServerToo() {
+        session.serverUrl = "http://server:8080"
+        session.startDemo()
+        session.reset()
+        assertNull(session.student)
+        assertFalse(session.isDemo)
+        assertEquals(DEFAULT_SERVER_URL, session.serverUrl)
+    }
+
+    @Test
+    fun eachPlatformHasItsOwnDefaultServer() {
+        val android = StudentSession(MapSettings(), defaultServerUrl = "http://10.0.2.2:8080")
+        assertEquals("http://10.0.2.2:8080", android.serverUrl)
+        android.serverUrl = "  "
+        assertEquals("http://10.0.2.2:8080", android.serverUrl)
+    }
 }

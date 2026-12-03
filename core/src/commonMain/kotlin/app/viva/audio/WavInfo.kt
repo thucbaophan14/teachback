@@ -16,6 +16,10 @@ object AudioFormat {
 
     /** Slack allowed above the topic time limit (SPEC 7). */
     const val TIME_LIMIT_SLACK_MS = 5_000L
+
+    /** A follow-up answer is short (SPEC 6.2): up to 60 s, with a warning 15 s before the end. */
+    const val FOLLOW_UP_LIMIT_SEC = 60
+    const val FOLLOW_UP_WARN_AT_SEC = 45
 }
 
 /** Format and length of a PCM WAV file, read from its RIFF header. */

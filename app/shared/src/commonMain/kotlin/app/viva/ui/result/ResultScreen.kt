@@ -55,7 +55,7 @@ import app.viva.ui.common.label
 import app.viva.ui.common.tagStyle
 
 @Composable
-fun ResultScreen(viewModel: ResultViewModel, onBack: () -> Unit) {
+fun ResultScreen(viewModel: ResultViewModel, onBack: () -> Unit, onAnswerFollowUp: (question: String) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     VivaScaffold(title = "Your result", onBack = onBack) { padding ->
@@ -85,7 +85,7 @@ fun ResultScreen(viewModel: ResultViewModel, onBack: () -> Unit) {
                 }
                 state.playbackError?.let { item { ErrorCard(it, width) } }
                 when (state.tab) {
-                    ResultTab.FEEDBACK -> feedbackItems(state, viewModel, width)
+                    ResultTab.FEEDBACK -> feedbackItems(state, viewModel, width, onAnswerFollowUp)
                     ResultTab.TRANSCRIPT -> transcriptItems(state.segments, width)
                 }
             }
@@ -93,14 +93,25 @@ fun ResultScreen(viewModel: ResultViewModel, onBack: () -> Unit) {
     }
 }
 
-private fun LazyListScope.feedbackItems(state: ResultUiState, viewModel: ResultViewModel, width: Modifier) {
+private fun LazyListScope.feedbackItems(
+    state: ResultUiState,
+    viewModel: ResultViewModel,
+    width: Modifier,
+    onAnswerFollowUp: (question: String) -> Unit,
+) {
     items(state.cards, key = { it.result.keyPointId }) { card ->
         PointCard(card, playing = state.playing, onPlay = viewModel::onPlay, modifier = width)
     }
     items(state.analogies) { analogy ->
         AnalogyCard(analogy, state.playing?.quote == analogy.quote, { viewModel.onPlayAnalogy(analogy) }, width)
     }
-    state.followUpQuestion?.let { question -> item { FollowUpCard(question, width) } }
+    state.followUp?.let { followUp ->
+        item {
+            FollowUpCard(followUp.question, width, answer = followUp, onAnswer = {
+                onAnswerFollowUp(followUp.question)
+            })
+        }
+    }
 }
 
 private fun LazyListScope.transcriptItems(segments: List<Segment>, width: Modifier) {

@@ -1,9 +1,16 @@
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.androidKmpLibrary)
 }
 
 kotlin {
+    android {
+        namespace = "app.viva.core"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        withHostTest {}
+    }
     iosArm64()
     iosSimulatorArm64()
     jvm()
@@ -17,6 +24,9 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.ktor.clientDarwin)
+        }
+        androidMain.dependencies {
+            implementation(libs.ktor.clientOkhttp)
         }
         jvmMain.dependencies {
             implementation(libs.ktor.clientOkhttp)

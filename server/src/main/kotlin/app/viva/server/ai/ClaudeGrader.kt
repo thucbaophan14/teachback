@@ -1,6 +1,7 @@
 package app.viva.server.ai
 
 import app.viva.model.FollowUp
+import app.viva.model.FollowUpGrade
 import app.viva.model.KeyPoint
 import app.viva.model.Language
 import app.viva.model.Review
@@ -62,6 +63,25 @@ class ClaudeGrader(private val client: AnthropicClient, private val model: Strin
         )
     }
 
+    override suspend fun gradeFollowUp(
+        topic: Topic,
+        question: String,
+        target: String,
+        answer: Transcript,
+    ): FollowUpGrade {
+        val prompt = Prompts.render(
+            Prompts.template(GRADE_FOLLOW_UP),
+            mapOf(
+                "title" to topic.title,
+                "language" to topic.language.promptName(),
+                "question" to question,
+                "targetDescription" to target,
+                "segments" to formatSegments(answer),
+            ),
+        )
+        return ask(prompt, GRADE_FOLLOW_UP, OutputConfig.Effort.MEDIUM, FollowUpGrade.serializer())
+    }
+
     override suspend fun extractKeyPoints(sourceText: String, language: Language): List<KeyPoint> {
         val prompt = Prompts.render(
             Prompts.template(EXTRACT),
@@ -99,6 +119,7 @@ class ClaudeGrader(private val client: AnthropicClient, private val model: Strin
         private const val PROVIDER = "Claude"
         private const val GRADE = "grade_explanation"
         private const val FOLLOW_UP = "follow_up_question"
+        private const val GRADE_FOLLOW_UP = "grade_follow_up"
         private const val EXTRACT = "extract_key_points"
         private const val MAX_TOKENS = 16_000L
 

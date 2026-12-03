@@ -7,10 +7,10 @@ import app.viva.student.normalizeServerUrl
 import com.russhwolf.settings.Settings
 
 /** What the app remembers between launches: the server address and the joined student (SPEC 9). */
-class StudentSession(private val settings: Settings) {
+class StudentSession(private val settings: Settings, private val defaultServerUrl: String = DEFAULT_SERVER_URL) {
     var serverUrl: String
-        get() = settings.getString(KEY_SERVER_URL, DEFAULT_SERVER_URL)
-        set(value) = settings.putString(KEY_SERVER_URL, normalizeServerUrl(value))
+        get() = settings.getString(KEY_SERVER_URL, defaultServerUrl)
+        set(value) = settings.putString(KEY_SERVER_URL, normalizeServerUrl(value, defaultServerUrl))
 
     /** The student returned by `/classes/join`, or `null` before joining. */
     val student: Student?
@@ -40,6 +40,12 @@ class StudentSession(private val settings: Settings) {
     /** Forgets the class and leaves demo mode. The server address is kept. */
     fun leaveClass() {
         listOf(KEY_STUDENT_ID, KEY_CLASS_ID, KEY_DISPLAY_NAME, KEY_DEMO).forEach(settings::remove)
+    }
+
+    /** Forgets everything, the server address included (Settings › Reset local data). */
+    fun reset() {
+        leaveClass()
+        settings.remove(KEY_SERVER_URL)
     }
 
     private companion object {

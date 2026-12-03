@@ -77,7 +77,7 @@ fun AttemptDetailScreen(viewModel: AttemptDetailViewModel, onBack: () -> Unit) {
                     viewModel.onPlay(Evidence(analogy.segmentId, analogy.quote, analogy.startMs))
                 }, Modifier.fillMaxWidth())
             }
-            attempt.followUp?.let { FollowUpCard(it.question, Modifier.fillMaxWidth()) }
+            attempt.followUp?.let { FollowUpCard(it.question, Modifier.fillMaxWidth(), answer = it) }
             Eyebrow("TRANSCRIPT")
             Transcript(state)
         }

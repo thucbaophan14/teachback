@@ -48,7 +48,7 @@ fun IntroScreen(topic: RecordingTopic, viewModel: IntroViewModel, onBack: () -> 
             if (state.permissionDenied) {
                 ErrorCard(
                     "Viva needs the microphone to hear your explanation. " +
-                        "Allow it in Settings › Privacy › Microphone, then try again.",
+                        "Allow microphone access for Viva in your device settings, then try again.",
                 )
             }
             PrimaryButton(

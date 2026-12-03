@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +25,7 @@ fun WelcomeScreen(
     onTeacher: () -> Unit,
     onStudent: () -> Unit,
     onDemoStarted: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.demoStarted) { if (state.demoStarted) onDemoStarted() }
@@ -55,6 +57,9 @@ fun WelcomeScreen(
                 description = "No server needed. Three topics with prepared results.",
                 onClick = viewModel::onTryDemo,
             )
+            TextButton(onClick = onSettings) {
+                Text("Settings", style = MaterialTheme.typography.labelLarge, color = VivaColors.Blue)
+            }
         }
     }
 }

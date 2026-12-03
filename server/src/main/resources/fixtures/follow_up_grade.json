@@ -1,0 +1,4 @@
+{
+  "verdict": "PARTLY_RESOLVED",
+  "feedback": "You now say the ammeter reads 0.2 A between the bulbs, which is right. You still said the second bulb gets \"what is left\", so the current is not used up: each bulb takes energy, not current."
+}

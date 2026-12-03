@@ -3,9 +3,17 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.androidKmpLibrary)
 }
 
 kotlin {
+    android {
+        namespace = "app.viva.shared"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        withHostTest {}
+        androidResources { enable = true }
+    }
     listOf(
         iosArm64(),
         iosSimulatorArm64(),
@@ -31,6 +39,9 @@ kotlin {
             implementation(libs.androidx.navigation.compose)
             implementation(libs.multiplatformSettings.noArg)
             implementation(libs.kotlinx.ioCore)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

@@ -1,6 +1,7 @@
 package app.viva.server.ai
 
 import app.viva.model.AnalogyCheck
+import app.viva.model.FollowUpVerdict
 import app.viva.model.Mapping
 import app.viva.model.Review
 import app.viva.model.Verdict
@@ -133,6 +134,22 @@ class ClaudeGraderTest {
     }
 
     @Test
+    fun followUpAnswerIsGradedWithQuestionTargetAndTranscript() = runBlocking {
+        reply = { HttpStatusCode.OK to answer("""{"verdict": "PARTLY_RESOLVED", "feedback": "Closer."}""") }
+
+        val grade = grader.gradeFollowUp(topic, "What if the wire is longer?", "Key point [k1]: target", transcript)
+
+        val sent = requests.single()
+        val prompt = sent["messages"]!!.jsonArray[0].jsonObject["content"].toString()
+        assertTrue("Question: What if the wire is longer?" in prompt)
+        assertTrue("Key point [k1]: target" in prompt)
+        assertTrue("[s1 00:04-00:09] um like a dam [low-confidence]" in prompt)
+        assertEquals("medium", sent["output_config"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
+        assertEquals(FollowUpVerdict.PARTLY_RESOLVED, grade.verdict)
+        assertEquals("Closer.", grade.feedback)
+    }
+
+    @Test
     fun refusalBecomesProviderException() = runBlocking {
         reply = { HttpStatusCode.OK to answer("", stopReason = "refusal") }
         val error = assertFailsWith<AiProviderException> { grader.grade(topic, transcript) }
@@ -158,7 +175,7 @@ class ClaudeGraderTest {
 
     @Test
     fun schemasAreValidJsonSchemaForStructuredOutputs() {
-        listOf("grade_explanation", "follow_up_question").forEach { name ->
+        listOf("grade_explanation", "follow_up_question", "grade_follow_up", "extract_key_points").forEach { name ->
             val text = Prompts.schema(name).toString()
             assertTrue("\"additionalProperties\":false" in text, name)
             assertTrue("nullable" !in text && "OBJECT" !in text, "$name still uses the old schema dialect")

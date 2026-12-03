@@ -74,7 +74,8 @@ class FakeTeacherRepository :
     override suspend fun createTopic(topic: Topic) = topic.copy(id = "t${topics.size + 1}").also { topics += it }
 
     override suspend fun updateTopic(topic: Topic) = topic.also { updated ->
-        topics.replaceAll { if (it.id == updated.id) updated else it }
+        val index = topics.indexOfFirst { it.id == updated.id }
+        if (index >= 0) topics[index] = updated
     }
 
     override suspend fun publishTopic(topicId: String): Topic {

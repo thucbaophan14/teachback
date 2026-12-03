@@ -6,6 +6,8 @@ import app.viva.audio.wavHeader
 import app.viva.model.AttemptStatus
 import app.viva.model.Evidence
 import app.viva.model.FollowUp
+import app.viva.model.FollowUpGrade
+import app.viva.model.FollowUpVerdict
 import app.viva.model.KeyPoint
 import app.viva.model.Language
 import app.viva.model.PointResult
@@ -42,6 +44,7 @@ class DemoRepositoryTest {
             summary = "Summary",
         ),
         followUp = FollowUp("Why?", targetKeyPointId = "k2", targetAnalogyIndex = null),
+        followUpAnswer = FollowUpGrade(FollowUpVerdict.RESOLVED, "Well fixed."),
     )
     private val clock = TestTimeSource()
     private var loads = 0
@@ -110,6 +113,19 @@ class DemoRepositoryTest {
     fun rejectsShortRecordingsAndNonWav() = runTest {
         assertFailsWith<VivaApiException> { repository.uploadAttempt("t1", "demo-student", wav(5)) }
         assertFailsWith<VivaApiException> { repository.uploadAttempt("t1", "demo-student", byteArrayOf(1, 2, 3)) }
+    }
+
+    @Test
+    fun followUpAnswerGetsThePreparedGradeOnceTheAttemptIsDone() = runTest {
+        val id = repository.uploadAttempt("t1", "demo-student", wav(25)).id
+        assertFailsWith<VivaApiException> { repository.answerFollowUp(id, wav(25)) }
+
+        clock += 5.seconds
+        assertFailsWith<VivaApiException> { repository.answerFollowUp(id, wav(5)) }
+        val answered = assertNotNull(repository.answerFollowUp(id, wav(25)).followUp)
+        assertEquals(FollowUpVerdict.RESOLVED, answered.answerVerdict)
+        assertEquals("Well fixed.", answered.answerFeedback)
+        assertEquals(FollowUpVerdict.RESOLVED, repository.attempt(id).followUp?.answerVerdict)
     }
 
     @Test

@@ -170,5 +170,9 @@
     "question": "Một nhà du hành đang đứng yên ngoài không gian thì ném một chiếc cờ lê về phía trước. Nhà du hành sẽ chuyển động thế nào? Nếu nhà du hành được buộc chặt vào trạm vũ trụ bằng một sợi dây, tổng động lượng của riêng nhà du hành và cờ lê còn được bảo toàn không, vì sao?",
     "targetKeyPointId": "k3",
     "targetAnalogyIndex": null
+  },
+  "followUpAnswer": {
+    "verdict": "PARTLY_RESOLVED",
+    "feedback": "Bạn nói đúng là nhà du hành lùi về phía sau. Khi có dây buộc, bạn nói động lượng vẫn bảo toàn, nhưng lực căng dây là ngoại lực nên hệ nhà du hành và cờ lê không còn là hệ kín."
   }
 }

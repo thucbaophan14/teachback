@@ -15,7 +15,6 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.content.OutgoingContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
@@ -67,7 +66,7 @@ class VivaApiClientTest {
         val result = client { json(attempt) }.uploadAttempt("t1", "st1", byteArrayOf(1, 2, 3))
 
         assertEquals(attempt, result)
-        val contentType = (requests.single().body as OutgoingContent).contentType.toString()
+        val contentType = requests.single().body.contentType.toString()
         assertTrue(contentType.startsWith("multipart/form-data"), contentType)
     }
 

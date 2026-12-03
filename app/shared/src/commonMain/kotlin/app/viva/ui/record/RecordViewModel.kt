@@ -3,10 +3,8 @@ package app.viva.ui.record
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.viva.api.VivaApiException
-import app.viva.api.VivaRepository
 import app.viva.audio.AudioFormat
 import app.viva.data.RecordingFiles
-import app.viva.data.StudentSession
 import app.viva.platform.AudioRecorder
 import app.viva.platform.Recording
 import app.viva.student.Countdown
@@ -24,12 +22,24 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /** The topic fields the recording screen needs. */
-data class RecordingTopic(val id: String, val title: String, val timeLimitSec: Int, val warnAtSec: Int)
+data class RecordingTopic(val id: String, val title: String, val timeLimitSec: Int, val warnAtSec: Int) {
+    companion object {
+        /** A follow-up answer to [attemptId]: up to 60 seconds (SPEC 6.2). */
+        fun followUp(attemptId: String) = RecordingTopic(
+            id = attemptId,
+            title = "Follow-up",
+            timeLimitSec = AudioFormat.FOLLOW_UP_LIMIT_SEC,
+            warnAtSec = AudioFormat.FOLLOW_UP_WARN_AT_SEC,
+        )
+    }
+}
 
 enum class RecordPhase { STARTING, RECORDING, UPLOADING, FAILED }
 
 data class RecordUiState(
     val title: String,
+    /** The question being answered, shown above the timer. */
+    val prompt: String? = null,
     val countdown: Countdown,
     val phase: RecordPhase = RecordPhase.STARTING,
     val level: Float = 0f,
@@ -42,19 +52,23 @@ data class RecordUiState(
 )
 
 /**
- * Records one explanation and uploads it (SPEC 6.2). Recording starts as soon as the screen opens
- * and stops by itself at the topic's time limit.
+ * Records one explanation or follow-up answer and hands it to [sender] (SPEC 6.2). Recording starts
+ * as soon as the screen opens and stops by itself at the time limit.
  */
 class RecordViewModel(
     private val topic: RecordingTopic,
     private val recorder: AudioRecorder,
     private val files: RecordingFiles,
-    private val repository: VivaRepository,
-    private val session: StudentSession,
+    private val sender: RecordingSender,
+    prompt: String? = null,
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(
-        RecordUiState(title = topic.title, countdown = countdown(0, topic.timeLimitSec, topic.warnAtSec)),
+        RecordUiState(
+            title = topic.title,
+            prompt = prompt,
+            countdown = countdown(0, topic.timeLimitSec, topic.warnAtSec),
+        ),
     )
     val state: StateFlow<RecordUiState> = mutableState.asStateFlow()
 
@@ -130,12 +144,10 @@ class RecordViewModel(
     }
 
     private suspend fun upload(finished: Recording) {
-        val studentId = session.student?.id ?: return
         mutableState.update { it.copy(phase = RecordPhase.UPLOADING, message = null, canRetryUpload = false) }
         try {
-            val attempt = repository.uploadAttempt(topic.id, studentId, files.read(finished.path))
-            files.move(finished.path, files.attemptAudioPath(attempt.id))
-            mutableState.update { it.copy(uploadedAttemptId = attempt.id) }
+            val attemptId = sender.send(finished)
+            mutableState.update { it.copy(uploadedAttemptId = attemptId) }
         } catch (e: VivaApiException) {
             uploadFailed(e)
         } catch (e: IOException) {

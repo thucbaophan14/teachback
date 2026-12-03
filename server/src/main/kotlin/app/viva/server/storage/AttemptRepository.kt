@@ -38,5 +38,7 @@ class AttemptRepository(private val db: Database, val audioDir: File) {
 
     fun audioFile(attemptId: String): File = File(audioDir, "$attemptId.wav")
 
+    fun followUpAudioFile(attemptId: String): File = File(audioDir, "$attemptId-follow-up.wav")
+
     private fun ResultSet.toAttempt() = VivaJson.decodeFromString(Attempt.serializer(), getString("json"))
 }

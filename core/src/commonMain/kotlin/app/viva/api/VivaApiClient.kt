@@ -6,6 +6,7 @@ import app.viva.model.HealthResponse
 import app.viva.model.JoinClassRequest
 import app.viva.model.Student
 import app.viva.model.TopicForStudent
+import io.ktor.client.request.forms.FormBuilder
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
@@ -30,14 +31,7 @@ class VivaApiClient(private val http: ApiHttp) : VivaRepository {
             formData = formData {
                 append(ApiPaths.PART_TOPIC_ID, topicId)
                 append(ApiPaths.PART_STUDENT_ID, studentId)
-                append(
-                    ApiPaths.PART_AUDIO,
-                    wav,
-                    Headers.build {
-                        append(HttpHeaders.ContentType, WAV_CONTENT_TYPE)
-                        append(HttpHeaders.ContentDisposition, "filename=\"recording.wav\"")
-                    },
-                )
+                appendWav(wav, "recording.wav")
             },
         )
     }
@@ -49,6 +43,22 @@ class VivaApiClient(private val http: ApiHttp) : VivaRepository {
 
     override suspend fun studentAttempts(studentId: String): List<Attempt> =
         http.request { get(http.url("/students/$studentId/attempts")) }
+
+    override suspend fun answerFollowUp(attemptId: String, wav: ByteArray): Attempt = http.request {
+        submitFormWithBinaryData(
+            url = http.url("/attempts/$attemptId/follow-up"),
+            formData = formData { appendWav(wav, "follow-up.wav") },
+        )
+    }
+
+    private fun FormBuilder.appendWav(wav: ByteArray, fileName: String) = append(
+        ApiPaths.PART_AUDIO,
+        wav,
+        Headers.build {
+            append(HttpHeaders.ContentType, WAV_CONTENT_TYPE)
+            append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
+        },
+    )
 
     private companion object {
         const val WAV_CONTENT_TYPE = "audio/wav"

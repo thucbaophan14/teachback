@@ -16,6 +16,8 @@ class RecordingFiles(dirs: AppDirs) {
     /** Where the audio of an uploaded attempt is kept for evidence playback. */
     fun attemptAudioPath(attemptId: String): String = path("attempt-$attemptId.wav")
 
+    fun followUpAudioPath(attemptId: String): String = path("attempt-$attemptId-follow-up.wav")
+
     fun exists(path: String): Boolean = SystemFileSystem.exists(Path(path))
 
     fun read(path: String): ByteArray = SystemFileSystem.source(Path(path)).buffered().use { it.readByteArray() }
@@ -25,6 +27,12 @@ class RecordingFiles(dirs: AppDirs) {
     }
 
     fun move(from: String, to: String) = SystemFileSystem.atomicMove(Path(from), Path(to))
+
+    /** Deletes every recording kept on this device. */
+    fun deleteAll() {
+        if (!SystemFileSystem.exists(folder)) return
+        SystemFileSystem.list(folder).forEach(SystemFileSystem::delete)
+    }
 
     private fun path(name: String): String {
         SystemFileSystem.createDirectories(folder)

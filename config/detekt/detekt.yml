@@ -13,6 +13,9 @@ complexity:
     ignoreAnnotated: ['Composable']
   LongMethod:
     ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    # A repository implements every call of its interface; only its own helpers should count.
+    ignoreOverridden: true
 
 style:
   MagicNumber:

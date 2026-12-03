@@ -9,6 +9,7 @@ import app.viva.model.AttemptStatus
 import app.viva.model.HealthResponse
 import app.viva.model.Student
 import app.viva.model.TopicForStudent
+import app.viva.model.Transcript
 import app.viva.model.forStudent
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -33,6 +34,7 @@ class DemoRepository(
 
     private inner class StoredAttempt(val attempt: Attempt, val audio: ByteArray, val uploadedAt: TimeMark) {
         val topicId: String get() = attempt.topicId
+        var followUpAnswered = false
 
         /** The attempt as it looks now: one step per [stepDuration], then the prepared result. */
         fun progressed(demo: DemoTopic): Attempt {
@@ -46,7 +48,11 @@ class DemoRepository(
                     status = AttemptStatus.DONE,
                     transcript = demo.transcript,
                     review = demo.preparedReview(),
-                    followUp = demo.followUp,
+                    followUp = if (followUpAnswered) {
+                        demo.followUp.answered(Transcript(emptyList()), demo.followUpAnswer)
+                    } else {
+                        demo.followUp
+                    },
                 )
             }
         }
@@ -87,6 +93,20 @@ class DemoRepository(
     override suspend fun studentAttempts(studentId: String): List<Attempt> = lock.withLock { attempts.toList() }
         .filter { it.attempt.studentId == studentId }
         .map { it.progressed(topic(it.topicId)) }
+
+    override suspend fun answerFollowUp(attemptId: String, wav: ByteArray): Attempt {
+        val stored = stored(attemptId)
+        val demo = topic(stored.topicId)
+        if (stored.progressed(demo).status != AttemptStatus.DONE) {
+            throw VivaApiException("This attempt is still being checked.")
+        }
+        val info = WavInfo.parse(wav) ?: throw VivaApiException("This recording is not a WAV file.")
+        if (info.durationMs < AudioFormat.MIN_DURATION_MS) {
+            throw VivaApiException("The answer is too short. Speak for at least 20 seconds.")
+        }
+        lock.withLock { stored.followUpAnswered = true }
+        return stored.progressed(demo)
+    }
 
     private suspend fun stored(attemptId: String): StoredAttempt = lock.withLock {
         attempts.firstOrNull { it.attempt.id == attemptId }

@@ -2,6 +2,8 @@ package app.viva.server.pipeline
 
 import app.viva.grading.EvidenceValidator
 import app.viva.grading.alignedTo
+import app.viva.grading.followUpTarget
+import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
 import app.viva.model.Language
 import app.viva.server.ai.AiProviderException
@@ -68,6 +70,21 @@ class AttemptProcessor(private val repos: Repositories, private val ai: AiServic
         repos.attempts.update(attemptId) {
             it.copy(status = AttemptStatus.DONE, review = review, followUp = followUp)
         }
+    }
+
+    /**
+     * Transcribes and grades the follow-up answer saved for [attemptId], synchronously (SPEC 7).
+     * Throws [AiProviderException] when a provider fails; the attempt is then left unchanged.
+     */
+    suspend fun gradeFollowUp(attemptId: String): Attempt {
+        val attempt = checkNotNull(repos.attempts.byId(attemptId)) { "Unknown attempt $attemptId" }
+        val topic = checkNotNull(repos.topics.byId(attempt.topicId)) { "Unknown topic ${attempt.topicId}" }
+        val followUp = checkNotNull(attempt.followUp) { "Attempt $attemptId has no follow-up question" }
+        val review = checkNotNull(attempt.review) { "Attempt $attemptId has no review" }
+
+        val answer = ai.transcriber.transcribe(repos.attempts.followUpAudioFile(attemptId), topic.language)
+        val grade = ai.grader.gradeFollowUp(topic, followUp.question, followUpTarget(followUp, topic, review), answer)
+        return checkNotNull(repos.attempts.update(attemptId) { it.copy(followUp = followUp.answered(answer, grade)) })
     }
 
     /** Feedback for a key point the model did not check; it becomes NEEDS_REVIEW. */

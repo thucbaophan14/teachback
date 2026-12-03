@@ -44,6 +44,14 @@ class FakeRepository : VivaRepository {
     override suspend fun attemptAudio(attemptId: String) = ByteArray(0)
 
     override suspend fun studentAttempts(studentId: String) = attempts
+
+    var followUpResult: Result<Attempt> = Result.failure(VivaApiException("No follow-up scripted."))
+    val followUpUploads = mutableListOf<ByteArray>()
+
+    override suspend fun answerFollowUp(attemptId: String, wav: ByteArray): Attempt {
+        followUpUploads += wav
+        return followUpResult.getOrThrow()
+    }
 }
 
 fun attempt(id: String, status: AttemptStatus, errorMessage: String? = null) = Attempt(
