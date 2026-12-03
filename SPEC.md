@@ -520,7 +520,7 @@ In `AI_MODE=mock` the server returns fixtures from `server/src/main/resources/fi
 Judges may not run a server. The Welcome screen offers **Try the demo**, which runs entirely inside the app on every platform:
 
 - Bundled in `composeApp/src/commonMain/composeResources/files/demo/`:
-  - 2 English topics: "Electric resistance" and "Conservation of momentum", 1 Vietnamese topic: "Định luật bảo toàn động lượng".
+  - 4 English topics: "Electric resistance", "Conservation of momentum", "Logic 2.1 - If-then and the contrapositive" and "Data 1 - Percentages: the basics".
   - For each topic, 1 sample recording (WAV, author's voice) with a precomputed `Transcript`, `Review` and `FollowUp`. The "Electric resistance" sample includes the "resistance is like a dam" analogy so the analogy card shows a broken mapping.
   - A precomputed `TopicSummary` with 12 fake students for the teacher dashboard.
 - In demo mode, the student can still record; the recording is played back but the result shown is the precomputed one, with a banner: "Demo mode: showing a prepared result. Connect a server for live grading."

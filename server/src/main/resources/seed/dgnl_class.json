@@ -1,7 +1,7 @@
 {
   "classroom": {
     "id": "dgnl-class",
-    "name": "ĐGNL Logic & PTSL (demo)",
+    "name": "Aptitude test: Logic & Data (demo)",
     "joinCode": "DGNL26"
   },
   "teacherToken": "dgnl-teacher-token",
@@ -9,115 +9,114 @@
     {
       "id": "logic-1-1-and-or-not",
       "classId": "dgnl-class",
-      "title": "Logic 1.1 – Và, hoặc, phủ định",
-      "language": "VI",
-      "sourceText": "Buổi 1. Mỗi phép dạy theo một câu chốt, ví dụ lấy từ đời sống hoặc toán quen thuộc. \"Hoặc\" là hoặc bao hàm. Phủ định không phải trái nghĩa. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "title": "Logic 1.1 - And, or, not",
+      "language": "EN",
+      "sourceText": "Session 1. Each operation is taught with one key sentence and an everyday or maths example. \"Or\" is inclusive. A negation is not an opposite. Source: BaiLearn, Logic - Propositions (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "A và B chỉ đúng khi cả A và B đều đúng; chỉ cần một vế sai thì A và B sai.",
+          "statement": "\"A and B\" is true only when both A and B are true; if one part is false, \"A and B\" is false.",
           "commonMistakes": [
-            "A và B đúng khi một trong hai vế đúng"
+            "\"A and B\" is true when one of the parts is true"
           ]
         },
         {
           "id": "k2",
-          "statement": "A hoặc B đúng khi ít nhất một vế đúng, kể cả khi cả hai vế cùng đúng (hoặc bao hàm).",
+          "statement": "\"A or B\" is true when at least one part is true, including when both are true (inclusive or).",
           "commonMistakes": [
-            "\"Hoặc\" nghĩa là có cái này thì không có cái kia"
+            "\"Or\" means one or the other but not both"
           ]
         },
         {
           "id": "k3",
-          "statement": "Phủ định của \"A và B\" là \"Ā hoặc B̄\"; phủ định của \"A hoặc B\" là \"Ā và B̄\".",
+          "statement": "The negation of \"A and B\" is \"not A or not B\"; the negation of \"A or B\" is \"not A and not B\".",
           "commonMistakes": [
-            "Phủ định của \"A và B\" là \"Ā và B̄\""
+            "The negation of \"A and B\" is \"not A and not B\""
           ]
         },
         {
           "id": "k4",
-          "statement": "Phủ định không phải trái nghĩa: phủ định của \"X ở bên trái vị trí 4\" là \"X ở vị trí 4 hoặc bên phải\".",
+          "statement": "A negation is not an opposite: the negation of \"X is left of position 4\" is \"X is at position 4 or to its right\".",
           "commonMistakes": [
-            "Phủ định của \"bên trái\" là \"bên phải\""
+            "The negation of \"left\" is \"right\""
           ]
         },
         {
           "id": "k5",
-          "statement": "Phủ định của \"cả 2 táo ở giỏ đỏ\" là \"ít nhất 1 táo ở giỏ xanh\".",
+          "statement": "The negation of \"both apples are in the red basket\" is \"at least one apple is in the green basket\".",
           "commonMistakes": [
-            "Phủ định là \"cả 2 táo ở giỏ xanh\""
+            "The negation is \"both apples are in the green basket\""
           ]
         },
         {
           "id": "k6",
-          "statement": "A và Ā phải phủ kín mọi trường hợp và không chồng lên nhau; dùng điều này để tự kiểm tra một phủ định.",
+          "statement": "A and not A must cover every case without overlapping; use this to check a negation.",
           "commonMistakes": []
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Phép và",
+          "heading": "And",
           "prompts": [
-            "Khi nào \"A và B\" đúng, khi nào sai",
-            "Một ví dụ quen thuộc, như \"3 > 2 và 2 ≥ 1\""
+            "When is \"A and B\" true, and when is it false?",
+            "A familiar example, like \"3 > 2 and 2 >= 1\""
           ],
           "cues": [
-            "phép và",
-            "cả hai vế",
-            "đều đúng",
-            "một vế sai",
-            "cả a và b"
+            "a and b is true",
+            "both parts",
+            "both true",
+            "one part is false",
+            "both a and b"
           ]
         },
         {
           "id": "o2",
-          "heading": "Phép hoặc",
+          "heading": "Or",
           "prompts": [
-            "Khi nào \"A hoặc B\" đúng",
-            "Nếu cả hai vế cùng đúng thì sao"
+            "When is \"A or B\" true?",
+            "What if both parts are true?"
           ],
           "cues": [
-            "phép hoặc",
-            "ít nhất một vế",
-            "ít nhất 1 vế",
-            "bao hàm",
-            "cùng đúng"
+            "a or b is true",
+            "at least one",
+            "inclusive",
+            "both are true",
+            "one or the other"
           ]
         },
         {
           "id": "o3",
-          "heading": "Phủ định của và, hoặc",
+          "heading": "Negating and, or",
           "prompts": [
-            "Lấy phủ định của \"A và B\"",
-            "Lấy phủ định của \"A hoặc B\""
+            "Negate \"A and B\"",
+            "Negate \"A or B\""
           ],
           "cues": [
-            "phủ định của a và b",
-            "phủ định của a hoặc b",
-            "a ngang",
-            "b ngang",
-            "không a",
-            "không b"
+            "negation of a and b",
+            "negation of a or b",
+            "not a",
+            "not b",
+            "negate"
           ]
         },
         {
           "id": "o4",
-          "heading": "Phủ định không phải trái nghĩa",
+          "heading": "A negation is not an opposite",
           "prompts": [
-            "Ví dụ vị trí: \"X ở bên trái vị trí 4\"",
-            "Ví dụ giỏ táo: \"cả 2 táo ở giỏ đỏ\"",
-            "Cách tự kiểm tra một phủ định"
+            "Position example: \"X is left of position 4\"",
+            "Basket example: \"both apples are in the red basket\"",
+            "How to check a negation"
           ],
           "cues": [
-            "trái nghĩa",
-            "bên trái",
-            "bên phải",
-            "vị trí 4",
-            "giỏ đỏ",
-            "giỏ xanh",
-            "phủ kín",
-            "chồng nhau"
+            "opposite",
+            "left",
+            "right",
+            "position 4",
+            "red basket",
+            "green basket",
+            "cover every case",
+            "overlap"
           ]
         }
       ],
@@ -129,103 +128,104 @@
     {
       "id": "logic-1-2-four-values",
       "classId": "dgnl-class",
-      "title": "Logic 1.2 – Bốn giá trị: chắc chắn và có thể",
-      "language": "VI",
-      "sourceText": "Buổi 1. Bốn giá trị chắc chắn đúng, có thể đúng, chắc chắn sai, có thể sai và cách đề diễn đạt. Lấy phủ định thì giữ nguyên \"chắc chắn\"/\"có thể\", chỉ đảo đúng – sai. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "title": "Logic 1.2 - Four values: must and could",
+      "language": "EN",
+      "sourceText": "Session 1. The four values must be true, could be true, must be false, could be false, and how questions phrase them. Negating keeps \"must\"/\"could\" and only swaps true and false. Source: BaiLearn, Logic - Propositions (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "Chắc chắn đúng nghĩa là đúng trong mọi trường hợp; có thể đúng nghĩa là tồn tại ít nhất một trường hợp đúng.",
+          "statement": "Must be true means true in every case; could be true means true in at least one case.",
           "commonMistakes": [
-            "Có thể đúng nghĩa là đúng trong đa số trường hợp"
+            "Could be true means true in most cases"
           ]
         },
         {
           "id": "k2",
-          "statement": "Chắc chắn sai nghĩa là không có trường hợp nào đúng; có thể sai nghĩa là tồn tại ít nhất một trường hợp sai.",
+          "statement": "Must be false means true in no case; could be false means false in at least one case.",
           "commonMistakes": []
         },
         {
           "id": "k3",
-          "statement": "Lấy phủ định thì giữ nguyên \"chắc chắn\"/\"có thể\" và chỉ đảo đúng – sai: A chắc chắn đúng khi và chỉ khi Ā chắc chắn sai.",
+          "statement": "Negating keeps \"must\"/\"could\" and only swaps true and false: A must be true exactly when not A must be false.",
           "commonMistakes": [
-            "Lấy phủ định thì đổi \"chắc chắn\" thành \"có thể\""
+            "Negating turns \"must\" into \"could\""
           ]
         },
         {
           "id": "k4",
-          "statement": "Chắc chắn đúng là một trường hợp của có thể đúng, nên đáp án chắc chắn đúng vẫn được chọn khi đề hỏi có thể đúng.",
+          "statement": "Must be true is a special case of could be true, so a must-be-true option still counts when the question asks what could be true.",
           "commonMistakes": [
-            "Loại đáp án chắc chắn đúng khỏi câu hỏi \"có thể đúng\""
+            "Rule out a must-be-true option on a \"could be true\" question"
           ]
         },
         {
           "id": "k5",
-          "statement": "Hai cặp không thể cùng xảy ra: có thể đúng với chắc chắn sai, và có thể sai với chắc chắn đúng.",
+          "statement": "Two pairs cannot both hold: could be true with must be false, and could be false with must be true.",
           "commonMistakes": []
         },
         {
           "id": "k6",
-          "statement": "Đề viết \"đúng\", \"luôn đúng\", \"không thể sai\" để chỉ chắc chắn đúng; \"sai\", \"không thể đúng\" để chỉ chắc chắn sai.",
+          "statement": "Questions write \"true\", \"always true\", \"cannot be false\" for must be true, and \"false\", \"cannot be true\" for must be false.",
           "commonMistakes": []
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Bốn giá trị",
+          "heading": "The four values",
           "prompts": [
-            "Nghĩa của từng giá trị",
-            "Nói theo số trường hợp đúng, sai"
+            "What each value means",
+            "Say it in terms of cases"
           ],
           "cues": [
-            "chắc chắn đúng",
-            "có thể đúng",
-            "mọi trường hợp",
-            "tồn tại",
-            "ít nhất một trường hợp",
-            "không có trường hợp"
+            "must be true",
+            "could be true",
+            "every case",
+            "at least one case",
+            "no case",
+            "exists"
           ]
         },
         {
           "id": "o2",
-          "heading": "Phủ định của bốn giá trị",
+          "heading": "Negating the four values",
           "prompts": [
-            "Lấy phủ định thì giữ gì, đổi gì"
+            "What stays and what changes when you negate"
           ],
           "cues": [
-            "phủ định",
-            "giữ nguyên",
-            "đảo đúng sai",
-            "chỉ đảo"
+            "negate",
+            "negation",
+            "keep",
+            "swap true and false",
+            "only swap"
           ]
         },
         {
           "id": "o3",
-          "heading": "Quan hệ giữa các giá trị",
+          "heading": "How the values relate",
           "prompts": [
-            "Chắc chắn đúng có phải là có thể đúng không",
-            "Cặp nào không thể cùng xảy ra"
+            "Is must be true also could be true?",
+            "Which pairs cannot both hold?"
           ],
           "cues": [
-            "một trường hợp của",
-            "không thể cùng",
-            "cùng xảy ra",
-            "vẫn là có thể đúng"
+            "special case",
+            "cannot both",
+            "both hold",
+            "still could be true"
           ]
         },
         {
           "id": "o4",
-          "heading": "Cách đề diễn đạt",
+          "heading": "How questions phrase them",
           "prompts": [
-            "Đề viết \"luôn đúng\", \"không thể sai\", \"không thể đúng\" nghĩa là gì"
+            "What do \"always true\", \"cannot be false\", \"cannot be true\" mean?"
           ],
           "cues": [
-            "luôn đúng",
-            "không thể sai",
-            "không thể đúng",
-            "cách đề",
-            "đề viết"
+            "always true",
+            "cannot be false",
+            "cannot be true",
+            "the question says",
+            "phrase"
           ]
         }
       ],
@@ -237,117 +237,119 @@
     {
       "id": "logic-1-3-testing-options",
       "classId": "dgnl-class",
-      "title": "Logic 1.3 – Thử đáp án theo lệnh hỏi",
-      "language": "VI",
-      "sourceText": "Buổi 1. Lệnh hỏi quyết định thế cái gì: cần \"có thể đúng\" hoặc \"chắc chắn sai\" thì thế thẳng, cần \"chắc chắn đúng\" hoặc \"có thể sai\" thì thế phủ định. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "title": "Logic 1.3 - Testing options by the question",
+      "language": "EN",
+      "sourceText": "Session 1. The question decides what you plug in: for \"could be true\" or \"must be false\" plug in the option itself; for \"must be true\" or \"could be false\" plug in its negation. Source: BaiLearn, Logic - Propositions (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "Đề hỏi \"có thể đúng\" hoặc \"chắc chắn sai\" thì thế thẳng đáp án vào dữ kiện.",
+          "statement": "When the question asks \"could be true\" or \"must be false\", plug the option itself into the rules.",
           "commonMistakes": []
         },
         {
           "id": "k2",
-          "statement": "Đề hỏi \"chắc chắn đúng\" hoặc \"có thể sai\" thì thế phủ định của đáp án.",
+          "statement": "When the question asks \"must be true\" or \"could be false\", plug in the negation of the option.",
           "commonMistakes": [
-            "Câu hỏi \"luôn đúng\" cũng thế thẳng đáp án"
+            "An \"always true\" question also plugs in the option itself"
           ]
         },
         {
           "id": "k3",
-          "statement": "Thế thẳng tìm được một trường hợp thỏa mãn thì đáp án có thể đúng; thế thẳng ra vô lý thì đáp án chắc chắn sai.",
+          "statement": "If plugging in the option gives a valid case, it could be true; if it leads to a contradiction, it must be false.",
           "commonMistakes": []
         },
         {
           "id": "k4",
-          "statement": "Thế phủ định ra vô lý thì đáp án chắc chắn đúng; thế phủ định vẫn có trường hợp thỏa mãn thì đáp án có thể sai.",
+          "statement": "If plugging in the negation leads to a contradiction, the option must be true; if the negation still allows a valid case, the option could be false.",
           "commonMistakes": []
         },
         {
           "id": "k5",
-          "statement": "Thế thẳng ra một trường hợp thỏa mãn không bao giờ chứng minh được đáp án chắc chắn đúng.",
+          "statement": "Finding one valid case by plugging in the option never proves that it must be true.",
           "commonMistakes": [
-            "Thế thẳng thấy thỏa mãn là kết luận \"luôn đúng\""
+            "One valid case means the option is always true"
           ]
         },
         {
           "id": "k6",
-          "statement": "Câu \"cần thêm dữ kiện nào để xác định\": thế từng đáp án, chọn đáp án cho đúng một trường hợp; đáp án dẫn tới vô lý không được chọn.",
+          "statement": "For \"which extra rule would fix the order\": try each option and pick the one that leaves exactly one case; an option that leads to a contradiction is not the answer.",
           "commonMistakes": [
-            "Chọn đáp án dẫn tới vô lý vì nghĩ nó loại hết trường hợp"
+            "Pick the option that leads to a contradiction because it rules out every case"
           ]
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Lệnh hỏi quyết định cách thế",
+          "heading": "The question decides what you test",
           "prompts": [
-            "Lệnh hỏi nào thì thế thẳng",
-            "Lệnh hỏi nào thì thế phủ định"
+            "Which questions plug in the option",
+            "Which plug in its negation"
           ],
           "cues": [
-            "lệnh hỏi",
-            "thế thẳng",
-            "thế phủ định",
-            "đề hỏi"
+            "the question",
+            "plug in",
+            "the option itself",
+            "negation",
+            "asks"
           ]
         },
         {
           "id": "o2",
-          "heading": "Đọc kết quả khi thế thẳng",
+          "heading": "Reading the result of the option",
           "prompts": [
-            "Tìm được trường hợp thỏa mãn thì kết luận gì",
-            "Ra vô lý thì kết luận gì"
+            "A valid case means what?",
+            "A contradiction means what?"
           ],
           "cues": [
-            "thỏa mãn",
-            "vô lý",
-            "một trường hợp",
-            "có thể đúng",
-            "chắc chắn sai"
+            "valid case",
+            "contradiction",
+            "one case",
+            "could be true",
+            "must be false"
           ]
         },
         {
           "id": "o3",
-          "heading": "Đọc kết quả khi thế phủ định",
+          "heading": "Reading the result of the negation",
           "prompts": [
-            "Ra vô lý thì đáp án ra sao",
-            "Vẫn có trường hợp thỏa mãn thì sao"
+            "Contradiction: what is the option?",
+            "Still a valid case?"
           ],
           "cues": [
-            "phủ định ra vô lý",
-            "chắc chắn đúng",
-            "có thể sai",
-            "luôn đúng"
+            "negation leads",
+            "must be true",
+            "could be false",
+            "always true"
           ]
         },
         {
           "id": "o4",
-          "heading": "Hai lỗi sai kinh điển",
+          "heading": "Two classic mistakes",
           "prompts": [
-            "Thế thẳng rồi kết luận \"luôn đúng\"",
-            "Lấy phủ định bằng trái nghĩa"
+            "Concluding \"always true\" from one case",
+            "Negating with an opposite"
           ],
           "cues": [
-            "lỗi sai",
-            "trường hợp đẹp",
-            "trái nghĩa",
-            "kết luận ngược"
+            "mistake",
+            "one nice case",
+            "opposite",
+            "wrong conclusion"
           ]
         },
         {
           "id": "o5",
-          "heading": "Câu hỏi xác định vị trí, nhóm",
+          "heading": "Questions that fix an order or group",
           "prompts": [
-            "Thêm dữ kiện nào để xác định được",
-            "Đáp án dẫn tới vô lý thì sao"
+            "Which extra rule fixes it?",
+            "What about a contradiction?"
           ],
           "cues": [
-            "xác định",
-            "thêm dữ kiện",
-            "đúng một trường hợp",
-            "duy nhất"
+            "fix",
+            "extra rule",
+            "exactly one case",
+            "unique",
+            "determine"
           ]
         }
       ],
@@ -359,108 +361,108 @@
     {
       "id": "logic-2-1-implication",
       "classId": "dgnl-class",
-      "title": "Logic 2.1 – Mệnh đề kéo theo và phản đảo",
-      "language": "VI",
-      "sourceText": "Buổi 2. Một phần rất lớn bài Logic có dữ kiện kéo theo. Câu gốc và phản đảo là quy luật; câu đảo và câu phản không phải. Gặp A → B phải ghi luôn B̄ → Ā vào phần tóm tắt dữ kiện. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "title": "Logic 2.1 - If-then and the contrapositive",
+      "language": "EN",
+      "sourceText": "Session 2. A large share of logic questions contain if-then rules. The rule and its contrapositive are laws; the converse and the inverse are not. When you see A -> B, also write not B -> not A in your notes. Source: BaiLearn, Logic - Propositions (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "Đề viết A → B theo nhiều cách: \"Nếu A thì B\", \"A suy ra B\", \"B nếu A\", \"B khi A\", \"A chỉ khi B\".",
+          "statement": "A -> B is written many ways: \"if A then B\", \"A implies B\", \"B if A\", \"B when A\", \"A only if B\".",
           "commonMistakes": [
-            "\"A chỉ khi B\" là B → A"
+            "\"A only if B\" means B -> A"
           ]
         },
         {
           "id": "k2",
-          "statement": "Biết A đúng thì suy ra B đúng (áp dụng thẳng).",
+          "statement": "If A is true, then B is true (applying the rule directly).",
           "commonMistakes": []
         },
         {
           "id": "k3",
-          "statement": "Biết B sai thì suy ra A sai, vì A → B tương đương phản đảo B̄ → Ā.",
+          "statement": "If B is false, then A is false, because A -> B is equivalent to its contrapositive not B -> not A.",
           "commonMistakes": []
         },
         {
           "id": "k4",
-          "statement": "Biết B đúng thì không suy ra được gì về A (lỗi \"đảo\": B → A).",
+          "statement": "If B is true, nothing follows about A (the converse mistake: B -> A).",
           "commonMistakes": [
-            "Biết B đúng thì A đúng"
+            "If B is true then A is true"
           ]
         },
         {
           "id": "k5",
-          "statement": "Biết A sai thì không suy ra được gì về B (lỗi \"phản\": Ā → B̄).",
+          "statement": "If A is false, nothing follows about B (the inverse mistake: not A -> not B).",
           "commonMistakes": [
-            "Biết A sai thì B sai"
+            "If A is false then B is false"
           ]
         },
         {
           "id": "k6",
-          "statement": "Gặp dữ kiện kéo theo phải ghi luôn phản đảo vào phần tóm tắt, vì đề hay cho manh mối dạng \"không B\".",
+          "statement": "When you see an if-then rule, write its contrapositive in your notes right away, because questions often give clues of the form \"not B\".",
           "commonMistakes": []
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Nhận ra mệnh đề kéo theo",
+          "heading": "Spotting an if-then rule",
           "prompts": [
-            "Những cách đề viết A → B"
+            "The ways a question writes A -> B"
           ],
           "cues": [
-            "kéo theo",
-            "nếu a thì b",
-            "suy ra",
-            "chỉ khi",
-            "b khi a",
-            "b nếu a"
+            "if then",
+            "if a then b",
+            "implies",
+            "only if",
+            "b when a",
+            "b if a"
           ]
         },
         {
           "id": "o2",
-          "heading": "Biết gì thì suy ra được gì",
+          "heading": "What follows from what",
           "prompts": [
-            "Biết A đúng",
-            "Biết B sai",
-            "Biết B đúng, hoặc biết A sai"
+            "A is true",
+            "B is false",
+            "B is true, or A is false"
           ],
           "cues": [
-            "a đúng",
-            "b sai",
-            "b đúng",
-            "a sai",
-            "không suy ra"
+            "a is true",
+            "b is false",
+            "b is true",
+            "a is false",
+            "nothing follows"
           ]
         },
         {
           "id": "o3",
-          "heading": "Phản đảo, đảo và phản",
+          "heading": "Contrapositive, converse, inverse",
           "prompts": [
-            "Câu nào là quy luật, câu nào không",
-            "Ví dụ \"Nếu trời mưa thì tôi không đi học\""
+            "Which are laws and which are not",
+            "Example: \"If it rains, I don't go to school\""
           ],
           "cues": [
-            "phản đảo",
-            "câu đảo",
-            "câu phản",
-            "trời mưa",
-            "đi học",
-            "quy luật"
+            "contrapositive",
+            "converse",
+            "inverse",
+            "rains",
+            "school",
+            "law"
           ]
         },
         {
           "id": "o4",
-          "heading": "Chiều ngược lại khi làm đề",
+          "heading": "Working backwards in a question",
           "prompts": [
-            "Vì sao ghi phản đảo ngay khi tóm tắt",
-            "Manh mối dạng \"không B\""
+            "Why write the contrapositive in your notes",
+            "Clues of the form \"not B\""
           ],
           "cues": [
-            "chiều ngược",
-            "tóm tắt",
-            "manh mối",
-            "không b",
-            "đi ngược"
+            "backwards",
+            "notes",
+            "clue",
+            "not b",
+            "reverse"
           ]
         }
       ],
@@ -472,99 +474,98 @@
     {
       "id": "logic-2-2-when-to-care",
       "classId": "dgnl-class",
-      "title": "Logic 2.2 – Khi nào cần quan tâm dữ kiện",
-      "language": "VI",
-      "sourceText": "Buổi 2. A → B đúng khi và chỉ khi B đúng hoặc A sai. Cần quan tâm dữ kiện khi nó chưa chắc chắn đúng, bỏ qua khi nó đã chắc chắn đúng. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "title": "Logic 2.2 - When a rule still matters",
+      "language": "EN",
+      "sourceText": "Session 2. A -> B is true exactly when B is true or A is false. A rule matters while it is not yet certainly true; once it is certainly true you can ignore it. Source: BaiLearn, Logic - Propositions (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "A → B chỉ sai khi A đúng mà B sai; mọi trường hợp khác A → B đều đúng.",
+          "statement": "A -> B is false only when A is true and B is false; in every other case A -> B is true.",
           "commonMistakes": [
-            "A → B sai khi A sai"
+            "A -> B is false when A is false"
           ]
         },
         {
           "id": "k2",
-          "statement": "A → B tương đương \"B hoặc Ā\"; phủ định của A → B là \"A và B̄\".",
+          "statement": "A -> B is equivalent to \"B or not A\"; the negation of A -> B is \"A and not B\".",
           "commonMistakes": [
-            "Phủ định của A → B là Ā → B̄"
+            "The negation of A -> B is not A -> not B"
           ]
         },
         {
           "id": "k3",
-          "statement": "Với dữ kiện \"Nếu X ở 4 thì Y ở 5\": biết X = 4 thì ép Y = 5; biết Y ≠ 5 thì ép X ≠ 4.",
+          "statement": "With the rule \"If X is at 4 then Y is at 5\": knowing X = 4 forces Y = 5; knowing Y is not 5 forces X not to be 4.",
           "commonMistakes": []
         },
         {
           "id": "k4",
-          "statement": "Biết X ≠ 4 hoặc biết Y = 5 thì dữ kiện đã chắc chắn đúng: gạch đi, không cần quan tâm.",
+          "statement": "Knowing X is not at 4, or knowing Y is at 5, makes the rule certainly true: cross it out, it no longer matters.",
           "commonMistakes": [
-            "Biết X ≠ 4 thì suy ra Y ≠ 5"
+            "If X is not at 4 then Y is not at 5"
           ]
         },
         {
           "id": "k5",
-          "statement": "Cần quan tâm dữ kiện khi nó chưa chắc chắn đúng, bỏ qua khi nó đã chắc chắn đúng; dùng để làm gọn dữ kiện khi chia trường hợp.",
+          "statement": "A rule matters while it is not yet certainly true and can be ignored once it is; use this to simplify the rules when you split into cases.",
           "commonMistakes": []
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Khi nào A → B sai",
+          "heading": "When A -> B is false",
           "prompts": [
-            "Trường hợp duy nhất làm A → B sai"
+            "The only case that makes A -> B false"
           ],
           "cues": [
-            "đúng mà b sai",
-            "duy nhất",
-            "sai khi",
-            "mọi trường hợp khác"
+            "true and b is false",
+            "only case",
+            "false when",
+            "every other case"
           ]
         },
         {
           "id": "o2",
-          "heading": "Dạng tương đương và phủ định",
+          "heading": "Equivalent form and negation",
           "prompts": [
-            "Viết A → B bằng \"hoặc\"",
-            "Phủ định của A → B"
+            "Write A -> B with \"or\"",
+            "The negation of A -> B"
           ],
           "cues": [
-            "tương đương",
-            "b hoặc a ngang",
-            "b hoặc không a",
-            "a và b ngang",
-            "a và không b"
+            "equivalent",
+            "b or not a",
+            "a and not b",
+            "negation"
           ]
         },
         {
           "id": "o3",
-          "heading": "Dữ kiện nào sinh thông tin mới",
+          "heading": "Which rules give new information",
           "prompts": [
-            "Ví dụ \"Nếu X ở 4 thì Y ở 5\"",
-            "Biết gì thì dữ kiện ép được kết quả"
+            "Example: \"If X is at 4 then Y is at 5\"",
+            "What you must know for the rule to force a result"
           ],
           "cues": [
-            "x ở 4",
-            "y ở 5",
-            "ép",
-            "thông tin mới",
-            "dùng được"
+            "x is at 4",
+            "y is at 5",
+            "forces",
+            "new information",
+            "useful"
           ]
         },
         {
           "id": "o4",
-          "heading": "Gạch dữ kiện khi chia trường hợp",
+          "heading": "Crossing out rules when splitting cases",
           "prompts": [
-            "Khi nào gạch được dữ kiện",
-            "Nguyên tắc chung"
+            "When can you cross a rule out?",
+            "The general principle"
           ],
           "cues": [
-            "gạch",
-            "không cần quan tâm",
-            "bỏ qua",
-            "chia trường hợp",
-            "làm gọn"
+            "cross out",
+            "no longer matters",
+            "ignore",
+            "split into cases",
+            "simplify"
           ]
         }
       ],
@@ -576,95 +577,95 @@
     {
       "id": "logic-2-3-only-if",
       "classId": "dgnl-class",
-      "title": "Logic 2.3 – Khi, chỉ khi, khi và chỉ khi",
-      "language": "VI",
-      "sourceText": "Buổi 2. \"A khi B\" là chiều dễ: B → A. Thêm chữ \"chỉ\" là đảo chiều: \"A chỉ khi B\" là A → B. \"A khi và chỉ khi B\" đúng khi cả A → B và B → A đều đúng. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "title": "Logic 2.3 - If, only if, if and only if",
+      "language": "EN",
+      "sourceText": "Session 2. \"A if B\" is the easy direction: B -> A. Adding \"only\" flips the arrow: \"A only if B\" is A -> B. \"A if and only if B\" holds when both A -> B and B -> A hold. Source: BaiLearn, Logic - Propositions (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "\"A khi B\" nghĩa là B → A: khi có B thì có A.",
+          "statement": "\"A if B\" means B -> A: whenever B happens, A happens.",
           "commonMistakes": [
-            "\"A khi B\" là A → B"
+            "\"A if B\" means A -> B"
           ]
         },
         {
           "id": "k2",
-          "statement": "\"A chỉ khi B\" nghĩa là A → B; thêm chữ \"chỉ\" thì đảo chiều mũi tên.",
+          "statement": "\"A only if B\" means A -> B; adding \"only\" flips the arrow.",
           "commonMistakes": [
-            "\"A chỉ khi B\" là B → A"
+            "\"A only if B\" means B -> A"
           ]
         },
         {
           "id": "k3",
-          "statement": "\"A chỉ khi B\" còn hiểu là không có B thì không có A (B̄ → Ā), chính là phản đảo của A → B.",
+          "statement": "\"A only if B\" also means that without B there is no A (not B -> not A), which is the contrapositive of A -> B.",
           "commonMistakes": []
         },
         {
           "id": "k4",
-          "statement": "Trong \"A chỉ khi B\", B là điều kiện cần chứ không phải điều kiện đủ: \"Được vé ưu đãi chỉ khi là thành viên VIP\" không có nghĩa VIP nào cũng được vé.",
+          "statement": "In \"A only if B\", B is a necessary condition, not a sufficient one: \"You get the discount only if you are a VIP member\" does not mean every VIP gets the discount.",
           "commonMistakes": [
-            "Là thành viên VIP thì chắc chắn được vé ưu đãi"
+            "Every VIP member is sure to get the discount"
           ]
         },
         {
           "id": "k5",
-          "statement": "\"A khi và chỉ khi B\" đúng khi cả A → B và B → A cùng đúng.",
+          "statement": "\"A if and only if B\" holds when both A -> B and B -> A hold.",
           "commonMistakes": []
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "\"A khi B\"",
+          "heading": "\"A if B\"",
           "prompts": [
-            "Chiều mũi tên của \"A khi B\""
+            "Which way the arrow points in \"A if B\""
           ],
           "cues": [
-            "a khi b",
-            "khi có b",
-            "chiều dễ",
-            "b suy ra a"
+            "a if b",
+            "whenever b",
+            "easy direction",
+            "b implies a"
           ]
         },
         {
           "id": "o2",
-          "heading": "\"A chỉ khi B\"",
+          "heading": "\"A only if B\"",
           "prompts": [
-            "Cách nhớ khi bí",
-            "Cách hiểu: không có B thì sao"
+            "A way to remember it",
+            "Another reading: what if there is no B?"
           ],
           "cues": [
-            "chỉ khi",
-            "đảo chiều",
-            "chữ chỉ",
-            "không có b",
-            "điều kiện cần"
+            "only if",
+            "flips",
+            "the word only",
+            "without b",
+            "necessary condition"
           ]
         },
         {
           "id": "o3",
-          "heading": "Ví dụ vé ưu đãi",
+          "heading": "The discount example",
           "prompts": [
-            "Giải thích \"Được vé ưu đãi chỉ khi là thành viên VIP\""
+            "Explain \"You get the discount only if you are a VIP member\""
           ],
           "cues": [
-            "vé ưu đãi",
+            "discount",
             "vip",
-            "thành viên",
-            "điều kiện đủ"
+            "member",
+            "sufficient condition"
           ]
         },
         {
           "id": "o4",
-          "heading": "\"Khi và chỉ khi\"",
+          "heading": "\"If and only if\"",
           "prompts": [
-            "Cần những chiều nào cùng đúng"
+            "Which directions must both hold?"
           ],
           "cues": [
-            "khi và chỉ khi",
-            "tương đương",
-            "cả hai chiều",
-            "hai chiều"
+            "if and only if",
+            "equivalent",
+            "both directions",
+            "two directions"
           ]
         }
       ],
@@ -674,111 +675,111 @@
       "status": "PUBLISHED"
     },
     {
-      "id": "ptsl-1-percent-basics",
+      "id": "data-1-percent-basics",
       "classId": "dgnl-class",
-      "title": "PTSL 1 – Tương quan phần trăm: căn bản",
-      "language": "VI",
-      "sourceText": "Phép tính tương quan phần trăm, r là tỉ lệ thay đổi (r âm khi giảm). B là đối tượng đứng sau \"so với\", \"của\", \"trong\". Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "title": "Data 1 - Percentages: the basics",
+      "language": "EN",
+      "sourceText": "Percentage relationships, with r the rate of change (r is negative for a decrease). B is the quantity after \"compared with\", \"of\" or \"in\". Source: BaiLearn, Data analysis (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "A chiếm x% so với B thì x = A ÷ B × 100%; B là đối tượng đứng sau \"so với\", \"của\", \"trong\".",
+          "statement": "A is x% of B means x = A / B x 100%; B is the quantity after \"compared with\", \"of\" or \"in\".",
           "commonMistakes": [
-            "Lấy B chia cho A"
+            "Divide B by A"
           ]
         },
         {
           "id": "k2",
-          "statement": "Tốc độ tăng (giảm) của A so với B là (A − B) ÷ B × 100%, với r âm khi giảm.",
+          "statement": "The growth rate of A compared with B is (A - B) / B x 100%, with r negative for a decrease.",
           "commonMistakes": []
         },
         {
           "id": "k3",
-          "statement": "Biết A và tỉ lệ thay đổi r thì tìm ngược B = A ÷ (1 + r).",
+          "statement": "Knowing A and the rate of change r, work back to B = A / (1 + r).",
           "commonMistakes": [
-            "B = A × (1 − r)"
+            "B = A x (1 - r)"
           ]
         },
         {
           "id": "k4",
-          "statement": "Phần bù: A là phần còn lại chiếm x% của tổng thì tổng = A ÷ (1 − x), ví dụ doanh thu = chi phí ÷ (1 − tỉ lệ lợi nhuận).",
+          "statement": "Complement: if A is the remaining part and makes up x% of the total, total = A / (1 - x); for example revenue = cost / (1 - profit margin).",
           "commonMistakes": []
         },
         {
           "id": "k5",
-          "statement": "\"Tăng r%\" khác \"bằng (100 + r)%\": tăng 12,7% nghĩa là bằng 112,7%.",
+          "statement": "\"Up r%\" is not \"equal to (100 + r)%\": up 12.7% means equal to 112.7%.",
           "commonMistakes": [
-            "Ghi tỉ số A ÷ B thành phần trăm tăng"
+            "Write the ratio A / B as the percentage increase"
           ]
         },
         {
           "id": "k6",
-          "statement": "Thay đổi nối tiếp thì nhân các hệ số (1 + r), không cộng các r.",
+          "statement": "For changes one after another, multiply the factors (1 + r); do not add the rates.",
           "commonMistakes": [
-            "Cộng các tỉ lệ tăng"
+            "Add the growth rates"
           ]
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Chiếm bao nhiêu phần trăm",
+          "heading": "What percentage of",
           "prompts": [
-            "Công thức \"A chiếm x% so với B\"",
-            "Cách nhận ra B trong câu hỏi"
+            "The formula for \"A is x% of B\"",
+            "How to find B in the question"
           ],
           "cues": [
-            "chiếm",
-            "so với",
-            "chia cho b",
-            "nhân 100"
+            "percent of",
+            "compared with",
+            "divide by b",
+            "times 100"
           ]
         },
         {
           "id": "o2",
-          "heading": "Tăng, giảm bao nhiêu phần trăm",
+          "heading": "Percentage increase or decrease",
           "prompts": [
-            "Công thức tốc độ tăng",
-            "Khi giảm thì r thế nào"
+            "The growth rate formula",
+            "What r is for a decrease"
           ],
           "cues": [
-            "tốc độ tăng",
-            "tăng bao nhiêu",
-            "a trừ b",
-            "r âm",
-            "giảm"
+            "growth rate",
+            "increase",
+            "a minus b",
+            "negative",
+            "decrease"
           ]
         },
         {
           "id": "o3",
-          "heading": "Tính ngược và phần bù",
+          "heading": "Working back and the complement",
           "prompts": [
-            "Biết A và r, tìm B",
-            "Phần còn lại chiếm x% của tổng"
+            "Knowing A and r, find B",
+            "The remaining part is x% of the total"
           ],
           "cues": [
-            "tính ngược",
-            "một cộng r",
-            "1 cộng r",
-            "phần bù",
-            "phần còn lại",
-            "lợi nhuận",
-            "doanh thu"
+            "work back",
+            "one plus r",
+            "1 plus r",
+            "complement",
+            "remaining part",
+            "profit",
+            "revenue"
           ]
         },
         {
           "id": "o4",
-          "heading": "Hệ số nhân và thay đổi nối tiếp",
+          "heading": "Factors and changes in a row",
           "prompts": [
-            "\"Tăng r%\" và \"bằng (100 + r)%\" khác nhau thế nào",
-            "Nhiều lần thay đổi liên tiếp"
+            "How \"up r%\" differs from \"equal to (100 + r)%\"",
+            "Several changes one after another"
           ],
           "cues": [
-            "hệ số",
-            "nối tiếp",
+            "factor",
+            "in a row",
             "112",
-            "liên tiếp",
-            "nhân các"
+            "one after another",
+            "multiply"
           ]
         }
       ],
@@ -788,103 +789,103 @@
       "status": "PUBLISHED"
     },
     {
-      "id": "ptsl-2-percent-terms",
+      "id": "data-2-percent-terms",
       "classId": "dgnl-class",
-      "title": "PTSL 2 – Tương quan phần trăm: thuật ngữ khó",
-      "language": "VI",
-      "sourceText": "Mức tăng giữ đơn vị gốc; điểm phần trăm là hiệu hai tỉ lệ. \"Số lượng A nhiều hơn số lượng B bao nhiêu %\" khi dữ liệu là tỉ trọng luôn tính tương đối. Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "title": "Data 2 - Percentages: tricky terms",
+      "language": "EN",
+      "sourceText": "An absolute increase keeps the original unit; percentage points are a difference of two rates. \"How many percent more A than B\" with share data is always a relative comparison. Source: BaiLearn, Data analysis (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "Mức tăng là hiệu A − B và giữ đơn vị gốc; tốc độ tăng mới là phần trăm.",
+          "statement": "The absolute increase is A - B and keeps the original unit; only the growth rate is a percentage.",
           "commonMistakes": [
-            "Tính mức tăng ra phần trăm"
+            "Give the absolute increase as a percentage"
           ]
         },
         {
           "id": "k2",
-          "statement": "Điểm phần trăm là hiệu hai tỉ lệ, chỉ dùng khi đề ghi \"điểm phần trăm\".",
+          "statement": "Percentage points are the difference of two rates; use them only when the question says \"percentage points\".",
           "commonMistakes": []
         },
         {
           "id": "k3",
-          "statement": "\"Số lượng A nhiều hơn số lượng B bao nhiêu %\" khi dữ liệu là tỉ trọng luôn tính tương đối (a − b) ÷ b: 30% và 25% cho 20%.",
+          "statement": "\"How many percent more A than B\" with share data is always relative, (a - b) / b: 30% and 25% give 20%.",
           "commonMistakes": [
-            "Lấy hiệu hai tỉ trọng, ra 5%"
+            "Subtract the two shares and answer 5%"
           ]
         },
         {
           "id": "k4",
-          "statement": "Tỉ trọng giảm không có nghĩa số lượng giảm, vì tổng có thể tăng.",
+          "statement": "A falling share does not mean a falling amount, because the total can grow.",
           "commonMistakes": [
-            "Thị phần giảm nên số lượng giảm"
+            "The market share fell, so sales fell"
           ]
         },
         {
           "id": "k5",
-          "statement": "Phần trăm nhiều tầng thì nhân: A = C × x% × y%.",
+          "statement": "Percentages on several levels multiply: A = C x x% x y%.",
           "commonMistakes": []
         },
         {
           "id": "k6",
-          "statement": "\"A nhiều hơn B bao nhiêu %\" chia cho B, còn \"B ít hơn A bao nhiêu %\" chia cho A, nên hai kết quả khác nhau.",
+          "statement": "\"How many percent more is A than B\" divides by B, while \"how many percent less is B than A\" divides by A, so the two answers differ.",
           "commonMistakes": [
-            "Đổi \"nhiều hơn\" thành \"ít hơn\" mà giữ nguyên con số"
+            "Swap \"more\" for \"less\" and keep the same number"
           ]
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Mức tăng và tốc độ tăng",
+          "heading": "Absolute increase and growth rate",
           "prompts": [
-            "Khác nhau ở cách tính và đơn vị"
+            "How they are computed and their units"
           ],
           "cues": [
-            "mức tăng",
-            "tốc độ tăng",
-            "đơn vị gốc",
-            "a trừ b"
+            "absolute increase",
+            "growth rate",
+            "original unit",
+            "a minus b"
           ]
         },
         {
           "id": "o2",
-          "heading": "Điểm phần trăm",
+          "heading": "Percentage points",
           "prompts": [
-            "Khi nào được lấy hiệu hai tỉ lệ"
+            "When can you subtract two rates?"
           ],
           "cues": [
-            "điểm phần trăm",
-            "hiệu hai tỉ lệ"
+            "percentage points",
+            "difference of two rates"
           ]
         },
         {
           "id": "o3",
-          "heading": "Khi dữ liệu là tỉ trọng",
+          "heading": "When the data are shares",
           "prompts": [
-            "\"Nhiều hơn bao nhiêu %\" với hai tỉ trọng",
-            "Tỉ trọng giảm thì số lượng có giảm không"
+            "\"How many percent more\" with two shares",
+            "Does a falling share mean a falling amount?"
           ],
           "cues": [
-            "tỉ trọng",
-            "tương đối",
-            "thị phần",
-            "tổng tăng"
+            "share",
+            "relative",
+            "market share",
+            "total grows"
           ]
         },
         {
           "id": "o4",
-          "heading": "Nhiều tầng và chiều so sánh",
+          "heading": "Several levels and the direction of comparison",
           "prompts": [
-            "Phần trăm của phần trăm",
-            "Đổi \"nhiều hơn\" thành \"ít hơn\""
+            "A percentage of a percentage",
+            "Swapping \"more\" for \"less\""
           ],
           "cues": [
-            "nhiều tầng",
-            "phần trăm của phần trăm",
-            "nhiều hơn",
-            "ít hơn",
-            "gốc"
+            "several levels",
+            "percentage of a percentage",
+            "more than",
+            "less than",
+            "base"
           ]
         }
       ],
@@ -894,96 +895,96 @@
       "status": "PUBLISHED"
     },
     {
-      "id": "ptsl-3-weighted-average",
+      "id": "data-3-weighted-average",
       "classId": "dgnl-class",
-      "title": "PTSL 3 – Trung bình có hệ số",
-      "language": "VI",
-      "sourceText": "Tỉ lệ chung cả giai đoạn là trung bình có hệ số, không phải trung bình cộng các tỉ lệ. Trung bình theo nghĩa chung: giá trị mà khi thay vào mọi phần tử thì kết quả không đổi. Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "title": "Data 3 - Weighted averages",
+      "language": "EN",
+      "sourceText": "The overall rate for a whole period is a weighted average, not the plain average of the yearly rates. An average in the general sense is a value that, put in place of every item, leaves the result unchanged. Source: BaiLearn, Data analysis (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "Trung bình không hệ số là tổng chia số phần tử.",
+          "statement": "A plain average is the sum divided by the number of items.",
           "commonMistakes": []
         },
         {
           "id": "k2",
-          "statement": "Tỉ lệ chung cả giai đoạn là tổng ÷ tổng, không phải trung bình cộng các tỉ lệ từng năm.",
+          "statement": "The overall rate for a period is total / total, not the plain average of the yearly rates.",
           "commonMistakes": [
-            "Lấy trung bình cộng các tỉ lệ từng năm"
+            "Take the plain average of the yearly rates"
           ]
         },
         {
           "id": "k3",
-          "statement": "Giá bán trung bình = tổng tiền ÷ tổng khối lượng; dùng nó để tìm ô khuyết trong bảng.",
+          "statement": "Average price = total money / total quantity; use it to find a missing cell in a table.",
           "commonMistakes": []
         },
         {
           "id": "k4",
-          "statement": "Trung bình theo nghĩa chung là giá trị mà thay vào mọi phần tử thì kết quả không đổi; thay tổng bằng tích thì ra trung bình nhân.",
+          "statement": "An average in the general sense is a value that, put in place of every item, leaves the result unchanged; replace the sum with a product and you get the geometric mean.",
           "commonMistakes": []
         },
         {
           "id": "k5",
-          "statement": "CAGR đếm số khoảng, không đếm số năm: giai đoạn 2015–2025 có n = 10.",
+          "statement": "CAGR counts intervals, not years: the period 2015-2025 has n = 10.",
           "commonMistakes": [
-            "Lấy n = 11"
+            "Use n = 11"
           ]
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Trung bình không hệ số",
+          "heading": "Plain average",
           "prompts": [
-            "Công thức"
+            "The formula"
           ],
           "cues": [
-            "tổng chia",
-            "số phần tử",
-            "trung bình cộng"
+            "sum divided",
+            "number of items",
+            "plain average"
           ]
         },
         {
           "id": "o2",
-          "heading": "Tỉ lệ chung cả giai đoạn",
+          "heading": "The overall rate for a period",
           "prompts": [
-            "Vì sao không lấy trung bình các tỉ lệ",
-            "Ví dụ chi phí và doanh thu nhiều năm"
+            "Why not average the rates",
+            "Example with costs and revenue over several years"
           ],
           "cues": [
-            "cả giai đoạn",
-            "tổng chi phí",
-            "tổng doanh thu",
-            "tổng chia tổng",
-            "tỉ lệ chung"
+            "whole period",
+            "total cost",
+            "total revenue",
+            "total over total",
+            "overall rate"
           ]
         },
         {
           "id": "o3",
-          "heading": "Giá trung bình và ô khuyết",
+          "heading": "Average price and missing cells",
           "prompts": [
-            "Tìm ô thiếu qua giá trung bình"
+            "Find a missing cell through the average price"
           ],
           "cues": [
-            "giá trung bình",
-            "tổng tiền",
-            "ô khuyết",
-            "ô thiếu"
+            "average price",
+            "total money",
+            "missing cell",
+            "missing value"
           ]
         },
         {
           "id": "o4",
-          "heading": "Trung bình nhân và CAGR",
+          "heading": "Geometric mean and CAGR",
           "prompts": [
-            "Trung bình theo nghĩa chung",
-            "Đếm n thế nào"
+            "Average in the general sense",
+            "How to count n"
           ],
           "cues": [
-            "trung bình nhân",
+            "geometric mean",
             "cagr",
-            "nghĩa chung",
-            "số khoảng",
-            "lãi suất"
+            "general sense",
+            "intervals",
+            "interest"
           ]
         }
       ],
@@ -993,98 +994,98 @@
       "status": "PUBLISHED"
     },
     {
-      "id": "ptsl-4-mixing",
+      "id": "data-4-mixing",
       "classId": "dgnl-class",
-      "title": "PTSL 4 – Pha trộn và ràng buộc",
-      "language": "VI",
-      "sourceText": "Hỗn hợp đạt đúng m% một thành phần khi trung bình có hệ số của các độ lệch so với m bằng 0. Ví dụ sữa P, Q, S có 80%, 10%, 45% đường, cần đúng 60%. Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "title": "Data 4 - Mixtures and constraints",
+      "language": "EN",
+      "sourceText": "A mixture has exactly m% of an ingredient when the weighted average of the differences from m is 0. Example: milks P, Q, S with 80%, 10% and 45% sugar, mixed to exactly 60%. Source: BaiLearn, Data analysis (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "Hỗn hợp đạt đúng m% một thành phần khi trung bình có hệ số của các độ lệch so với m bằng 0.",
+          "statement": "A mixture has exactly m% of an ingredient when the weighted average of the differences from m is 0.",
           "commonMistakes": []
         },
         {
           "id": "k2",
-          "statement": "Từ khóa quyết định dấu: \"đạt, đúng, đảm bảo\" là =; \"ít nhất, tối thiểu\" là ≥; \"không quá, tối đa\" là ≤.",
+          "statement": "Keywords decide the sign: \"reach, exactly, ensure\" mean =; \"at least, minimum\" mean >=; \"no more than, maximum\" mean <=.",
           "commonMistakes": [
-            "Coi \"ít nhất\" là dấu bằng"
+            "Treat \"at least\" as an equals sign"
           ]
         },
         {
           "id": "k3",
-          "statement": "Pha ba loại sữa 80%, 10%, 45% đường để đạt đúng 60%: điều kiện 20α − 50β − 15γ = 0, tỉ lệ 4 : 1 : 2 thỏa mãn.",
+          "statement": "Mixing milks with 80%, 10% and 45% sugar to get exactly 60%: the condition is 20a - 50b - 15c = 0, and the ratio 4 : 1 : 2 satisfies it.",
           "commonMistakes": []
         },
         {
           "id": "k4",
-          "statement": "Lọc theo ràng buộc trước, tối ưu (rẻ nhất, nhiều nhất) sau.",
+          "statement": "Filter by the constraints first, then optimise (cheapest, largest).",
           "commonMistakes": [
-            "Chọn tỉ lệ 4 : 1 : 1 vì rẻ hơn dù vượt 60% đường"
+            "Pick the ratio 4 : 1 : 1 because it is cheaper, even though it goes over 60% sugar"
           ]
         },
         {
           "id": "k5",
-          "statement": "Pha trộn là một ứng dụng của trung bình có hệ số.",
+          "statement": "Mixing is an application of the weighted average.",
           "commonMistakes": []
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Điều kiện pha trộn",
+          "heading": "The mixing condition",
           "prompts": [
-            "Viết theo độ lệch so với mục tiêu"
+            "Write it with differences from the target"
           ],
           "cues": [
-            "độ lệch",
-            "mục tiêu",
-            "bằng 0",
-            "bằng không",
-            "có hệ số"
+            "difference",
+            "target",
+            "equals zero",
+            "equal to 0",
+            "weighted"
           ]
         },
         {
           "id": "o2",
-          "heading": "Từ khóa và dấu ràng buộc",
+          "heading": "Keywords and the sign of a constraint",
           "prompts": [
-            "Ba nhóm từ khóa và dấu tương ứng"
+            "Three groups of keywords and their signs"
           ],
           "cues": [
-            "ít nhất",
-            "tối thiểu",
-            "không quá",
-            "tối đa",
-            "đảm bảo",
-            "dấu"
+            "at least",
+            "minimum",
+            "no more than",
+            "maximum",
+            "ensure",
+            "sign"
           ]
         },
         {
           "id": "o3",
-          "heading": "Ví dụ pha sữa",
+          "heading": "The milk example",
           "prompts": [
-            "Ba loại sữa 80%, 10%, 45% đường, cần đúng 60%",
-            "Kiểm tra tỉ lệ 4 : 1 : 2 và 4 : 1 : 1"
+            "Three milks with 80%, 10%, 45% sugar, target exactly 60%",
+            "Check the ratios 4 : 1 : 2 and 4 : 1 : 1"
           ],
           "cues": [
-            "sữa",
-            "đường",
+            "milk",
+            "sugar",
             "4 1 2",
             "4 1 1"
           ]
         },
         {
           "id": "o4",
-          "heading": "Lọc trước, tối ưu sau",
+          "heading": "Filter first, optimise second",
           "prompts": [
-            "Bẫy của phương án rẻ hơn"
+            "The trap of the cheaper option"
           ],
           "cues": [
-            "lọc",
-            "rẻ nhất",
-            "tối ưu",
-            "vượt",
-            "bẫy"
+            "filter",
+            "cheapest",
+            "optimise",
+            "goes over",
+            "trap"
           ]
         }
       ],
@@ -1094,94 +1095,94 @@
       "status": "PUBLISHED"
     },
     {
-      "id": "ptsl-5-shift-assumption",
+      "id": "data-5-shift-assumption",
       "classId": "dgnl-class",
-      "title": "PTSL 5 – Giả định chuyển dịch, bảo toàn tổng",
-      "language": "VI",
-      "sourceText": "Giả định thay đổi, dạng chuyển dịch giữa các phần, bảo toàn tổng: lượng chuyển là số tuyệt đối, % giảm của phần bị chuyển tính lại theo gốc của chính phần đó. Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "title": "Data 5 - Shifts that keep the total",
+      "language": "EN",
+      "sourceText": "Assumed changes where an amount shifts between parts and the total is kept: the amount moved is an absolute number, and the percentage drop of the part that loses it is computed on that part's own base. Source: BaiLearn, Data analysis (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "Chuyển dịch giữa các phần thì tổng không đổi; lượng chuyển là một số tuyệt đối.",
+          "statement": "When an amount shifts between parts, the total stays the same; the amount moved is an absolute number.",
           "commonMistakes": []
         },
         {
           "id": "k2",
-          "statement": "Phần nhận tăng 10% nghĩa là lượng chuyển bằng 10% của chính phần nhận.",
+          "statement": "The receiving part growing by 10% means the amount moved is 10% of the receiving part itself.",
           "commonMistakes": []
         },
         {
           "id": "k3",
-          "statement": "% giảm của phần bị chuyển tính lại theo gốc của chính phần đó: lượng chuyển ÷ phần bị chuyển.",
+          "statement": "The percentage drop of the part that loses the amount is computed on its own base: amount moved / that part.",
           "commonMistakes": [
-            "Phần bị chuyển cũng giảm đúng 10%"
+            "The losing part also drops by exactly 10%"
           ]
         },
         {
           "id": "k4",
-          "statement": "Giả định của một câu chỉ dùng cho câu đó, không mang sang câu khác trong cụm.",
+          "statement": "An assumption in one question applies to that question only, not to the others in the set.",
           "commonMistakes": [
-            "Dùng kết quả tính theo giả định cho câu khác"
+            "Reuse a result from the assumption in another question"
           ]
         },
         {
           "id": "k5",
-          "statement": "Câu giả định thường là câu 3, câu khó nhất của cụm.",
+          "statement": "The assumption question is usually question 3, the hardest of the set.",
           "commonMistakes": []
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Bảo toàn tổng",
+          "heading": "Keeping the total",
           "prompts": [
-            "Khi chuyển dịch, đại lượng nào giữ nguyên"
+            "What stays the same when an amount shifts?"
           ],
           "cues": [
-            "bảo toàn",
-            "tổng không đổi",
-            "chuyển dịch",
-            "giữ nguyên"
+            "total stays",
+            "same total",
+            "shift",
+            "unchanged"
           ]
         },
         {
           "id": "o2",
-          "heading": "Tính lượng chuyển",
+          "heading": "Finding the amount moved",
           "prompts": [
-            "Từ tỉ lệ tăng của phần nhận ra số tuyệt đối"
+            "From the receiving part's growth to an absolute number"
           ],
           "cues": [
-            "lượng chuyển",
-            "số tuyệt đối",
-            "phần nhận"
+            "amount moved",
+            "absolute number",
+            "receiving part"
           ]
         },
         {
           "id": "o3",
-          "heading": "Phần trăm giảm của phần bị chuyển",
+          "heading": "The drop of the losing part",
           "prompts": [
-            "Chia cho gốc nào",
-            "Vì sao không phải 10%"
+            "Which base to divide by",
+            "Why it is not 10%"
           ],
           "cues": [
-            "bị chuyển",
-            "gốc của chính",
-            "chia cho",
-            "giảm bao nhiêu"
+            "losing part",
+            "its own base",
+            "divide by",
+            "how much it drops"
           ]
         },
         {
           "id": "o4",
-          "heading": "Phạm vi của giả định",
+          "heading": "Scope of an assumption",
           "prompts": [
-            "Giả định có dùng cho câu khác không"
+            "Does the assumption carry over to other questions?"
           ],
           "cues": [
-            "giả định",
-            "câu khác",
-            "câu 3",
-            "trong cụm",
-            "chỉ áp dụng"
+            "assumption",
+            "other questions",
+            "question 3",
+            "in the set",
+            "only applies"
           ]
         }
       ],
@@ -1191,106 +1192,105 @@
       "status": "PUBLISHED"
     },
     {
-      "id": "ptsl-6-workflow",
+      "id": "data-6-workflow",
       "classId": "dgnl-class",
-      "title": "PTSL 6 – Quy trình làm một câu",
-      "language": "VI",
-      "sourceText": "Kỹ thuật xếp theo thứ tự học sinh dùng khi làm một câu: đọc đề, chọn đường đi, tính, kiểm tra. Thí sinh được mang máy tính cầm tay. Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "title": "Data 6 - Working through a question",
+      "language": "EN",
+      "sourceText": "Techniques in the order a student uses them on one question: read, choose a route, compute, check. Calculators are allowed. Source: BaiLearn, Data analysis (expert notes).",
       "keyPoints": [
         {
           "id": "k1",
-          "statement": "Đọc phương án trước và chỉ tính đối tượng có trong phương án.",
+          "statement": "Read the options first and compute only the items that appear in them.",
           "commonMistakes": [
-            "Tính hết mọi đối tượng trong bảng"
+            "Compute every item in the table"
           ]
         },
         {
           "id": "k2",
-          "statement": "Gạch chân số liệu đã cho, đối tượng được hỏi và từ khóa quan hệ như \"so với\", \"chiếm\", \"tăng thêm\".",
+          "statement": "Underline the given figures, the item asked about, and relation words such as \"compared with\", \"makes up\", \"increased by\".",
           "commonMistakes": []
         },
         {
           "id": "k3",
-          "statement": "Lùi ngược từ ẩn cần tìm tới số liệu đề cho, rồi tính xuôi.",
+          "statement": "Work backwards from the unknown to the given figures, then compute forwards.",
           "commonMistakes": []
         },
         {
           "id": "k4",
-          "statement": "Ước lượng chỉ để loại 1–2 phương án, sau đó tính chính xác bằng máy tính.",
+          "statement": "Estimate only to rule out one or two options, then compute exactly with the calculator.",
           "commonMistakes": [
-            "Ước lượng rồi chọn luôn"
+            "Estimate and pick an answer straight away"
           ]
         },
         {
           "id": "k5",
-          "statement": "Kiểm đơn vị của phương án trước khi chọn.",
+          "statement": "Check the unit of the options before choosing.",
           "commonMistakes": [
-            "Tính ra tỷ nhưng chọn phương án ghi triệu"
+            "Compute billions but pick the option in millions"
           ]
         },
         {
           "id": "k6",
-          "statement": "Câu \"tăng nhiều nhất\" loại ngay mức tăng âm; câu \"biến động lớn nhất\" xét trị tuyệt đối.",
+          "statement": "For \"increased the most\" drop negative changes at once; for \"changed the most\" compare absolute values.",
           "commonMistakes": []
         }
       ],
       "outline": [
         {
           "id": "o1",
-          "heading": "Đọc đề",
+          "heading": "Reading the question",
           "prompts": [
-            "Đọc gì trước",
-            "Gạch chân những loại thông tin nào"
+            "What to read first",
+            "Which kinds of information to underline"
           ],
           "cues": [
-            "đọc phương án",
-            "gạch chân",
-            "từ khóa",
-            "đối tượng"
+            "read the options",
+            "underline",
+            "keywords",
+            "item"
           ]
         },
         {
           "id": "o2",
-          "heading": "Chọn đường đi",
+          "heading": "Choosing a route",
           "prompts": [
-            "Lùi ngược từ ẩn",
-            "Viết thay đổi bằng hệ số nhân"
+            "Work backwards from the unknown",
+            "Write changes as factors"
           ],
           "cues": [
-            "lùi ngược",
-            "ẩn",
-            "tính xuôi",
-            "hệ số"
+            "backwards",
+            "unknown",
+            "forwards",
+            "factor"
           ]
         },
         {
           "id": "o3",
-          "heading": "Tính",
+          "heading": "Computing",
           "prompts": [
-            "Khi nào ước lượng, khi nào bấm máy",
-            "Câu \"tăng nhiều nhất\" và \"biến động lớn nhất\""
+            "When to estimate and when to use the calculator",
+            "\"Increased the most\" versus \"changed the most\""
           ],
           "cues": [
-            "ước lượng",
-            "bấm máy",
-            "máy tính",
-            "chính xác",
-            "trị tuyệt đối"
+            "estimate",
+            "calculator",
+            "exact",
+            "absolute value"
           ]
         },
         {
           "id": "o4",
-          "heading": "Kiểm tra",
+          "heading": "Checking",
           "prompts": [
-            "Kiểm đơn vị",
-            "Kiểm năm đầu giai đoạn"
+            "Check the unit",
+            "Check the first year of the period"
           ],
           "cues": [
-            "kiểm",
-            "đơn vị",
-            "tỷ",
-            "triệu",
-            "năm liền trước"
+            "check",
+            "unit",
+            "billion",
+            "million",
+            "previous year"
           ]
         }
       ],

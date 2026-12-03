@@ -14,7 +14,7 @@ object Seed {
     /** The physics class the mock fixtures are written for. */
     private const val PHYSICS = "/seed/demo_class.json"
 
-    /** Logic and data analysis sub-lessons in Vietnamese, with outlines. */
+    /** Logic and data analysis sub-lessons, with outlines. */
     private const val DGNL = "/seed/dgnl_class.json"
 
     fun load(resource: String = PHYSICS): SeedData {

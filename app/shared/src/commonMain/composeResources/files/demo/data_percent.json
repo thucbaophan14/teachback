@@ -1,0 +1,264 @@
+{
+  "topic": {
+    "id": "demo-data-percent",
+    "classId": "demo-class",
+    "title": "Data 1 - Percentages: the basics",
+    "language": "EN",
+    "sourceText": "Percentage relationships, with r the rate of change (r is negative for a decrease). B is the quantity after \"compared with\", \"of\" or \"in\". Source: BaiLearn, Data analysis (expert notes).",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "statement": "A is x% of B means x = A / B x 100%; B is the quantity after \"compared with\", \"of\" or \"in\".",
+        "commonMistakes": [
+          "Divide B by A"
+        ]
+      },
+      {
+        "id": "k2",
+        "statement": "The growth rate of A compared with B is (A - B) / B x 100%, with r negative for a decrease.",
+        "commonMistakes": []
+      },
+      {
+        "id": "k3",
+        "statement": "Knowing A and the rate of change r, work back to B = A / (1 + r).",
+        "commonMistakes": [
+          "B = A x (1 - r)"
+        ]
+      },
+      {
+        "id": "k4",
+        "statement": "Complement: if A is the remaining part and makes up x% of the total, total = A / (1 - x); for example revenue = cost / (1 - profit margin).",
+        "commonMistakes": []
+      },
+      {
+        "id": "k5",
+        "statement": "\"Up r%\" is not \"equal to (100 + r)%\": up 12.7% means equal to 112.7%.",
+        "commonMistakes": [
+          "Write the ratio A / B as the percentage increase"
+        ]
+      },
+      {
+        "id": "k6",
+        "statement": "For changes one after another, multiply the factors (1 + r); do not add the rates.",
+        "commonMistakes": [
+          "Add the growth rates"
+        ]
+      }
+    ],
+    "outline": [
+      {
+        "id": "o1",
+        "heading": "What percentage of",
+        "prompts": [
+          "The formula for \"A is x% of B\"",
+          "How to find B in the question"
+        ],
+        "cues": [
+          "percent of",
+          "compared with",
+          "divide by b",
+          "times 100"
+        ]
+      },
+      {
+        "id": "o2",
+        "heading": "Percentage increase or decrease",
+        "prompts": [
+          "The growth rate formula",
+          "What r is for a decrease"
+        ],
+        "cues": [
+          "growth rate",
+          "increase",
+          "a minus b",
+          "negative",
+          "decrease"
+        ]
+      },
+      {
+        "id": "o3",
+        "heading": "Working back and the complement",
+        "prompts": [
+          "Knowing A and r, find B",
+          "The remaining part is x% of the total"
+        ],
+        "cues": [
+          "work back",
+          "one plus r",
+          "1 plus r",
+          "complement",
+          "remaining part",
+          "profit",
+          "revenue"
+        ]
+      },
+      {
+        "id": "o4",
+        "heading": "Factors and changes in a row",
+        "prompts": [
+          "How \"up r%\" differs from \"equal to (100 + r)%\"",
+          "Several changes one after another"
+        ],
+        "cues": [
+          "factor",
+          "in a row",
+          "112",
+          "one after another",
+          "multiply"
+        ]
+      }
+    ],
+    "timeLimitSec": 240,
+    "warnAtSec": 180,
+    "mode": "STUDENT_CHOOSES",
+    "status": "PUBLISHED"
+  },
+  "transcript": {
+    "segments": [
+      {
+        "id": "s0",
+        "startMs": 0,
+        "endMs": 8000,
+        "text": "To find what percent A is of B you divide A by B and times 100, B is the thing after compared with.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s1",
+        "startMs": 8000,
+        "endMs": 16000,
+        "text": "The growth rate is A minus B divided by B, and if it goes down r is negative.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s2",
+        "startMs": 16000,
+        "endMs": 25000,
+        "text": "To work back, if I know next year and the growth rate I multiply next year by one minus r to get the year before.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s3",
+        "startMs": 25000,
+        "endMs": 33000,
+        "text": "For the complement, say cost is the remaining part, then revenue equals cost divided by one minus the profit margin.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s4",
+        "startMs": 33000,
+        "endMs": 42000,
+        "text": "Up 12.7 percent means equal to 112.7 percent, like a shirt that goes up 10 percent now costs 110 percent of the old price.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s5",
+        "startMs": 42000,
+        "endMs": 52000,
+        "text": "If it goes up twice in a row, 10 percent each time, I add them to get up 20 percent, like climbing two steps of the same height.",
+        "lowConfidence": false
+      }
+    ]
+  },
+  "review": {
+    "pointResults": [
+      {
+        "keyPointId": "k1",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s0",
+            "quote": "you divide A by B and times 100, B is the thing after compared with"
+          }
+        ],
+        "feedback": "You gave the right formula and how to spot B."
+      },
+      {
+        "keyPointId": "k2",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s1",
+            "quote": "The growth rate is A minus B divided by B, and if it goes down r is negative"
+          }
+        ],
+        "feedback": "You gave the growth rate formula and the sign of r for a decrease."
+      },
+      {
+        "keyPointId": "k3",
+        "verdict": "INCORRECT",
+        "evidence": [
+          {
+            "segmentId": "s2",
+            "quote": "I multiply next year by one minus r to get the year before"
+          }
+        ],
+        "feedback": "You multiplied by (1 - r). Next year is the year before times (1 + r), so going back a year is the opposite operation. Try it with a 10% rise: what does 110 go back to?"
+      },
+      {
+        "keyPointId": "k4",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s3",
+            "quote": "revenue equals cost divided by one minus the profit margin"
+          }
+        ],
+        "feedback": "You used the complement formula correctly with revenue and cost."
+      },
+      {
+        "keyPointId": "k5",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s4",
+            "quote": "Up 12.7 percent means equal to 112.7 percent"
+          }
+        ],
+        "feedback": "You told \"up r%\" apart from \"equal to (100 + r)%\" correctly."
+      },
+      {
+        "keyPointId": "k6",
+        "verdict": "INCORRECT",
+        "evidence": [
+          {
+            "segmentId": "s5",
+            "quote": "I add them to get up 20 percent"
+          }
+        ],
+        "feedback": "You added the two rises. The second rise is taken on the already higher price, so multiply the two factors."
+      }
+    ],
+    "analogies": [
+      {
+        "quote": "like climbing two steps of the same height",
+        "segmentId": "s5",
+        "mappings": [
+          {
+            "analogyElement": "each step",
+            "conceptElement": "each 10% rise",
+            "correct": true
+          },
+          {
+            "analogyElement": "two steps of the same height",
+            "conceptElement": "two rises of the same amount",
+            "correct": false,
+            "note": "The second rise is 10% of the new price, so it is bigger than the first."
+          }
+        ],
+        "breaksDownAt": "A step adds a fixed height, but a percentage is taken on the new value, so each later step is taller.",
+        "breakMatters": true,
+        "revealedMisconception": "Add the growth rates"
+      }
+    ],
+    "summary": "You know the percent-of and growth rate formulas well. The weakest parts are changes in a row and working back; both need the factor (1 + r)."
+  },
+  "followUp": {
+    "question": "A price rises 10% in 2024 and another 10% in 2025. Compared with 2023, by what percent did the 2025 price rise? Why isn't it 20%?",
+    "targetKeyPointId": "k6",
+    "targetAnalogyIndex": null
+  },
+  "followUpAnswer": {
+    "verdict": "PARTLY_RESOLVED",
+    "feedback": "You multiplied the factors correctly, 1.1 x 1.1 = 1.21, but concluded \"up 121%\". The price only rose 21%."
+  }
+}

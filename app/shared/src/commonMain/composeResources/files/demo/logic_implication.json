@@ -1,0 +1,282 @@
+{
+  "topic": {
+    "id": "demo-logic-implication",
+    "classId": "demo-class",
+    "title": "Logic 2.1 - If-then and the contrapositive",
+    "language": "EN",
+    "sourceText": "Session 2. A large share of logic questions contain if-then rules. The rule and its contrapositive are laws; the converse and the inverse are not. When you see A -> B, also write not B -> not A in your notes. Source: BaiLearn, Logic - Propositions (expert notes).",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "statement": "A -> B is written many ways: \"if A then B\", \"A implies B\", \"B if A\", \"B when A\", \"A only if B\".",
+        "commonMistakes": [
+          "\"A only if B\" means B -> A"
+        ]
+      },
+      {
+        "id": "k2",
+        "statement": "If A is true, then B is true (applying the rule directly).",
+        "commonMistakes": []
+      },
+      {
+        "id": "k3",
+        "statement": "If B is false, then A is false, because A -> B is equivalent to its contrapositive not B -> not A.",
+        "commonMistakes": []
+      },
+      {
+        "id": "k4",
+        "statement": "If B is true, nothing follows about A (the converse mistake: B -> A).",
+        "commonMistakes": [
+          "If B is true then A is true"
+        ]
+      },
+      {
+        "id": "k5",
+        "statement": "If A is false, nothing follows about B (the inverse mistake: not A -> not B).",
+        "commonMistakes": [
+          "If A is false then B is false"
+        ]
+      },
+      {
+        "id": "k6",
+        "statement": "When you see an if-then rule, write its contrapositive in your notes right away, because questions often give clues of the form \"not B\".",
+        "commonMistakes": []
+      }
+    ],
+    "outline": [
+      {
+        "id": "o1",
+        "heading": "Spotting an if-then rule",
+        "prompts": [
+          "The ways a question writes A -> B"
+        ],
+        "cues": [
+          "if then",
+          "if a then b",
+          "implies",
+          "only if",
+          "b when a",
+          "b if a"
+        ]
+      },
+      {
+        "id": "o2",
+        "heading": "What follows from what",
+        "prompts": [
+          "A is true",
+          "B is false",
+          "B is true, or A is false"
+        ],
+        "cues": [
+          "a is true",
+          "b is false",
+          "b is true",
+          "a is false",
+          "nothing follows"
+        ]
+      },
+      {
+        "id": "o3",
+        "heading": "Contrapositive, converse, inverse",
+        "prompts": [
+          "Which are laws and which are not",
+          "Example: \"If it rains, I don't go to school\""
+        ],
+        "cues": [
+          "contrapositive",
+          "converse",
+          "inverse",
+          "rains",
+          "school",
+          "law"
+        ]
+      },
+      {
+        "id": "o4",
+        "heading": "Working backwards in a question",
+        "prompts": [
+          "Why write the contrapositive in your notes",
+          "Clues of the form \"not B\""
+        ],
+        "cues": [
+          "backwards",
+          "notes",
+          "clue",
+          "not b",
+          "reverse"
+        ]
+      }
+    ],
+    "timeLimitSec": 240,
+    "warnAtSec": 180,
+    "mode": "STUDENT_CHOOSES",
+    "status": "PUBLISHED"
+  },
+  "transcript": {
+    "segments": [
+      {
+        "id": "s0",
+        "startMs": 0,
+        "endMs": 7000,
+        "text": "An if-then rule is a sentence like if A then B, the question can also write A implies B, or B when A.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s1",
+        "startMs": 7000,
+        "endMs": 14000,
+        "text": "If we know A is true then B is true, that is just applying the rule.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s2",
+        "startMs": 14000,
+        "endMs": 22000,
+        "text": "And if we know B is false then A is false too. But if B is true we can't say anything about A.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s3",
+        "startMs": 22000,
+        "endMs": 31000,
+        "text": "I think if A is false then B is false as well, because without A how can you get B.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s4",
+        "startMs": 31000,
+        "endMs": 40000,
+        "text": "The contrapositive of A implies B is not B implies not A, it is always true like the rule, it's a law.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s5",
+        "startMs": 40000,
+        "endMs": 49000,
+        "text": "For example if it rains I don't go to school, so on a day I go to school it is not raining.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s6",
+        "startMs": 49000,
+        "endMs": 57000,
+        "text": "It's like an automatic door, if someone is there the door opens, if the door doesn't open nobody is there, and if the door opens then someone is definitely there.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s7",
+        "startMs": 57000,
+        "endMs": 66000,
+        "text": "In a test I write the contrapositive straight into my notes, so I can go backwards when a clue says not B.",
+        "lowConfidence": false
+      }
+    ]
+  },
+  "review": {
+    "pointResults": [
+      {
+        "keyPointId": "k1",
+        "verdict": "PARTIAL",
+        "evidence": [
+          {
+            "segmentId": "s0",
+            "quote": "if A then B, the question can also write A implies B, or B when A"
+          }
+        ],
+        "feedback": "You gave three ways of writing it but not \"A only if B\", the one that is easiest to read backwards."
+      },
+      {
+        "keyPointId": "k2",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s1",
+            "quote": "If we know A is true then B is true"
+          }
+        ],
+        "feedback": "You applied the rule directly and correctly."
+      },
+      {
+        "keyPointId": "k3",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s2",
+            "quote": "if we know B is false then A is false"
+          }
+        ],
+        "feedback": "You correctly went from \"B is false\" to \"A is false\"."
+      },
+      {
+        "keyPointId": "k4",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s2",
+            "quote": "if B is true we can't say anything about A"
+          }
+        ],
+        "feedback": "Right: knowing B is true tells you nothing about A."
+      },
+      {
+        "keyPointId": "k5",
+        "verdict": "INCORRECT",
+        "evidence": [
+          {
+            "segmentId": "s3",
+            "quote": "if A is false then B is false as well"
+          }
+        ],
+        "feedback": "You concluded \"A false, so B false\". That is the inverse, not a law. Try to find a case where A is false and B is still true."
+      },
+      {
+        "keyPointId": "k6",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s7",
+            "quote": "I write the contrapositive straight into my notes"
+          }
+        ],
+        "feedback": "You named the habit of writing the contrapositive in your notes, and why."
+      }
+    ],
+    "analogies": [
+      {
+        "quote": "if someone is there the door opens, if the door doesn't open nobody is there",
+        "segmentId": "s6",
+        "mappings": [
+          {
+            "analogyElement": "someone is there, so the door opens",
+            "conceptElement": "A -> B",
+            "correct": true
+          },
+          {
+            "analogyElement": "the door doesn't open, so nobody is there",
+            "conceptElement": "contrapositive not B -> not A",
+            "correct": true
+          },
+          {
+            "analogyElement": "the door opens, so someone is there",
+            "conceptElement": "B -> A",
+            "correct": false,
+            "note": "This is the converse. The door can open because of the wind or a trolley rolling past."
+          }
+        ],
+        "breaksDownAt": "The example fits the rule and its contrapositive, but the last part uses the converse: knowing B (the door opens) does not give A (someone is there).",
+        "breakMatters": true,
+        "revealedMisconception": "If B is true then A is true"
+      }
+    ],
+    "summary": "You are solid on applying the rule and on the contrapositive. The weakest part is the inverse: knowing A is false tells you nothing about B."
+  },
+  "followUp": {
+    "question": "Rule: \"If Chi is chosen, then Binh is not chosen.\" Chi is not chosen. Can you tell whether Binh is chosen? Why?",
+    "targetKeyPointId": "k5",
+    "targetAnalogyIndex": null
+  },
+  "followUpAnswer": {
+    "verdict": "RESOLVED",
+    "feedback": "Right: Chi not being chosen makes the if-part false, so the rule says nothing about Binh."
+  }
+}

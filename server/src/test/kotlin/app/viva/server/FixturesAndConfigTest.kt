@@ -29,9 +29,9 @@ class FixturesAndConfigTest {
         val dgnl = Seed.loadAll().single { it.classroom.id == "dgnl-class" }
         assertEquals(12, dgnl.topics.size)
         assertEquals(6, dgnl.topics.count { it.title.startsWith("Logic") })
-        assertEquals(6, dgnl.topics.count { it.title.startsWith("PTSL") })
+        assertEquals(6, dgnl.topics.count { it.title.startsWith("Data") })
         dgnl.topics.forEach { topic ->
-            assertEquals(Language.VI, topic.language)
+            assertEquals(Language.EN, topic.language)
             assertTrue(topic.keyPoints.size in 5..8, topic.title)
             assertTrue(topic.keyPoints.all { it.commonMistakes.size <= 2 }, topic.title)
             assertTrue(topic.outline.size in 3..6, topic.title)

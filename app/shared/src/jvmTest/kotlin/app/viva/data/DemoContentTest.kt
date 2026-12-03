@@ -20,11 +20,8 @@ class DemoContentTest {
     }
 
     @Test
-    fun twoEnglishTopicsAndThreeVietnamese() {
-        assertEquals(
-            listOf(Language.EN, Language.EN, Language.VI, Language.VI, Language.VI),
-            topics.map { it.topic.language },
-        )
+    fun everyDemoTopicIsInEnglish() {
+        assertEquals(List(4) { Language.EN }, topics.map { it.topic.language })
     }
 
     @Test
@@ -46,7 +43,7 @@ class DemoContentTest {
 
     @Test
     fun scoresComeFromSharedCode() {
-        assertEquals(listOf(58, 67, 50, 75, 67), topics.map { it.preparedReview().scorePercent })
+        assertEquals(listOf(58, 67, 75, 67), topics.map { it.preparedReview().scorePercent })
     }
 
     /** Fed to the tracker in 4-second chunks, as the recording screen does, the transcript walks the outline. */
@@ -59,8 +56,7 @@ class DemoContentTest {
             val progress = (0 until end step CHUNK_MS).fold(OutlineProgress.start(outline)) { progress, from ->
                 OutlineTracker.heard(outline, progress, demo.transcript.textBetween(from, from + CHUNK_MS))
             }
-            val minimum = if (demo.topic.language == Language.VI) outline.size else outline.size - 1
-            assertTrue(progress.reached.size >= minimum, "${demo.topic.title}: reached ${progress.reached}")
+            assertTrue(progress.reached.size >= outline.size - 1, "${demo.topic.title}: reached ${progress.reached}")
         }
     }
 
