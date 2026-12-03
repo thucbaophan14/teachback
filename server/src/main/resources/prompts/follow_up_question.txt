@@ -11,5 +11,6 @@ Write ONE question in {language} that the student can answer aloud in 30 to 60 s
 The question must make the student apply the idea (a what-if, a limit case, a counterexample),
 so that repeating the lesson word for word is not enough.
 If the target is an analogy, ask about the exact point where the analogy breaks.
+Never write ids like k2 or s3 in the question.
 
 Return JSON: {"question": "...", "targetKeyPointId": "k2" | null, "targetAnalogyIndex": 0 | null}
