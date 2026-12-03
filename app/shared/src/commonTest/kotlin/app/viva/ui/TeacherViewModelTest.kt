@@ -6,6 +6,7 @@ import app.viva.api.VivaApiException
 import app.viva.data.RecordingFiles
 import app.viva.data.StudentSession
 import app.viva.data.TeacherSession
+import app.viva.model.Agreement
 import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
 import app.viva.model.Classroom
@@ -21,7 +22,9 @@ import app.viva.model.Topic
 import app.viva.model.TopicStatus
 import app.viva.model.TopicSummary
 import app.viva.model.Verdict
+import app.viva.model.VerdictPair
 import app.viva.platform.AudioPlayer
+import app.viva.teacher.AgreementStrength
 import app.viva.teacher.KeyPointLint
 import app.viva.teacher.OutlineLint
 import app.viva.ui.teacher.AttemptDetailViewModel
@@ -45,6 +48,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -244,6 +248,12 @@ class TeacherViewModelTest {
             misconceptions = listOf(MisconceptionStat("Current is used up.", 2, "a1")),
             matrix = listOf(StudentRow("s1", "An", "a1", mapOf("k1" to Verdict.COVERED))),
             averageScore = 67,
+            agreement = Agreement(
+                checked = 5,
+                agreed = 4,
+                kappa = 0.7123,
+                disagreements = List(4) { VerdictPair(Verdict.PARTIAL, Verdict.COVERED, 1) },
+            ),
         )
         val viewModel = DashboardViewModel(repository, repository, session, "t1")
         viewModel.load()
@@ -255,6 +265,11 @@ class TeacherViewModelTest {
         assertEquals(2, missed.missed)
         assertEquals(3, missed.counted)
         assertEquals(67, viewModel.state.value.averageScore)
+        val agreement = assertNotNull(viewModel.state.value.agreement)
+        assertEquals(80, agreement.percent)
+        assertEquals("0.71", agreement.kappa)
+        assertEquals(AgreementStrength.SUBSTANTIAL, agreement.strength)
+        assertEquals(3, agreement.disagreements.size)
     }
 
     @Test

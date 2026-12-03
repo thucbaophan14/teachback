@@ -140,8 +140,13 @@ Generated with `scripts/code-share.sh` (non-blank Kotlin lines, tests excluded):
   read the answer and repeat it.
 - **The teacher has the last word.** Any verdict can be overridden with a note; the score is
   recomputed.
+- **The teacher can see how far to trust the AI.** Every point the teacher checks, in agreement or
+  not, counts toward the class page's *The AI and you* card: the share of points where the AI and the
+  teacher agree, Cohen's kappa, and which verdicts the AI gets wrong most often (for example "the AI
+  said partly covered, you said covered"). Computed in shared code from the teacher's own checks.
 
-> TODO: accuracy test result (AI vs. teacher agreement on 20 recordings).
+> TODO: accuracy test result (AI vs. teacher agreement on 20 recordings), read from the
+> *The AI and you* card after checking every point of 20 live attempts.
 
 ## Checks
 

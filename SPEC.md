@@ -294,6 +294,10 @@ data class TopicSummary(
     val matrix: List<StudentRow>,          // one row per student, latest attempt
 )
 data class StudentRow(val studentId: String, val displayName: String, val attemptId: String, val verdicts: Map<String, Verdict>)
+
+// Added to TopicSummary as `agreement: Agreement?` (see 5.6)
+data class VerdictPair(val ai: Verdict, val teacher: Verdict, val count: Int)
+data class Agreement(val checked: Int, val agreed: Int, val kappa: Double?, val disagreements: List<VerdictPair>)
 ```
 
 ---
@@ -339,6 +343,16 @@ Also warn when a point is longer than 30 words (probably two points) and when th
 
 `formatMs(73_400) == "01:13"`. Playback for an evidence quote starts 1 s before `startMs` and stops at the segment end plus 1 s.
 
+### 5.6 Agreement between the AI and the teacher
+
+Measures how far the teacher can trust the AI, from the teacher's own checks.
+
+- A point is **checked** when the teacher picked a verdict for it, including the same verdict as the AI. "Not checked" (no override) is not counted.
+- Points the AI marked NEEDS_REVIEW, and teacher verdicts of NEEDS_REVIEW, are not counted.
+- Counted over every graded attempt of the topic, not only the latest per student.
+- `agreed / checked` as a percentage, Cohen's kappa over COVERED, PARTIAL, MISSING, INCORRECT (`null` when the expected agreement is 1), and the AI → teacher changes grouped and sorted by count.
+- Kappa is shown with two decimals and a Landis–Koch band: < 0 poor, ≤ 0.20 slight, ≤ 0.40 fair, ≤ 0.60 moderate, ≤ 0.80 substantial, else almost perfect.
+
 ---
 
 ## 6. Screens
@@ -370,8 +384,8 @@ Note: the result screen does not show the key-point statements for points that a
 | Create class | Class name → shows the join code |
 | Topics | List with status, attempt count, average score |
 | Topic editor | Title, language, source text area, Extract key points, editable list (edit text, delete, add, drag to reorder, common mistakes), lint warnings inline, time limit, mode, Save draft, Publish |
-| Topic dashboard | Top: most-missed points and top misconceptions. Main: student × key-point matrix with colored cells. Click a cell → attempt detail |
-| Attempt detail | Transcript with evidence highlights, playback, AI verdict per point, override dropdown + note, analogy checks, follow-up question and answer |
+| Topic dashboard | Top: most-missed points and top misconceptions. Main: student × key-point matrix with colored cells. Click a cell → attempt detail. Bottom: "The AI and you" card with agreement %, kappa and the most frequent disagreements (5.6) |
+| Attempt detail | Transcript with evidence highlights, playback, AI verdict per point, teacher verdict ("Not checked" or a verdict, also when it matches the AI) + note, analogy checks, follow-up question and answer |
 
 ---
 

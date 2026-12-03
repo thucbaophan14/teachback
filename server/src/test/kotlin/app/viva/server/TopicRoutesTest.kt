@@ -32,6 +32,7 @@ import kotlinx.coroutines.delay
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TopicRoutesTest {
@@ -179,6 +180,7 @@ class TopicRoutesTest {
         assertEquals(Verdict.MISSING, row.verdicts["k5"])
         assertEquals(58, summary.averageScore)
         assertTrue(summary.misconceptions.any { it.text == "Current is used up by a resistor." })
+        assertNull(summary.agreement)
 
         val overridden = client.send(
             { url, block -> patch(url, block) },
@@ -188,6 +190,14 @@ class TopicRoutesTest {
         val review = assertNotNull(overridden.review)
         assertEquals(Verdict.COVERED, review.pointResults.single { it.keyPointId == "k5" }.effectiveVerdict)
         assertEquals(75, review.scorePercent)
+
+        val checked = client.send({ url, block ->
+            get(url, block)
+        }, "/topics/$DEMO_TOPIC_ID/summary").body<TopicSummary>()
+        val agreement = assertNotNull(checked.agreement)
+        assertEquals(1, agreement.checked)
+        assertEquals(0, agreement.agreed)
+        assertEquals(Verdict.MISSING, agreement.disagreements.single().ai)
 
         val unknownPoint = client.send(
             { url, block -> patch(url, block) },

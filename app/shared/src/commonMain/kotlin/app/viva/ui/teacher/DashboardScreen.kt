@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.viva.model.KeyPoint
 import app.viva.model.StudentRow
 import app.viva.model.Verdict
+import app.viva.teacher.AgreementStrength
 import app.viva.ui.common.Callout
 import app.viva.ui.common.EmptyMessage
 import app.viva.ui.common.ErrorCard
@@ -82,6 +83,13 @@ fun DashboardScreen(
             Eyebrow("STUDENTS × KEY POINTS")
             Matrix(state.keyPoints, state.rows, onAttempt)
             Legend()
+            Eyebrow("THE AI AND YOU")
+            state.agreement?.let { AgreementCard(it) } ?: Text(
+                "Open an attempt and pick your verdict for a few points, also where you agree with the AI. " +
+                    "This page then shows how often the AI agrees with you.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = VivaColors.Muted,
+            )
         }
     }
 }
@@ -105,6 +113,44 @@ private fun MissedCard(point: MissedPoint) {
             }
         }
     }
+}
+
+/** Agreement between the AI and the teacher on the points the teacher checked. */
+@Composable
+private fun AgreementCard(agreement: AgreementView) {
+    VivaCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("${agreement.percent}%", style = MaterialTheme.typography.headlineMedium, color = VivaColors.Blue)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    "The AI agrees with you on ${agreement.agreed} of the ${agreement.checked} points you checked.",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                val kappa = agreement.kappa?.let { "Cohen's κ $it" }
+                val strength = agreement.strength?.let { "${it.label()} agreement beyond chance" }
+                listOfNotNull(kappa, strength).takeIf { it.isNotEmpty() }?.let {
+                    Text(it.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = VivaColors.Muted)
+                }
+            }
+        }
+        agreement.disagreements.forEach { pair ->
+            val ai = pair.ai.label().lowercase()
+            val teacher = pair.teacher.label().lowercase()
+            Text(
+                "${pair.count} × the AI said $ai, you said $teacher",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
+private fun AgreementStrength.label(): String = when (this) {
+    AgreementStrength.POOR -> "No"
+    AgreementStrength.SLIGHT -> "Slight"
+    AgreementStrength.FAIR -> "Fair"
+    AgreementStrength.MODERATE -> "Moderate"
+    AgreementStrength.SUBSTANTIAL -> "Substantial"
+    AgreementStrength.ALMOST_PERFECT -> "Almost perfect"
 }
 
 /** One row per student; each cell is that student's verdict for a key point. Click a row to open it. */

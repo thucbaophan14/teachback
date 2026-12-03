@@ -15,6 +15,7 @@ import kotlin.math.roundToInt
 /**
  * Builds the class summary for a topic from the latest graded attempt of each student (SPEC 5.3).
  * Misconceptions come from analogies and from INCORRECT feedback, grouped by exact text.
+ * Agreement with the teacher counts every graded attempt, because the teacher may check older ones.
  */
 fun buildSummary(topic: Topic, attempts: List<Attempt>, students: List<Student>): TopicSummary {
     val graded = attempts.filter { it.topicId == topic.id && it.status == AttemptStatus.DONE && it.review != null }
@@ -50,6 +51,7 @@ fun buildSummary(topic: Topic, attempts: List<Attempt>, students: List<Student>)
         averageScore = latest.mapNotNull {
             it.review?.scorePercent
         }.takeIf { it.isNotEmpty() }?.average()?.roundToInt(),
+        agreement = agreement(graded.flatMap { it.review?.pointResults.orEmpty() }),
     )
 }
 

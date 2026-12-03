@@ -41,7 +41,10 @@ import app.viva.ui.common.WideContentMaxWidth
 import app.viva.ui.common.label
 import app.viva.ui.common.tagStyle
 
-/** The override choices, in the order the teacher sees them; `null` means "keep the AI verdict". */
+/**
+ * The teacher's choices, in the order the teacher sees them. `null` means "not checked", so the AI verdict
+ * counts; picking the AI's own verdict records that the teacher agrees (SPEC 5.6).
+ */
 private val OverrideChoices: List<Verdict?> =
     listOf(null, Verdict.COVERED, Verdict.PARTIAL, Verdict.MISSING, Verdict.INCORRECT)
 
@@ -96,7 +99,9 @@ private fun PointReview(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Point $number", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Tag("AI: ${result.verdict.label()}", result.verdict.tagStyle())
-            result.teacherOverride?.let { Tag("You: ${it.label()}", TagStyle.Ok) }
+            result.teacherOverride?.let {
+                Tag(if (it == result.verdict) "You agree" else "You: ${it.label()}", TagStyle.Ok)
+            }
         }
         statement?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
         Text(result.feedback, style = MaterialTheme.typography.bodyMedium, color = VivaColors.Muted)
@@ -107,8 +112,13 @@ private fun PointReview(
             }
         }
         Eyebrow("YOUR VERDICT")
+        Text(
+            "Pick a verdict also when you agree, so the class page can show how often the AI matches you.",
+            style = MaterialTheme.typography.bodySmall,
+            color = VivaColors.Muted,
+        )
         PillTabs(
-            options = OverrideChoices.map { it?.label() ?: "Keep AI verdict" },
+            options = OverrideChoices.map { it?.label() ?: "Not checked" },
             selected = OverrideChoices.indexOf(result.teacherOverride),
             onSelect = { viewModel.onOverride(result.keyPointId, OverrideChoices[it]) },
         )

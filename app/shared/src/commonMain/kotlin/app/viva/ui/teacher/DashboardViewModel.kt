@@ -9,9 +9,14 @@ import app.viva.data.TeacherSession
 import app.viva.model.KeyPoint
 import app.viva.model.MisconceptionStat
 import app.viva.model.StudentRow
+import app.viva.model.VerdictPair
+import app.viva.teacher.AgreementStrength
 import app.viva.teacher.counted
+import app.viva.teacher.formatKappa
 import app.viva.teacher.missed
 import app.viva.teacher.mostMissed
+import app.viva.teacher.percent
+import app.viva.teacher.strength
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,6 +25,18 @@ import kotlinx.coroutines.launch
 
 /** "2/3 missed: the statement" (SPEC 2.3). */
 data class MissedPoint(val number: Int, val statement: String, val missed: Int, val counted: Int)
+
+/** How often the AI verdict matches the teacher's (SPEC 5.6), ready to show. */
+data class AgreementView(
+    val percent: Int,
+    val agreed: Int,
+    val checked: Int,
+    /** Cohen's kappa with two decimals, `null` when undefined. */
+    val kappa: String?,
+    val strength: AgreementStrength?,
+    /** The most frequent AI → teacher changes. */
+    val disagreements: List<VerdictPair>,
+)
 
 data class DashboardUiState(
     val title: String = "",
@@ -31,6 +48,8 @@ data class DashboardUiState(
     val rows: List<StudentRow> = emptyList(),
     val averageScore: Int? = null,
     val attemptCount: Int = 0,
+    /** `null` until the teacher has checked a point. */
+    val agreement: AgreementView? = null,
 )
 
 /** Class results for one topic: most-missed points, misconceptions and the student matrix (SPEC 6.3). */
@@ -69,6 +88,16 @@ class DashboardViewModel(
                         rows = summary.matrix,
                         averageScore = summary.averageScore,
                         attemptCount = summary.attemptCount,
+                        agreement = summary.agreement?.let { agreement ->
+                            AgreementView(
+                                percent = agreement.percent,
+                                agreed = agreement.agreed,
+                                checked = agreement.checked,
+                                kappa = agreement.kappa?.let(::formatKappa),
+                                strength = agreement.strength,
+                                disagreements = agreement.disagreements.take(DISAGREEMENT_LIMIT),
+                            )
+                        },
                     )
                 }
             } catch (e: VivaApiException) {
@@ -77,3 +106,5 @@ class DashboardViewModel(
         }
     }
 }
+
+private const val DISAGREEMENT_LIMIT = 3
