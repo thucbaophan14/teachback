@@ -25,6 +25,33 @@ class FixturesAndConfigTest {
     }
 
     @Test
+    fun dgnlSeedSplitsLogicAndDataAnalysisIntoSubLessonsWithOutlines() {
+        val dgnl = Seed.loadAll().single { it.classroom.id == "dgnl-class" }
+        assertEquals(12, dgnl.topics.size)
+        assertEquals(6, dgnl.topics.count { it.title.startsWith("Logic") })
+        assertEquals(6, dgnl.topics.count { it.title.startsWith("PTSL") })
+        dgnl.topics.forEach { topic ->
+            assertEquals(Language.VI, topic.language)
+            assertTrue(topic.keyPoints.size in 5..8, topic.title)
+            assertTrue(topic.keyPoints.all { it.commonMistakes.size <= 2 }, topic.title)
+            assertTrue(topic.outline.size in 3..6, topic.title)
+            assertTrue(topic.outline.all { it.prompts.isNotEmpty() && it.cues.isNotEmpty() }, topic.title)
+        }
+        assertEquals(dgnl.topics.size, dgnl.topics.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun mockLiveTranscriptWalksTheOutline() = runBlocking {
+        val ai = MockAi(Duration.ZERO)
+        val topic = Seed.load().topics.single()
+        val file = File("unused.wav")
+        assertEquals(topic.outline[0].cues.joinToString(" "), ai.transcribeLive(topic, file, startMs = 0))
+        assertEquals(topic.outline[1].cues.joinToString(" "), ai.transcribeLive(topic, file, startMs = 25_000))
+        assertEquals(topic.outline.last().cues.joinToString(" "), ai.transcribeLive(topic, file, startMs = 600_000))
+        assertEquals("", ai.transcribeLive(topic.copy(outline = emptyList()), file, startMs = 0))
+    }
+
+    @Test
     fun mockFixturesParseAndSurviveValidation() = runBlocking {
         val ai = MockAi(Duration.ZERO)
         val topic = Seed.load().topics.single()

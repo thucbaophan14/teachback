@@ -1,5 +1,9 @@
 {
-  "classroom": { "id": "demo-class", "name": "Physics 9A (demo)", "joinCode": "PHYS26" },
+  "classroom": {
+    "id": "demo-class",
+    "name": "Physics 9A (demo)",
+    "joinCode": "PHYS26"
+  },
   "teacherToken": "demo-teacher-token",
   "topics": [
     {
@@ -16,32 +20,109 @@
         {
           "id": "k1",
           "statement": "Resistance is a measure of how much a component opposes the flow of electric current.",
-          "commonMistakes": ["Resistance is the same thing as current", "Resistance is the speed of electrons"]
+          "commonMistakes": [
+            "Resistance is the same thing as current",
+            "Resistance is the speed of electrons"
+          ]
         },
         {
           "id": "k2",
           "statement": "Resistance equals voltage divided by current (R = V / I) and is measured in ohms.",
-          "commonMistakes": ["R = V x I", "Resistance is measured in amperes or volts"]
+          "commonMistakes": [
+            "R = V x I",
+            "Resistance is measured in amperes or volts"
+          ]
         },
         {
           "id": "k3",
           "statement": "A longer wire has a higher resistance than a shorter wire of the same material and thickness.",
-          "commonMistakes": ["Length does not change resistance"]
+          "commonMistakes": [
+            "Length does not change resistance"
+          ]
         },
         {
           "id": "k4",
           "statement": "A thicker wire has a lower resistance than a thinner wire of the same material and length.",
-          "commonMistakes": ["A thicker wire has more resistance because there is more material"]
+          "commonMistakes": [
+            "A thicker wire has more resistance because there is more material"
+          ]
         },
         {
           "id": "k5",
           "statement": "The resistance of a metal wire increases when its temperature increases.",
-          "commonMistakes": ["Heating a metal lowers its resistance"]
+          "commonMistakes": [
+            "Heating a metal lowers its resistance"
+          ]
         },
         {
           "id": "k6",
           "statement": "A resistor does not use up current: in a series circuit the current is the same before and after it.",
-          "commonMistakes": ["Current is used up by each component", "Less current flows after a resistor"]
+          "commonMistakes": [
+            "Current is used up by each component",
+            "Less current flows after a resistor"
+          ]
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "What resistance is",
+          "prompts": [
+            "Say what resistance does to a current",
+            "Give the formula and the unit"
+          ],
+          "cues": [
+            "opposes",
+            "resistance is",
+            "voltage divided by current",
+            "ohms",
+            "formula"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Length and thickness",
+          "prompts": [
+            "How the length of a wire changes it",
+            "How the thickness changes it"
+          ],
+          "cues": [
+            "longer",
+            "shorter",
+            "length",
+            "thicker",
+            "thinner",
+            "thickness"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Temperature",
+          "prompts": [
+            "What happens when a metal wire gets hot"
+          ],
+          "cues": [
+            "temperature",
+            "hot",
+            "heat",
+            "warmer"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Current in a series circuit",
+          "prompts": [
+            "Is current used up by a resistor?",
+            "Compare the current before and after it"
+          ],
+          "cues": [
+            "used up",
+            "uses some",
+            "before and after",
+            "series",
+            "less current",
+            "same current"
+          ]
         }
       ]
     }

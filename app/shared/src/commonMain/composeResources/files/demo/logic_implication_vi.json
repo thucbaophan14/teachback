@@ -1,0 +1,282 @@
+{
+  "topic": {
+    "id": "demo-logic-implication",
+    "classId": "demo-class",
+    "title": "Logic 2.1 – Mệnh đề kéo theo và phản đảo",
+    "language": "VI",
+    "sourceText": "Buổi 2. Một phần rất lớn bài Logic có dữ kiện kéo theo. Câu gốc và phản đảo là quy luật; câu đảo và câu phản không phải. Gặp A → B phải ghi luôn B̄ → Ā vào phần tóm tắt dữ kiện. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+    "keyPoints": [
+      {
+        "id": "k1",
+        "statement": "Đề viết A → B theo nhiều cách: \"Nếu A thì B\", \"A suy ra B\", \"B nếu A\", \"B khi A\", \"A chỉ khi B\".",
+        "commonMistakes": [
+          "\"A chỉ khi B\" là B → A"
+        ]
+      },
+      {
+        "id": "k2",
+        "statement": "Biết A đúng thì suy ra B đúng (áp dụng thẳng).",
+        "commonMistakes": []
+      },
+      {
+        "id": "k3",
+        "statement": "Biết B sai thì suy ra A sai, vì A → B tương đương phản đảo B̄ → Ā.",
+        "commonMistakes": []
+      },
+      {
+        "id": "k4",
+        "statement": "Biết B đúng thì không suy ra được gì về A (lỗi \"đảo\": B → A).",
+        "commonMistakes": [
+          "Biết B đúng thì A đúng"
+        ]
+      },
+      {
+        "id": "k5",
+        "statement": "Biết A sai thì không suy ra được gì về B (lỗi \"phản\": Ā → B̄).",
+        "commonMistakes": [
+          "Biết A sai thì B sai"
+        ]
+      },
+      {
+        "id": "k6",
+        "statement": "Gặp dữ kiện kéo theo phải ghi luôn phản đảo vào phần tóm tắt, vì đề hay cho manh mối dạng \"không B\".",
+        "commonMistakes": []
+      }
+    ],
+    "outline": [
+      {
+        "id": "o1",
+        "heading": "Nhận ra mệnh đề kéo theo",
+        "prompts": [
+          "Những cách đề viết A → B"
+        ],
+        "cues": [
+          "kéo theo",
+          "nếu a thì b",
+          "suy ra",
+          "chỉ khi",
+          "b khi a",
+          "b nếu a"
+        ]
+      },
+      {
+        "id": "o2",
+        "heading": "Biết gì thì suy ra được gì",
+        "prompts": [
+          "Biết A đúng",
+          "Biết B sai",
+          "Biết B đúng, hoặc biết A sai"
+        ],
+        "cues": [
+          "a đúng",
+          "b sai",
+          "b đúng",
+          "a sai",
+          "không suy ra"
+        ]
+      },
+      {
+        "id": "o3",
+        "heading": "Phản đảo, đảo và phản",
+        "prompts": [
+          "Câu nào là quy luật, câu nào không",
+          "Ví dụ \"Nếu trời mưa thì tôi không đi học\""
+        ],
+        "cues": [
+          "phản đảo",
+          "câu đảo",
+          "câu phản",
+          "trời mưa",
+          "đi học",
+          "quy luật"
+        ]
+      },
+      {
+        "id": "o4",
+        "heading": "Chiều ngược lại khi làm đề",
+        "prompts": [
+          "Vì sao ghi phản đảo ngay khi tóm tắt",
+          "Manh mối dạng \"không B\""
+        ],
+        "cues": [
+          "chiều ngược",
+          "tóm tắt",
+          "manh mối",
+          "không b",
+          "đi ngược"
+        ]
+      }
+    ],
+    "timeLimitSec": 240,
+    "warnAtSec": 180,
+    "mode": "STUDENT_CHOOSES",
+    "status": "PUBLISHED"
+  },
+  "transcript": {
+    "segments": [
+      {
+        "id": "s0",
+        "startMs": 0,
+        "endMs": 7000,
+        "text": "Mệnh đề kéo theo là câu dạng nếu A thì B, đề còn viết là A suy ra B, hoặc B khi A.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s1",
+        "startMs": 7000,
+        "endMs": 14000,
+        "text": "Nếu biết A đúng thì suy ra B đúng, đây là áp dụng thẳng.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s2",
+        "startMs": 14000,
+        "endMs": 22000,
+        "text": "Còn nếu biết B sai thì A cũng sai. Nhưng nếu biết B đúng thì không suy ra được gì về A.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s3",
+        "startMs": 22000,
+        "endMs": 31000,
+        "text": "Em nghĩ nếu A sai thì B cũng sai luôn, vì không có A thì làm sao có B.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s4",
+        "startMs": 31000,
+        "endMs": 40000,
+        "text": "Phản đảo của A suy ra B là không B suy ra không A, câu này luôn đúng giống câu gốc, là một quy luật.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s5",
+        "startMs": 40000,
+        "endMs": 49000,
+        "text": "Ví dụ nếu trời mưa thì tôi không đi học, vậy hôm nào tôi đi học thì trời không mưa.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s6",
+        "startMs": 49000,
+        "endMs": 57000,
+        "text": "Giống như cửa tự động, có người thì cửa mở, cửa không mở thì chắc chắn không có người, và cửa mở thì chắc chắn là có người.",
+        "lowConfidence": false
+      },
+      {
+        "id": "s7",
+        "startMs": 57000,
+        "endMs": 66000,
+        "text": "Khi làm đề em sẽ ghi luôn phản đảo vào phần tóm tắt dữ kiện, để đi ngược khi đề cho manh mối dạng không B.",
+        "lowConfidence": false
+      }
+    ]
+  },
+  "review": {
+    "pointResults": [
+      {
+        "keyPointId": "k1",
+        "verdict": "PARTIAL",
+        "evidence": [
+          {
+            "segmentId": "s0",
+            "quote": "nếu A thì B, đề còn viết là A suy ra B, hoặc B khi A"
+          }
+        ],
+        "feedback": "Em nêu được ba cách viết nhưng chưa nói tới \"A chỉ khi B\", cách viết dễ nhầm chiều nhất."
+      },
+      {
+        "keyPointId": "k2",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s1",
+            "quote": "Nếu biết A đúng thì suy ra B đúng"
+          }
+        ],
+        "feedback": "Em nói đúng cách áp dụng thẳng."
+      },
+      {
+        "keyPointId": "k3",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s2",
+            "quote": "nếu biết B sai thì A cũng sai"
+          }
+        ],
+        "feedback": "Em suy đúng từ \"B sai\" ra \"A sai\"."
+      },
+      {
+        "keyPointId": "k4",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s2",
+            "quote": "nếu biết B đúng thì không suy ra được gì về A"
+          }
+        ],
+        "feedback": "Em nói đúng: biết B đúng thì không kết luận được gì về A."
+      },
+      {
+        "keyPointId": "k5",
+        "verdict": "INCORRECT",
+        "evidence": [
+          {
+            "segmentId": "s3",
+            "quote": "nếu A sai thì B cũng sai luôn"
+          }
+        ],
+        "feedback": "Em kết luận \"A sai thì B sai\". Đây là câu phản, không phải quy luật. Hãy thử tìm một trường hợp A sai mà B vẫn đúng."
+      },
+      {
+        "keyPointId": "k6",
+        "verdict": "COVERED",
+        "evidence": [
+          {
+            "segmentId": "s7",
+            "quote": "ghi luôn phản đảo vào phần tóm tắt dữ kiện"
+          }
+        ],
+        "feedback": "Em nêu đúng thói quen ghi phản đảo khi tóm tắt dữ kiện và lý do."
+      }
+    ],
+    "analogies": [
+      {
+        "quote": "Giống như cửa tự động, có người thì cửa mở, cửa không mở thì chắc chắn không có người",
+        "segmentId": "s6",
+        "mappings": [
+          {
+            "analogyElement": "có người thì cửa mở",
+            "conceptElement": "A → B",
+            "correct": true
+          },
+          {
+            "analogyElement": "cửa không mở thì không có người",
+            "conceptElement": "phản đảo B̄ → Ā",
+            "correct": true
+          },
+          {
+            "analogyElement": "cửa mở thì chắc chắn có người",
+            "conceptElement": "B → A",
+            "correct": false,
+            "note": "Đây là câu đảo. Cửa có thể mở vì gió hay vì có xe đẩy đi qua."
+          }
+        ],
+        "breaksDownAt": "Ví dụ đúng cho câu gốc và phản đảo, nhưng câu cuối dùng chiều đảo: biết B đúng (cửa mở) thì không suy ra A (có người).",
+        "breakMatters": true,
+        "revealedMisconception": "Biết B đúng thì A đúng"
+      }
+    ],
+    "summary": "Em nắm chắc áp dụng thẳng và phản đảo. Phần yếu nhất là câu phản: biết A sai thì chưa kết luận được gì về B."
+  },
+  "followUp": {
+    "question": "Dữ kiện: \"Nếu Chi được chọn thì Bình không được chọn.\" Biết Chi không được chọn. Em có kết luận được Bình có được chọn hay không? Vì sao?",
+    "targetKeyPointId": "k5",
+    "targetAnalogyIndex": null
+  },
+  "followUpAnswer": {
+    "verdict": "RESOLVED",
+    "feedback": "Bạn nói đúng: Chi không được chọn là vế nếu sai, nên dữ kiện không cho biết gì về Bình."
+  }
+}

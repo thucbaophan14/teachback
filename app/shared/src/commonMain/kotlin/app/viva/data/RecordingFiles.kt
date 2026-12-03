@@ -1,6 +1,7 @@
 package app.viva.data
 
 import app.viva.platform.AppDirs
+import kotlinx.io.Buffer
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -21,6 +22,21 @@ class RecordingFiles(dirs: AppDirs) {
     fun exists(path: String): Boolean = SystemFileSystem.exists(Path(path))
 
     fun read(path: String): ByteArray = SystemFileSystem.source(Path(path)).buffered().use { it.readByteArray() }
+
+    /** Size in bytes, or `null` when the file does not exist yet. */
+    fun size(path: String): Long? = SystemFileSystem.metadataOrNull(Path(path))?.size
+
+    /** Up to [length] bytes starting at [offset], read from a file that may still be growing. */
+    fun read(path: String, offset: Long, length: Long): ByteArray =
+        SystemFileSystem.source(Path(path)).buffered().use { source ->
+            source.skip(offset)
+            val bytes = Buffer()
+            var done = false
+            while (!done && bytes.size < length) {
+                done = source.readAtMostTo(bytes, length - bytes.size) == -1L
+            }
+            bytes.readByteArray()
+        }
 
     fun write(path: String, bytes: ByteArray) {
         SystemFileSystem.sink(Path(path)).buffered().use { it.write(bytes) }

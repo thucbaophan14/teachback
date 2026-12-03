@@ -4,6 +4,7 @@ import app.viva.model.ApiPaths
 import app.viva.model.Attempt
 import app.viva.model.HealthResponse
 import app.viva.model.JoinClassRequest
+import app.viva.model.LiveTranscript
 import app.viva.model.Student
 import app.viva.model.TopicForStudent
 import io.ktor.client.request.forms.FormBuilder
@@ -43,6 +44,17 @@ class VivaApiClient(private val http: ApiHttp) : VivaRepository {
 
     override suspend fun studentAttempts(studentId: String): List<Attempt> =
         http.request { get(http.url("/students/$studentId/attempts")) }
+
+    override suspend fun liveTranscript(topicId: String, wav: ByteArray, startMs: Long): String =
+        http.request<LiveTranscript> {
+            submitFormWithBinaryData(
+                url = http.url("/topics/$topicId/live-transcript"),
+                formData = formData {
+                    append(ApiPaths.PART_START_MS, startMs.toString())
+                    appendWav(wav, "live.wav")
+                },
+            )
+        }.text
 
     override suspend fun answerFollowUp(attemptId: String, wav: ByteArray): Attempt = http.request {
         submitFormWithBinaryData(

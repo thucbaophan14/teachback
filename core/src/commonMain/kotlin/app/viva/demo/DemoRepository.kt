@@ -84,6 +84,12 @@ class DemoRepository(
         }
     }
 
+    /** The words of the prepared transcript that fall inside the chunk, as if the student had said them. */
+    override suspend fun liveTranscript(topicId: String, wav: ByteArray, startMs: Long): String {
+        val durationMs = WavInfo.parse(wav)?.durationMs ?: 0
+        return topic(topicId).transcript.textBetween(startMs, startMs + durationMs)
+    }
+
     override suspend fun attempt(attemptId: String): Attempt = stored(attemptId).let {
         it.progressed(topic(it.topicId))
     }

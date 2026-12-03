@@ -48,6 +48,22 @@ data class WavInfo(val sampleRate: Int, val channels: Int, val bitsPerSample: In
             return if (isRiffWave) readChunks(bytes) else null
         }
 
+        /**
+         * Byte offset where the samples start, or `null` when [header] (the first bytes of a WAV file,
+         * possibly still being written) has no data chunk yet.
+         */
+        fun dataOffset(header: ByteArray): Int? {
+            val isRiffWave = header.size >= 12 && header.ascii(0) == "RIFF" && header.ascii(8) == "WAVE"
+            var offset = if (isRiffWave) 12 else header.size
+            var found: Int? = null
+            while (found == null && offset + 8 <= header.size) {
+                val size = header.uInt32(offset + 4)
+                if (header.ascii(offset) == "data") found = offset + 8
+                offset += 8 + size.toInt() + (size % 2).toInt()
+            }
+            return found
+        }
+
         private fun readChunks(bytes: ByteArray): WavInfo? {
             var format: WavInfo? = null
             var offset = 12
@@ -114,3 +130,9 @@ fun wavHeader(dataBytes: Long): ByteArray {
 }
 
 private const val PCM_FORMAT_TAG = 1L
+
+/** A complete WAV file around raw 16 kHz mono 16-bit samples. */
+fun wavOf(pcm: ByteArray): ByteArray = wavHeader(pcm.size.toLong()) + pcm
+
+/** Length of [bytes] bytes of samples in the required format, in milliseconds. */
+fun pcmDurationMs(bytes: Long): Long = bytes * 1_000 / AudioFormat.BYTES_PER_SECOND

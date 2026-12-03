@@ -22,14 +22,22 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /** The topic fields the recording screen needs. */
-data class RecordingTopic(val id: String, val title: String, val timeLimitSec: Int, val warnAtSec: Int) {
+data class RecordingTopic(
+    val id: String,
+    val title: String,
+    val timeLimitSec: Int,
+    val warnAtSec: Int,
+    /** The question being answered, shown above the timer. */
+    val prompt: String? = null,
+) {
     companion object {
-        /** A follow-up answer to [attemptId]: up to 60 seconds (SPEC 6.2). */
-        fun followUp(attemptId: String) = RecordingTopic(
+        /** An answer to the follow-up [question] of [attemptId]: up to 60 seconds (SPEC 6.2). */
+        fun followUp(attemptId: String, question: String) = RecordingTopic(
             id = attemptId,
             title = "Follow-up",
             timeLimitSec = AudioFormat.FOLLOW_UP_LIMIT_SEC,
             warnAtSec = AudioFormat.FOLLOW_UP_WARN_AT_SEC,
+            prompt = question,
         )
     }
 }
@@ -49,24 +57,29 @@ data class RecordUiState(
     val canRetryUpload: Boolean = false,
     val uploadedAttemptId: String? = null,
     val cancelled: Boolean = false,
+    /** The outline and its cursor. Empty for follow-up answers and topics without an outline. */
+    val outline: OutlineUiState = OutlineUiState(),
 )
 
 /**
  * Records one explanation or follow-up answer and hands it to [sender] (SPEC 6.2). Recording starts
  * as soon as the screen opens and stops by itself at the time limit.
+ *
+ * With an [outline] follower, the topic outline is shown and its cursor follows the student while
+ * recording.
  */
 class RecordViewModel(
     private val topic: RecordingTopic,
     private val recorder: AudioRecorder,
     private val files: RecordingFiles,
     private val sender: RecordingSender,
-    prompt: String? = null,
+    private val outline: OutlineFollower? = null,
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(
         RecordUiState(
             title = topic.title,
-            prompt = prompt,
+            prompt = topic.prompt,
             countdown = countdown(0, topic.timeLimitSec, topic.warnAtSec),
         ),
     )
@@ -76,7 +89,18 @@ class RecordViewModel(
     private var recording: Recording? = null
 
     init {
+        outline?.let { follower ->
+            viewModelScope.launch { follower.load() }
+            viewModelScope.launch {
+                follower.state.collect { value -> mutableState.update { it.copy(outline = value) } }
+            }
+        }
         viewModelScope.launch { startRecording() }
+    }
+
+    /** The student tapped a part of the outline: the cursor moves there. */
+    fun onOutlineSection(index: Int) {
+        outline?.jumpTo(index)
     }
 
     fun onStop() {
@@ -118,7 +142,7 @@ class RecordViewModel(
                 recorder.levels.collect { level -> mutableState.update { it.copy(level = level) } }
             },
             viewModelScope.launch { tick(startedAt) },
-        )
+        ) + listOfNotNull(outline?.let { viewModelScope.launch { it.follow(files.currentRecordingPath) } })
     }
 
     private suspend fun tick(startedAt: TimeMark) {

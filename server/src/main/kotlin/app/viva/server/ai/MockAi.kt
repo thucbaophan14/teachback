@@ -20,7 +20,8 @@ import kotlin.time.Duration
  */
 class MockAi(private val stepDelay: Duration) :
     Transcriber,
-    Grader {
+    Grader,
+    LiveTranscriber {
     private val transcript = fixture("transcript.json", Transcript.serializer())
     private val review = fixture("review.json", Review.serializer())
     private val followUp = fixture("follow_up.json", FollowUp.serializer())
@@ -30,6 +31,16 @@ class MockAi(private val stepDelay: Duration) :
     override suspend fun transcribe(audio: File, language: Language): Transcript {
         delay(stepDelay)
         return transcript
+    }
+
+    /**
+     * Pretends the student follows the outline at one part per [MOCK_SECTION_MS]: returns the cues of
+     * the part that matches [startMs], so the cursor moves without a speech-to-text provider.
+     */
+    override suspend fun transcribeLive(topic: Topic, audio: File, startMs: Long): String {
+        if (topic.outline.isEmpty()) return ""
+        val index = (startMs / MOCK_SECTION_MS).toInt().coerceAtMost(topic.outline.lastIndex)
+        return topic.outline[index].cues.joinToString(" ")
     }
 
     override suspend fun grade(topic: Topic, transcript: Transcript): Review {
@@ -62,6 +73,10 @@ class MockAi(private val stepDelay: Duration) :
     override suspend fun extractKeyPoints(sourceText: String, language: Language): List<KeyPoint> {
         delay(stepDelay)
         return keyPoints.asKeyPoints
+    }
+
+    private companion object {
+        const val MOCK_SECTION_MS = 20_000L
     }
 
     private fun <T> fixture(name: String, serializer: KSerializer<T>): T {

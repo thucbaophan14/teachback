@@ -19,9 +19,11 @@ import app.viva.ui.processing.ProcessingScreen
 import app.viva.ui.processing.ProcessingViewModel
 import app.viva.ui.record.ExplanationSender
 import app.viva.ui.record.FollowUpSender
+import app.viva.ui.record.OutlineFollower
 import app.viva.ui.record.RecordScreen
 import app.viva.ui.record.RecordViewModel
 import app.viva.ui.record.RecordingTopic
+import app.viva.ui.record.TopicOutlineSource
 import app.viva.ui.result.ResultScreen
 import app.viva.ui.result.ResultViewModel
 import app.viva.ui.settings.SettingsScreen
@@ -169,6 +171,10 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
                             container.session,
                             container.recordingFiles,
                         ),
+                        outline = OutlineFollower(
+                            TopicOutlineSource(topic.id, container.repository, container.session),
+                            container.recordingFiles,
+                        ),
                     )
                 },
                 onUploaded = { attemptId ->
@@ -205,7 +211,7 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
         }
         composable<FollowUpRoute> { entry ->
             val route = entry.toRoute<FollowUpRoute>()
-            val topic = RecordingTopic.followUp(route.attemptId)
+            val topic = RecordingTopic.followUp(route.attemptId, route.question)
             RecordScreen(
                 viewModel = viewModel {
                     RecordViewModel(
@@ -213,7 +219,6 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
                         recorder = container.audioRecorder,
                         files = container.recordingFiles,
                         sender = FollowUpSender(route.attemptId, container.repository, container.recordingFiles),
-                        prompt = route.question,
                     )
                 },
                 // A fresh result screen loads the graded answer.

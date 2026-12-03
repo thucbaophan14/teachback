@@ -4,6 +4,8 @@ import app.viva.demo.DemoTopic
 import app.viva.model.Language
 import app.viva.model.Verdict
 import app.viva.model.VivaJson
+import app.viva.student.OutlineProgress
+import app.viva.student.OutlineTracker
 import kotlinx.coroutines.test.runTest
 import java.io.File
 import kotlin.test.Test
@@ -18,8 +20,11 @@ class DemoContentTest {
     }
 
     @Test
-    fun twoEnglishTopicsAndOneVietnamese() {
-        assertEquals(listOf(Language.EN, Language.EN, Language.VI), topics.map { it.topic.language })
+    fun twoEnglishTopicsAndThreeVietnamese() {
+        assertEquals(
+            listOf(Language.EN, Language.EN, Language.VI, Language.VI, Language.VI),
+            topics.map { it.topic.language },
+        )
     }
 
     @Test
@@ -41,7 +46,22 @@ class DemoContentTest {
 
     @Test
     fun scoresComeFromSharedCode() {
-        assertEquals(listOf(58, 67, 50), topics.map { it.preparedReview().scorePercent })
+        assertEquals(listOf(58, 67, 50, 75, 67), topics.map { it.preparedReview().scorePercent })
+    }
+
+    /** Fed to the tracker in 4-second chunks, as the recording screen does, the transcript walks the outline. */
+    @Test
+    fun preparedTranscriptMovesTheOutlineCursor() {
+        topics.forEach { demo ->
+            val outline = demo.topic.outline
+            assertTrue(outline.isNotEmpty(), demo.topic.title)
+            val end = demo.transcript.segments.last().endMs
+            val progress = (0 until end step CHUNK_MS).fold(OutlineProgress.start(outline)) { progress, from ->
+                OutlineTracker.heard(outline, progress, demo.transcript.textBetween(from, from + CHUNK_MS))
+            }
+            val minimum = if (demo.topic.language == Language.VI) outline.size else outline.size - 1
+            assertTrue(progress.reached.size >= minimum, "${demo.topic.title}: reached ${progress.reached}")
+        }
     }
 
     @Test
@@ -56,5 +76,9 @@ class DemoContentTest {
     @Test
     fun appLoadsTheSameFilesThroughComposeResources() = runTest {
         assertEquals(topics, loadDemoTopics())
+    }
+
+    private companion object {
+        const val CHUNK_MS = 4_000L
     }
 }

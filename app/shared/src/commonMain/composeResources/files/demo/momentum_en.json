@@ -50,6 +50,65 @@
           "The gun recoils because the bullet pushes air backwards"
         ]
       }
+    ],
+    "outline": [
+      {
+        "id": "o1",
+        "heading": "What momentum is",
+        "prompts": [
+          "Definition and unit",
+          "Does it have a direction?"
+        ],
+        "cues": [
+          "mass times velocity",
+          "unit",
+          "kilogram",
+          "direction",
+          "vector"
+        ]
+      },
+      {
+        "id": "o2",
+        "heading": "Conservation",
+        "prompts": [
+          "When does the total momentum stay the same?"
+        ],
+        "cues": [
+          "conserved",
+          "total stays",
+          "external force",
+          "outside force",
+          "closed system"
+        ]
+      },
+      {
+        "id": "o3",
+        "heading": "Collisions",
+        "prompts": [
+          "What one object loses and the other gains",
+          "What happens to kinetic energy"
+        ],
+        "cues": [
+          "crash",
+          "collision",
+          "loses",
+          "gains",
+          "kinetic energy"
+        ]
+      },
+      {
+        "id": "o4",
+        "heading": "Recoil",
+        "prompts": [
+          "Explain why a gun kicks back"
+        ],
+        "cues": [
+          "gun",
+          "bullet",
+          "kicks back",
+          "recoil"
+        ]
+      }
     ]
   },
   "transcript": {

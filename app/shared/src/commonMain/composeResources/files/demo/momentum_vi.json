@@ -41,6 +41,60 @@
           "Động năng cũng luôn được bảo toàn trong va chạm"
         ]
       }
+    ],
+    "outline": [
+      {
+        "id": "o1",
+        "heading": "Động lượng là gì",
+        "prompts": [
+          "Công thức và đơn vị",
+          "Động lượng có hướng không"
+        ],
+        "cues": [
+          "khối lượng nhân với vận tốc",
+          "p bằng m v",
+          "đơn vị",
+          "có hướng",
+          "cùng hướng"
+        ]
+      },
+      {
+        "id": "o2",
+        "heading": "Định luật bảo toàn",
+        "prompts": [
+          "Điều kiện để tổng động lượng được bảo toàn"
+        ],
+        "cues": [
+          "bảo toàn",
+          "hệ kín",
+          "ngoại lực",
+          "điều kiện"
+        ]
+      },
+      {
+        "id": "o3",
+        "heading": "Súng giật lùi",
+        "prompts": [
+          "Giải thích bằng tổng động lượng"
+        ],
+        "cues": [
+          "bắn súng",
+          "giật lùi",
+          "viên đạn"
+        ]
+      },
+      {
+        "id": "o4",
+        "heading": "Va chạm mềm",
+        "prompts": [
+          "Động lượng và động năng trong va chạm mềm"
+        ],
+        "cues": [
+          "va chạm",
+          "động năng",
+          "va chạm mềm"
+        ]
+      }
     ]
   },
   "transcript": {

@@ -14,6 +14,20 @@ fun interface Transcriber {
     suspend fun transcribe(audio: File, language: Language): Transcript
 }
 
+/**
+ * Transcribes a short chunk of a recording in progress, so the app can move the outline cursor
+ * while the student speaks. Only the text matters; nothing is stored.
+ */
+fun interface LiveTranscriber {
+    suspend fun transcribeLive(topic: Topic, audio: File, startMs: Long): String
+}
+
+/** Live mode: the same speech-to-text as full recordings, with the segments joined. */
+class WhisperLiveTranscriber(private val transcriber: Transcriber) : LiveTranscriber {
+    override suspend fun transcribeLive(topic: Topic, audio: File, startMs: Long): String =
+        transcriber.transcribe(audio, topic.language).segments.joinToString(" ") { it.text }
+}
+
 /** Grading and follow-up questions (Claude in live mode, SPEC 3.4). */
 interface Grader {
     /** Returns the raw review from the model. It is validated and scored by shared code afterwards. */
@@ -28,4 +42,4 @@ interface Grader {
     suspend fun extractKeyPoints(sourceText: String, language: Language): List<KeyPoint>
 }
 
-class AiServices(val transcriber: Transcriber, val grader: Grader)
+class AiServices(val transcriber: Transcriber, val grader: Grader, val liveTranscriber: LiveTranscriber)

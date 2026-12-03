@@ -21,4 +21,8 @@ data class Transcript(val segments: List<Segment>) {
         val index = segments.indexOfFirst { it.id == id }
         return if (index >= 0) segments.getOrNull(index + 1) else null
     }
+
+    /** Text of the segments that start in [fromMs, toMs), joined with spaces. */
+    fun textBetween(fromMs: Long, toMs: Long): String =
+        segments.filter { it.startMs in fromMs until toMs }.joinToString(" ") { it.text }
 }

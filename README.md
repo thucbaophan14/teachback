@@ -19,9 +19,10 @@ Built with Kotlin Multiplatform and Compose Multiplatform for **Android, iOS and
 ./gradlew :app:desktopApp:run
 ```
 
-Choose **Try the demo**. Three bundled topics (two in English, one in Vietnamese) run fully inside
+Choose **Try the demo**. Five bundled topics (two in English, three in Vietnamese) run fully inside
 the app: you can record, and the app plays your recording back with a prepared result. The banner
-says so.
+says so. While you record, the topic outline is on screen and the part being explained is
+highlighted in yellow; in the demo the cursor follows the prepared transcript.
 
 ## Run each target
 
@@ -44,8 +45,12 @@ The apps talk to `http://localhost:8080` (iOS simulator, desktop) or `http://10.
 ./gradlew :server:run
 ```
 
-The server seeds a class: students join with code **PHYS26**; teachers open it with the key
-**demo-teacher-token**.
+The server seeds two classes:
+
+| Class | Student join code | Teacher key |
+|---|---|---|
+| Physics 9A (English) | **PHYS26** | **demo-teacher-token** |
+| ĐGNL Logic & PTSL (Vietnamese, 12 sub-lessons with outlines) | **DGNL26** | **dgnl-teacher-token** |
 
 **Live mode** transcribes with Groq Whisper and grades with Claude:
 

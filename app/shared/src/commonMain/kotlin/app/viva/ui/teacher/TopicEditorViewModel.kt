@@ -7,16 +7,35 @@ import app.viva.api.VivaApiException
 import app.viva.data.TeacherSession
 import app.viva.model.KeyPoint
 import app.viva.model.Language
+import app.viva.model.OutlineSection
 import app.viva.model.Topic
 import app.viva.model.TopicMode
 import app.viva.model.TopicStatus
 import app.viva.teacher.KeyPointLint
+import app.viva.teacher.OutlineLint
+import app.viva.teacher.cleanedOutline
+import app.viva.teacher.joinOutlineList
+import app.viva.teacher.splitOutlineList
 import app.viva.teacher.withUniqueIds
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** An outline section as the teacher edits it; prompts and cue words are each one line separated by `;`. */
+data class EditableSection(val id: String, val heading: String, val prompts: String = "", val cues: String = "") {
+    fun toSection() = OutlineSection(id, heading, prompts = splitOutlineList(prompts), cues = splitOutlineList(cues))
+
+    companion object {
+        fun from(section: OutlineSection) = EditableSection(
+            section.id,
+            section.heading,
+            joinOutlineList(section.prompts),
+            joinOutlineList(section.cues),
+        )
+    }
+}
 
 /** A key point as the teacher edits it; common mistakes are one line separated by semicolons. */
 data class EditablePoint(val id: String, val statement: String, val mistakes: String = "") {
@@ -38,6 +57,8 @@ data class TopicEditorUiState(
     val language: Language = Language.EN,
     val sourceText: String = "",
     val points: List<EditablePoint> = emptyList(),
+    /** The parts students follow while recording, in order. */
+    val sections: List<EditableSection> = emptyList(),
     val timeLimitMinutes: Int = DEFAULT_MINUTES,
     val mode: TopicMode = TopicMode.STUDENT_CHOOSES,
     val status: TopicStatus = TopicStatus.DRAFT,
@@ -49,6 +70,13 @@ data class TopicEditorUiState(
     val done: Boolean = false,
 ) {
     val topicWarnings: List<String> get() = KeyPointLint.topicWarnings(points.map { it.toKeyPoint() })
+
+    /** Warnings per outline section, in the same order as [sections]. */
+    val sectionWarnings: List<List<String>>
+        get() {
+            val keyPoints = points.map { it.toKeyPoint() }
+            return sections.map { OutlineLint.sectionWarnings(it.toSection(), keyPoints) }
+        }
     val canExtract: Boolean get() = sourceText.isNotBlank() && !isExtracting
     val canSave: Boolean get() = title.isNotBlank() && !isSaving
 
@@ -139,6 +167,7 @@ private fun TopicEditorUiState.toTopic(classId: String) = Topic(
     language = language,
     sourceText = sourceText,
     keyPoints = points.map { it.toKeyPoint() }.withUniqueIds(),
+    outline = sections.map { it.toSection() }.cleanedOutline(),
     timeLimitSec = timeLimitMinutes * SECONDS_PER_MINUTE,
     warnAtSec = (timeLimitMinutes - 1) * SECONDS_PER_MINUTE,
     mode = mode,
@@ -150,6 +179,7 @@ private fun TopicEditorUiState.fromTopic(topic: Topic) = copy(
     language = topic.language,
     sourceText = topic.sourceText,
     points = topic.keyPoints.map(EditablePoint::from),
+    sections = topic.outline.map(EditableSection::from),
     timeLimitMinutes = topic.timeLimitSec / SECONDS_PER_MINUTE,
     mode = topic.mode,
     status = topic.status,

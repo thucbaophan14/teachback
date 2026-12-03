@@ -96,6 +96,12 @@ class DemoRepositoryTest {
     }
 
     @Test
+    fun liveTranscriptGivesThePreparedWordsOfThatMoment() = runTest {
+        assertEquals("Resistance opposes the current.", repository.liveTranscript("t1", wav(4), startMs = 0))
+        assertEquals("", repository.liveTranscript("t1", wav(4), startMs = 8_000))
+    }
+
+    @Test
     fun recordingIsKeptForPlayback() = runTest {
         val audio = wav(21)
         val id = repository.uploadAttempt("t1", "demo-student", audio).id

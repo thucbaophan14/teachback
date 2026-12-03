@@ -55,6 +55,68 @@
           "Less current flows after a resistor"
         ]
       }
+    ],
+    "outline": [
+      {
+        "id": "o1",
+        "heading": "What resistance is",
+        "prompts": [
+          "Say what resistance does to a current",
+          "Give the formula and the unit"
+        ],
+        "cues": [
+          "opposes",
+          "resistance is",
+          "voltage divided by current",
+          "ohms",
+          "formula"
+        ]
+      },
+      {
+        "id": "o2",
+        "heading": "Length and thickness",
+        "prompts": [
+          "How the length of a wire changes it",
+          "How the thickness changes it"
+        ],
+        "cues": [
+          "longer",
+          "shorter",
+          "length",
+          "thicker",
+          "thinner",
+          "thickness"
+        ]
+      },
+      {
+        "id": "o3",
+        "heading": "Temperature",
+        "prompts": [
+          "What happens when a metal wire gets hot"
+        ],
+        "cues": [
+          "temperature",
+          "hot",
+          "heat",
+          "warmer"
+        ]
+      },
+      {
+        "id": "o4",
+        "heading": "Current in a series circuit",
+        "prompts": [
+          "Is current used up by a resistor?",
+          "Compare the current before and after it"
+        ],
+        "cues": [
+          "used up",
+          "uses some",
+          "before and after",
+          "series",
+          "less current",
+          "same current"
+        ]
+      }
     ]
   },
   "transcript": {

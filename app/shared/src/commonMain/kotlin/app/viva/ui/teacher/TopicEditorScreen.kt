@@ -49,6 +49,7 @@ fun TopicEditorScreen(viewModel: TopicEditorViewModel, onBack: () -> Unit, onDon
             )
             SourceCard(state, viewModel)
             KeyPointsSection(state, viewModel)
+            OutlineSectionEditor(state, viewModel)
             SettingsCard(state, viewModel)
             state.error?.let { ErrorCard(it) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -135,6 +136,55 @@ private fun KeyPointsSection(state: TopicEditorUiState, viewModel: TopicEditorVi
     }
     SecondaryButton("Add a point", onClick = {
         viewModel.onEdit(TopicEdit.AddPoint)
+    }, modifier = Modifier.fillMaxWidth())
+}
+
+@Composable
+private fun OutlineSectionEditor(state: TopicEditorUiState, viewModel: TopicEditorViewModel) {
+    Eyebrow("OUTLINE · WHAT STUDENTS FOLLOW WHILE RECORDING")
+    Text(
+        "Students see each part's heading and prompts, and the part they are explaining turns yellow. " +
+            "Cue words are not shown: the app listens for them to move the highlight.",
+        style = MaterialTheme.typography.bodySmall,
+        color = VivaColors.Muted,
+    )
+    val warnings = state.sectionWarnings
+    state.sections.forEachIndexed { index, section ->
+        val sectionWarnings = warnings.getOrElse(index) { emptyList() }
+        VivaCard(borderColor = if (sectionWarnings.isEmpty()) VivaColors.Line else VivaColors.Yellow) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Part ${index + 1}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                TextButton(
+                    onClick = { viewModel.onEdit(TopicEdit.MoveSection(index, -1)) },
+                    enabled = index > 0,
+                ) { Text("Up") }
+                TextButton(
+                    onClick = { viewModel.onEdit(TopicEdit.MoveSection(index, 1)) },
+                    enabled = index < state.sections.lastIndex,
+                ) { Text("Down") }
+                TextButton(onClick = { viewModel.onEdit(TopicEdit.DeleteSection(index)) }) { Text("Delete") }
+            }
+            VivaTextField(
+                value = section.heading,
+                onValueChange = { viewModel.onEdit(TopicEdit.SectionHeading(index, it)) },
+                label = "Heading",
+            )
+            VivaTextField(
+                value = section.prompts,
+                onValueChange = { viewModel.onEdit(TopicEdit.SectionPrompts(index, it)) },
+                label = "Prompts for the student, separated by ;",
+                minLines = 2,
+            )
+            VivaTextField(
+                value = section.cues,
+                onValueChange = { viewModel.onEdit(TopicEdit.SectionCues(index, it)) },
+                label = "Cue words the student is likely to say, separated by ;",
+            )
+            sectionWarnings.forEach { Tag(it, TagStyle.Attention) }
+        }
+    }
+    SecondaryButton("Add a part", onClick = {
+        viewModel.onEdit(TopicEdit.AddSection)
     }, modifier = Modifier.fillMaxWidth())
 }
 

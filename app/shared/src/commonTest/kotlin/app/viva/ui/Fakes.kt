@@ -48,6 +48,15 @@ class FakeRepository : VivaRepository {
     var followUpResult: Result<Attempt> = Result.failure(VivaApiException("No follow-up scripted."))
     val followUpUploads = mutableListOf<ByteArray>()
 
+    /** What each live chunk "says", in order; empty text once the script runs out. */
+    val liveTexts = ArrayDeque<String>()
+    val liveChunks = mutableListOf<Long>()
+
+    override suspend fun liveTranscript(topicId: String, wav: ByteArray, startMs: Long): String {
+        liveChunks += startMs
+        return liveTexts.removeFirstOrNull().orEmpty()
+    }
+
     override suspend fun answerFollowUp(attemptId: String, wav: ByteArray): Attempt {
         followUpUploads += wav
         return followUpResult.getOrThrow()
@@ -71,6 +80,9 @@ class TempAppDirs : AppDirs {
 /** Records nothing; [stop] writes a tiny file at the path it was given. */
 class FakeRecorder : AudioRecorder {
     var startError: IllegalStateException? = null
+
+    /** A WAV file written when recording starts, as if the microphone had already captured it. */
+    var audioOnStart: ByteArray? = null
     var started = false
     var cancelled = false
     private var path = ""
@@ -81,6 +93,7 @@ class FakeRecorder : AudioRecorder {
         startError?.let { throw it }
         path = outputPath
         started = true
+        audioOnStart?.let { audio -> SystemFileSystem.sink(Path(path)).buffered().use { it.write(audio) } }
     }
 
     /** Writes a few bytes, so the view model has a file to upload. */

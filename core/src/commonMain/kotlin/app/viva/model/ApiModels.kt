@@ -21,6 +21,10 @@ data class OverrideRequest(val verdict: Verdict?, val note: String? = null)
 @Serializable
 data class ExtractKeyPointsRequest(val sourceText: String, val language: Language)
 
+/** Response of `POST /topics/{id}/live-transcript`: what was said in one chunk of a recording in progress. */
+@Serializable
+data class LiveTranscript(val text: String)
+
 @Serializable
 data class HealthResponse(val status: String, val aiMode: String)
 
@@ -33,4 +37,5 @@ object ApiPaths {
     const val PART_TOPIC_ID = "topicId"
     const val PART_STUDENT_ID = "studentId"
     const val PART_AUDIO = "audio"
+    const val PART_START_MS = "startMs"
 }

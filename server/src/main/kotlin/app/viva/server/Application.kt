@@ -9,11 +9,13 @@ import app.viva.server.ai.AiServices
 import app.viva.server.ai.ClaudeGrader
 import app.viva.server.ai.GroqTranscriber
 import app.viva.server.ai.MockAi
+import app.viva.server.ai.WhisperLiveTranscriber
 import app.viva.server.ai.providerHttpClient
 import app.viva.server.pipeline.AttemptProcessor
 import app.viva.server.routes.ApiException
 import app.viva.server.routes.attemptRoutes
 import app.viva.server.routes.classRoutes
+import app.viva.server.routes.liveRoutes
 import app.viva.server.routes.reviewRoutes
 import app.viva.server.routes.topicRoutes
 import app.viva.server.storage.Repositories
@@ -65,13 +67,14 @@ fun Application.module(config: ServerConfig = ServerConfig.fromEnv()) {
             classRoutes(repos)
             attemptRoutes(repos, processor)
             topicRoutes(repos, ai.grader)
+            liveRoutes(repos, ai.liveTranscriber)
             reviewRoutes(repos)
         }
     }
 }
 
 private fun createAiServices(config: ServerConfig): AiServices = when (config.aiMode) {
-    AiMode.MOCK -> MockAi(config.mockStepDelay).let { AiServices(transcriber = it, grader = it) }
+    AiMode.MOCK -> MockAi(config.mockStepDelay).let { AiServices(transcriber = it, grader = it, liveTranscriber = it) }
 
     AiMode.LIVE -> {
         val missing = config.missingLiveSettings()
@@ -79,8 +82,10 @@ private fun createAiServices(config: ServerConfig): AiServices = when (config.ai
             "AI_MODE=live needs ${missing.joinToString()}. Set them (see .env.example) or run with AI_MODE=mock."
         }
         val client = providerHttpClient()
+        val transcriber = GroqTranscriber(client, apiKey = config.groqApiKey.orEmpty(), model = config.whisperModel)
         AiServices(
-            transcriber = GroqTranscriber(client, apiKey = config.groqApiKey.orEmpty(), model = config.whisperModel),
+            transcriber = transcriber,
+            liveTranscriber = WhisperLiveTranscriber(transcriber),
             grader = ClaudeGrader(
                 client = ClaudeGrader.createClient(apiKey = config.anthropicApiKey.orEmpty()),
                 model = config.claudeModel.orEmpty(),

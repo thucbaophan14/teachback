@@ -27,6 +27,12 @@ interface VivaRepository {
 
     suspend fun studentAttempts(studentId: String): List<Attempt>
 
+    /**
+     * Transcribes a short WAV chunk of a recording in progress that starts [startMs] into it, so the
+     * outline cursor can follow the student (best effort: callers ignore failures).
+     */
+    suspend fun liveTranscript(topicId: String, wav: ByteArray, startMs: Long): String
+
     /** Uploads a spoken answer to the attempt's follow-up question; returns the attempt with the answer graded. */
     suspend fun answerFollowUp(attemptId: String, wav: ByteArray): Attempt
 }

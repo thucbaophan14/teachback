@@ -189,6 +189,13 @@ data class KeyPoint(
     val commonMistakes: List<String> = emptyList(),  // max 2
 )
 
+data class OutlineSection(
+    val id: String,
+    val heading: String,
+    val prompts: List<String> = emptyList(),  // what to cover, never the answer
+    val cues: List<String> = emptyList(),     // words that show the student reached this part
+)
+
 data class Topic(
     val id: String,
     val classId: String,
@@ -196,6 +203,7 @@ data class Topic(
     val language: Language,
     val sourceText: String,
     val keyPoints: List<KeyPoint>,
+    val outline: List<OutlineSection> = emptyList(),  // shown to the student while recording
     val timeLimitSec: Int = 240,
     val warnAtSec: Int = 180,
     val mode: TopicMode = TopicMode.STUDENT_CHOOSES,
@@ -347,7 +355,7 @@ Also warn when a point is longer than 30 words (probably two points) and when th
 | Join class | Join code field, display name field |
 | Topics | List of published topics with best score so far; Random draw button when the topic mode is RANDOM_DRAW |
 | Intro | Title, time limit, tip, Start button, mic permission request if needed |
-| Recording | Countdown timer (amber at warning), level meter, Stop, Cancel |
+| Recording | Countdown timer (amber at warning), level meter, Stop, Cancel. When the topic has an outline: the outline (heading + prompts per part) with the part being explained highlighted in yellow. Every few seconds the newest audio is transcribed (`/topics/{id}/live-transcript`) and shared code (`OutlineTracker`) moves the cursor by matching each part's cue words; the student can also tap a part. The outline only guides the student; the full recording is graded as before |
 | Processing | 3 steps with spinner/check marks; error state with Retry |
 | Result | Score ring; summary sentence; key-point cards sorted INCORRECT, PARTIAL, MISSING, NEEDS_REVIEW, COVERED; each card shows verdict, feedback, and a play button per evidence quote. Analogy card: the quote, a mapping table (analogy → concept, ✓/✗), where it breaks down. Transcript tab with low-confidence segments shown in a lighter color. Button: Answer follow-up |
 | Follow-up | Question, record up to 60 s, verdict + feedback |
@@ -382,6 +390,7 @@ JSON bodies use the shared models. All routes under `/api/v1`.
 | POST | `/topics/{id}/publish` | – | `Topic` |
 | GET | `/topics/{id}/summary` | – | `TopicSummary` |
 | POST | `/attempts` | multipart: `topicId`, `studentId`, `audio` (WAV) | `Attempt` (status UPLOADED) |
+| POST | `/topics/{id}/live-transcript` | multipart: `startMs`, `audio` (WAV, ≤ 30 s) | `{text}`; nothing stored. Mock mode returns the cue words of the outline part at `startMs` (one part per 20 s) |
 | GET | `/attempts/{id}` | – | `Attempt` |
 | GET | `/attempts/{id}/audio` | – | WAV bytes |
 | POST | `/attempts/{id}/follow-up` | multipart: `audio` (WAV, ≤ 60 s) | `Attempt` (follow-up processed synchronously, ≤ 15 s) |

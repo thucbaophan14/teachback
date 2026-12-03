@@ -1,0 +1,1303 @@
+{
+  "classroom": {
+    "id": "dgnl-class",
+    "name": "ĐGNL Logic & PTSL (demo)",
+    "joinCode": "DGNL26"
+  },
+  "teacherToken": "dgnl-teacher-token",
+  "topics": [
+    {
+      "id": "logic-1-1-and-or-not",
+      "classId": "dgnl-class",
+      "title": "Logic 1.1 – Và, hoặc, phủ định",
+      "language": "VI",
+      "sourceText": "Buổi 1. Mỗi phép dạy theo một câu chốt, ví dụ lấy từ đời sống hoặc toán quen thuộc. \"Hoặc\" là hoặc bao hàm. Phủ định không phải trái nghĩa. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "A và B chỉ đúng khi cả A và B đều đúng; chỉ cần một vế sai thì A và B sai.",
+          "commonMistakes": [
+            "A và B đúng khi một trong hai vế đúng"
+          ]
+        },
+        {
+          "id": "k2",
+          "statement": "A hoặc B đúng khi ít nhất một vế đúng, kể cả khi cả hai vế cùng đúng (hoặc bao hàm).",
+          "commonMistakes": [
+            "\"Hoặc\" nghĩa là có cái này thì không có cái kia"
+          ]
+        },
+        {
+          "id": "k3",
+          "statement": "Phủ định của \"A và B\" là \"Ā hoặc B̄\"; phủ định của \"A hoặc B\" là \"Ā và B̄\".",
+          "commonMistakes": [
+            "Phủ định của \"A và B\" là \"Ā và B̄\""
+          ]
+        },
+        {
+          "id": "k4",
+          "statement": "Phủ định không phải trái nghĩa: phủ định của \"X ở bên trái vị trí 4\" là \"X ở vị trí 4 hoặc bên phải\".",
+          "commonMistakes": [
+            "Phủ định của \"bên trái\" là \"bên phải\""
+          ]
+        },
+        {
+          "id": "k5",
+          "statement": "Phủ định của \"cả 2 táo ở giỏ đỏ\" là \"ít nhất 1 táo ở giỏ xanh\".",
+          "commonMistakes": [
+            "Phủ định là \"cả 2 táo ở giỏ xanh\""
+          ]
+        },
+        {
+          "id": "k6",
+          "statement": "A và Ā phải phủ kín mọi trường hợp và không chồng lên nhau; dùng điều này để tự kiểm tra một phủ định.",
+          "commonMistakes": []
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Phép và",
+          "prompts": [
+            "Khi nào \"A và B\" đúng, khi nào sai",
+            "Một ví dụ quen thuộc, như \"3 > 2 và 2 ≥ 1\""
+          ],
+          "cues": [
+            "phép và",
+            "cả hai vế",
+            "đều đúng",
+            "một vế sai",
+            "cả a và b"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Phép hoặc",
+          "prompts": [
+            "Khi nào \"A hoặc B\" đúng",
+            "Nếu cả hai vế cùng đúng thì sao"
+          ],
+          "cues": [
+            "phép hoặc",
+            "ít nhất một vế",
+            "ít nhất 1 vế",
+            "bao hàm",
+            "cùng đúng"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Phủ định của và, hoặc",
+          "prompts": [
+            "Lấy phủ định của \"A và B\"",
+            "Lấy phủ định của \"A hoặc B\""
+          ],
+          "cues": [
+            "phủ định của a và b",
+            "phủ định của a hoặc b",
+            "a ngang",
+            "b ngang",
+            "không a",
+            "không b"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Phủ định không phải trái nghĩa",
+          "prompts": [
+            "Ví dụ vị trí: \"X ở bên trái vị trí 4\"",
+            "Ví dụ giỏ táo: \"cả 2 táo ở giỏ đỏ\"",
+            "Cách tự kiểm tra một phủ định"
+          ],
+          "cues": [
+            "trái nghĩa",
+            "bên trái",
+            "bên phải",
+            "vị trí 4",
+            "giỏ đỏ",
+            "giỏ xanh",
+            "phủ kín",
+            "chồng nhau"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "logic-1-2-four-values",
+      "classId": "dgnl-class",
+      "title": "Logic 1.2 – Bốn giá trị: chắc chắn và có thể",
+      "language": "VI",
+      "sourceText": "Buổi 1. Bốn giá trị chắc chắn đúng, có thể đúng, chắc chắn sai, có thể sai và cách đề diễn đạt. Lấy phủ định thì giữ nguyên \"chắc chắn\"/\"có thể\", chỉ đảo đúng – sai. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "Chắc chắn đúng nghĩa là đúng trong mọi trường hợp; có thể đúng nghĩa là tồn tại ít nhất một trường hợp đúng.",
+          "commonMistakes": [
+            "Có thể đúng nghĩa là đúng trong đa số trường hợp"
+          ]
+        },
+        {
+          "id": "k2",
+          "statement": "Chắc chắn sai nghĩa là không có trường hợp nào đúng; có thể sai nghĩa là tồn tại ít nhất một trường hợp sai.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k3",
+          "statement": "Lấy phủ định thì giữ nguyên \"chắc chắn\"/\"có thể\" và chỉ đảo đúng – sai: A chắc chắn đúng khi và chỉ khi Ā chắc chắn sai.",
+          "commonMistakes": [
+            "Lấy phủ định thì đổi \"chắc chắn\" thành \"có thể\""
+          ]
+        },
+        {
+          "id": "k4",
+          "statement": "Chắc chắn đúng là một trường hợp của có thể đúng, nên đáp án chắc chắn đúng vẫn được chọn khi đề hỏi có thể đúng.",
+          "commonMistakes": [
+            "Loại đáp án chắc chắn đúng khỏi câu hỏi \"có thể đúng\""
+          ]
+        },
+        {
+          "id": "k5",
+          "statement": "Hai cặp không thể cùng xảy ra: có thể đúng với chắc chắn sai, và có thể sai với chắc chắn đúng.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k6",
+          "statement": "Đề viết \"đúng\", \"luôn đúng\", \"không thể sai\" để chỉ chắc chắn đúng; \"sai\", \"không thể đúng\" để chỉ chắc chắn sai.",
+          "commonMistakes": []
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Bốn giá trị",
+          "prompts": [
+            "Nghĩa của từng giá trị",
+            "Nói theo số trường hợp đúng, sai"
+          ],
+          "cues": [
+            "chắc chắn đúng",
+            "có thể đúng",
+            "mọi trường hợp",
+            "tồn tại",
+            "ít nhất một trường hợp",
+            "không có trường hợp"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Phủ định của bốn giá trị",
+          "prompts": [
+            "Lấy phủ định thì giữ gì, đổi gì"
+          ],
+          "cues": [
+            "phủ định",
+            "giữ nguyên",
+            "đảo đúng sai",
+            "chỉ đảo"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Quan hệ giữa các giá trị",
+          "prompts": [
+            "Chắc chắn đúng có phải là có thể đúng không",
+            "Cặp nào không thể cùng xảy ra"
+          ],
+          "cues": [
+            "một trường hợp của",
+            "không thể cùng",
+            "cùng xảy ra",
+            "vẫn là có thể đúng"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Cách đề diễn đạt",
+          "prompts": [
+            "Đề viết \"luôn đúng\", \"không thể sai\", \"không thể đúng\" nghĩa là gì"
+          ],
+          "cues": [
+            "luôn đúng",
+            "không thể sai",
+            "không thể đúng",
+            "cách đề",
+            "đề viết"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "logic-1-3-testing-options",
+      "classId": "dgnl-class",
+      "title": "Logic 1.3 – Thử đáp án theo lệnh hỏi",
+      "language": "VI",
+      "sourceText": "Buổi 1. Lệnh hỏi quyết định thế cái gì: cần \"có thể đúng\" hoặc \"chắc chắn sai\" thì thế thẳng, cần \"chắc chắn đúng\" hoặc \"có thể sai\" thì thế phủ định. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "Đề hỏi \"có thể đúng\" hoặc \"chắc chắn sai\" thì thế thẳng đáp án vào dữ kiện.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k2",
+          "statement": "Đề hỏi \"chắc chắn đúng\" hoặc \"có thể sai\" thì thế phủ định của đáp án.",
+          "commonMistakes": [
+            "Câu hỏi \"luôn đúng\" cũng thế thẳng đáp án"
+          ]
+        },
+        {
+          "id": "k3",
+          "statement": "Thế thẳng tìm được một trường hợp thỏa mãn thì đáp án có thể đúng; thế thẳng ra vô lý thì đáp án chắc chắn sai.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k4",
+          "statement": "Thế phủ định ra vô lý thì đáp án chắc chắn đúng; thế phủ định vẫn có trường hợp thỏa mãn thì đáp án có thể sai.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k5",
+          "statement": "Thế thẳng ra một trường hợp thỏa mãn không bao giờ chứng minh được đáp án chắc chắn đúng.",
+          "commonMistakes": [
+            "Thế thẳng thấy thỏa mãn là kết luận \"luôn đúng\""
+          ]
+        },
+        {
+          "id": "k6",
+          "statement": "Câu \"cần thêm dữ kiện nào để xác định\": thế từng đáp án, chọn đáp án cho đúng một trường hợp; đáp án dẫn tới vô lý không được chọn.",
+          "commonMistakes": [
+            "Chọn đáp án dẫn tới vô lý vì nghĩ nó loại hết trường hợp"
+          ]
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Lệnh hỏi quyết định cách thế",
+          "prompts": [
+            "Lệnh hỏi nào thì thế thẳng",
+            "Lệnh hỏi nào thì thế phủ định"
+          ],
+          "cues": [
+            "lệnh hỏi",
+            "thế thẳng",
+            "thế phủ định",
+            "đề hỏi"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Đọc kết quả khi thế thẳng",
+          "prompts": [
+            "Tìm được trường hợp thỏa mãn thì kết luận gì",
+            "Ra vô lý thì kết luận gì"
+          ],
+          "cues": [
+            "thỏa mãn",
+            "vô lý",
+            "một trường hợp",
+            "có thể đúng",
+            "chắc chắn sai"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Đọc kết quả khi thế phủ định",
+          "prompts": [
+            "Ra vô lý thì đáp án ra sao",
+            "Vẫn có trường hợp thỏa mãn thì sao"
+          ],
+          "cues": [
+            "phủ định ra vô lý",
+            "chắc chắn đúng",
+            "có thể sai",
+            "luôn đúng"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Hai lỗi sai kinh điển",
+          "prompts": [
+            "Thế thẳng rồi kết luận \"luôn đúng\"",
+            "Lấy phủ định bằng trái nghĩa"
+          ],
+          "cues": [
+            "lỗi sai",
+            "trường hợp đẹp",
+            "trái nghĩa",
+            "kết luận ngược"
+          ]
+        },
+        {
+          "id": "o5",
+          "heading": "Câu hỏi xác định vị trí, nhóm",
+          "prompts": [
+            "Thêm dữ kiện nào để xác định được",
+            "Đáp án dẫn tới vô lý thì sao"
+          ],
+          "cues": [
+            "xác định",
+            "thêm dữ kiện",
+            "đúng một trường hợp",
+            "duy nhất"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "logic-2-1-implication",
+      "classId": "dgnl-class",
+      "title": "Logic 2.1 – Mệnh đề kéo theo và phản đảo",
+      "language": "VI",
+      "sourceText": "Buổi 2. Một phần rất lớn bài Logic có dữ kiện kéo theo. Câu gốc và phản đảo là quy luật; câu đảo và câu phản không phải. Gặp A → B phải ghi luôn B̄ → Ā vào phần tóm tắt dữ kiện. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "Đề viết A → B theo nhiều cách: \"Nếu A thì B\", \"A suy ra B\", \"B nếu A\", \"B khi A\", \"A chỉ khi B\".",
+          "commonMistakes": [
+            "\"A chỉ khi B\" là B → A"
+          ]
+        },
+        {
+          "id": "k2",
+          "statement": "Biết A đúng thì suy ra B đúng (áp dụng thẳng).",
+          "commonMistakes": []
+        },
+        {
+          "id": "k3",
+          "statement": "Biết B sai thì suy ra A sai, vì A → B tương đương phản đảo B̄ → Ā.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k4",
+          "statement": "Biết B đúng thì không suy ra được gì về A (lỗi \"đảo\": B → A).",
+          "commonMistakes": [
+            "Biết B đúng thì A đúng"
+          ]
+        },
+        {
+          "id": "k5",
+          "statement": "Biết A sai thì không suy ra được gì về B (lỗi \"phản\": Ā → B̄).",
+          "commonMistakes": [
+            "Biết A sai thì B sai"
+          ]
+        },
+        {
+          "id": "k6",
+          "statement": "Gặp dữ kiện kéo theo phải ghi luôn phản đảo vào phần tóm tắt, vì đề hay cho manh mối dạng \"không B\".",
+          "commonMistakes": []
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Nhận ra mệnh đề kéo theo",
+          "prompts": [
+            "Những cách đề viết A → B"
+          ],
+          "cues": [
+            "kéo theo",
+            "nếu a thì b",
+            "suy ra",
+            "chỉ khi",
+            "b khi a",
+            "b nếu a"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Biết gì thì suy ra được gì",
+          "prompts": [
+            "Biết A đúng",
+            "Biết B sai",
+            "Biết B đúng, hoặc biết A sai"
+          ],
+          "cues": [
+            "a đúng",
+            "b sai",
+            "b đúng",
+            "a sai",
+            "không suy ra"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Phản đảo, đảo và phản",
+          "prompts": [
+            "Câu nào là quy luật, câu nào không",
+            "Ví dụ \"Nếu trời mưa thì tôi không đi học\""
+          ],
+          "cues": [
+            "phản đảo",
+            "câu đảo",
+            "câu phản",
+            "trời mưa",
+            "đi học",
+            "quy luật"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Chiều ngược lại khi làm đề",
+          "prompts": [
+            "Vì sao ghi phản đảo ngay khi tóm tắt",
+            "Manh mối dạng \"không B\""
+          ],
+          "cues": [
+            "chiều ngược",
+            "tóm tắt",
+            "manh mối",
+            "không b",
+            "đi ngược"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "logic-2-2-when-to-care",
+      "classId": "dgnl-class",
+      "title": "Logic 2.2 – Khi nào cần quan tâm dữ kiện",
+      "language": "VI",
+      "sourceText": "Buổi 2. A → B đúng khi và chỉ khi B đúng hoặc A sai. Cần quan tâm dữ kiện khi nó chưa chắc chắn đúng, bỏ qua khi nó đã chắc chắn đúng. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "A → B chỉ sai khi A đúng mà B sai; mọi trường hợp khác A → B đều đúng.",
+          "commonMistakes": [
+            "A → B sai khi A sai"
+          ]
+        },
+        {
+          "id": "k2",
+          "statement": "A → B tương đương \"B hoặc Ā\"; phủ định của A → B là \"A và B̄\".",
+          "commonMistakes": [
+            "Phủ định của A → B là Ā → B̄"
+          ]
+        },
+        {
+          "id": "k3",
+          "statement": "Với dữ kiện \"Nếu X ở 4 thì Y ở 5\": biết X = 4 thì ép Y = 5; biết Y ≠ 5 thì ép X ≠ 4.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k4",
+          "statement": "Biết X ≠ 4 hoặc biết Y = 5 thì dữ kiện đã chắc chắn đúng: gạch đi, không cần quan tâm.",
+          "commonMistakes": [
+            "Biết X ≠ 4 thì suy ra Y ≠ 5"
+          ]
+        },
+        {
+          "id": "k5",
+          "statement": "Cần quan tâm dữ kiện khi nó chưa chắc chắn đúng, bỏ qua khi nó đã chắc chắn đúng; dùng để làm gọn dữ kiện khi chia trường hợp.",
+          "commonMistakes": []
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Khi nào A → B sai",
+          "prompts": [
+            "Trường hợp duy nhất làm A → B sai"
+          ],
+          "cues": [
+            "đúng mà b sai",
+            "duy nhất",
+            "sai khi",
+            "mọi trường hợp khác"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Dạng tương đương và phủ định",
+          "prompts": [
+            "Viết A → B bằng \"hoặc\"",
+            "Phủ định của A → B"
+          ],
+          "cues": [
+            "tương đương",
+            "b hoặc a ngang",
+            "b hoặc không a",
+            "a và b ngang",
+            "a và không b"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Dữ kiện nào sinh thông tin mới",
+          "prompts": [
+            "Ví dụ \"Nếu X ở 4 thì Y ở 5\"",
+            "Biết gì thì dữ kiện ép được kết quả"
+          ],
+          "cues": [
+            "x ở 4",
+            "y ở 5",
+            "ép",
+            "thông tin mới",
+            "dùng được"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Gạch dữ kiện khi chia trường hợp",
+          "prompts": [
+            "Khi nào gạch được dữ kiện",
+            "Nguyên tắc chung"
+          ],
+          "cues": [
+            "gạch",
+            "không cần quan tâm",
+            "bỏ qua",
+            "chia trường hợp",
+            "làm gọn"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "logic-2-3-only-if",
+      "classId": "dgnl-class",
+      "title": "Logic 2.3 – Khi, chỉ khi, khi và chỉ khi",
+      "language": "VI",
+      "sourceText": "Buổi 2. \"A khi B\" là chiều dễ: B → A. Thêm chữ \"chỉ\" là đảo chiều: \"A chỉ khi B\" là A → B. \"A khi và chỉ khi B\" đúng khi cả A → B và B → A đều đúng. Nguồn: BaiLearn, Logic – Lý thuyết mệnh đề (tài liệu chuyên môn).",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "\"A khi B\" nghĩa là B → A: khi có B thì có A.",
+          "commonMistakes": [
+            "\"A khi B\" là A → B"
+          ]
+        },
+        {
+          "id": "k2",
+          "statement": "\"A chỉ khi B\" nghĩa là A → B; thêm chữ \"chỉ\" thì đảo chiều mũi tên.",
+          "commonMistakes": [
+            "\"A chỉ khi B\" là B → A"
+          ]
+        },
+        {
+          "id": "k3",
+          "statement": "\"A chỉ khi B\" còn hiểu là không có B thì không có A (B̄ → Ā), chính là phản đảo của A → B.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k4",
+          "statement": "Trong \"A chỉ khi B\", B là điều kiện cần chứ không phải điều kiện đủ: \"Được vé ưu đãi chỉ khi là thành viên VIP\" không có nghĩa VIP nào cũng được vé.",
+          "commonMistakes": [
+            "Là thành viên VIP thì chắc chắn được vé ưu đãi"
+          ]
+        },
+        {
+          "id": "k5",
+          "statement": "\"A khi và chỉ khi B\" đúng khi cả A → B và B → A cùng đúng.",
+          "commonMistakes": []
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "\"A khi B\"",
+          "prompts": [
+            "Chiều mũi tên của \"A khi B\""
+          ],
+          "cues": [
+            "a khi b",
+            "khi có b",
+            "chiều dễ",
+            "b suy ra a"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "\"A chỉ khi B\"",
+          "prompts": [
+            "Cách nhớ khi bí",
+            "Cách hiểu: không có B thì sao"
+          ],
+          "cues": [
+            "chỉ khi",
+            "đảo chiều",
+            "chữ chỉ",
+            "không có b",
+            "điều kiện cần"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Ví dụ vé ưu đãi",
+          "prompts": [
+            "Giải thích \"Được vé ưu đãi chỉ khi là thành viên VIP\""
+          ],
+          "cues": [
+            "vé ưu đãi",
+            "vip",
+            "thành viên",
+            "điều kiện đủ"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "\"Khi và chỉ khi\"",
+          "prompts": [
+            "Cần những chiều nào cùng đúng"
+          ],
+          "cues": [
+            "khi và chỉ khi",
+            "tương đương",
+            "cả hai chiều",
+            "hai chiều"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "ptsl-1-percent-basics",
+      "classId": "dgnl-class",
+      "title": "PTSL 1 – Tương quan phần trăm: căn bản",
+      "language": "VI",
+      "sourceText": "Phép tính tương quan phần trăm, r là tỉ lệ thay đổi (r âm khi giảm). B là đối tượng đứng sau \"so với\", \"của\", \"trong\". Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "A chiếm x% so với B thì x = A ÷ B × 100%; B là đối tượng đứng sau \"so với\", \"của\", \"trong\".",
+          "commonMistakes": [
+            "Lấy B chia cho A"
+          ]
+        },
+        {
+          "id": "k2",
+          "statement": "Tốc độ tăng (giảm) của A so với B là (A − B) ÷ B × 100%, với r âm khi giảm.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k3",
+          "statement": "Biết A và tỉ lệ thay đổi r thì tìm ngược B = A ÷ (1 + r).",
+          "commonMistakes": [
+            "B = A × (1 − r)"
+          ]
+        },
+        {
+          "id": "k4",
+          "statement": "Phần bù: A là phần còn lại chiếm x% của tổng thì tổng = A ÷ (1 − x), ví dụ doanh thu = chi phí ÷ (1 − tỉ lệ lợi nhuận).",
+          "commonMistakes": []
+        },
+        {
+          "id": "k5",
+          "statement": "\"Tăng r%\" khác \"bằng (100 + r)%\": tăng 12,7% nghĩa là bằng 112,7%.",
+          "commonMistakes": [
+            "Ghi tỉ số A ÷ B thành phần trăm tăng"
+          ]
+        },
+        {
+          "id": "k6",
+          "statement": "Thay đổi nối tiếp thì nhân các hệ số (1 + r), không cộng các r.",
+          "commonMistakes": [
+            "Cộng các tỉ lệ tăng"
+          ]
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Chiếm bao nhiêu phần trăm",
+          "prompts": [
+            "Công thức \"A chiếm x% so với B\"",
+            "Cách nhận ra B trong câu hỏi"
+          ],
+          "cues": [
+            "chiếm",
+            "so với",
+            "chia cho b",
+            "nhân 100"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Tăng, giảm bao nhiêu phần trăm",
+          "prompts": [
+            "Công thức tốc độ tăng",
+            "Khi giảm thì r thế nào"
+          ],
+          "cues": [
+            "tốc độ tăng",
+            "tăng bao nhiêu",
+            "a trừ b",
+            "r âm",
+            "giảm"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Tính ngược và phần bù",
+          "prompts": [
+            "Biết A và r, tìm B",
+            "Phần còn lại chiếm x% của tổng"
+          ],
+          "cues": [
+            "tính ngược",
+            "một cộng r",
+            "1 cộng r",
+            "phần bù",
+            "phần còn lại",
+            "lợi nhuận",
+            "doanh thu"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Hệ số nhân và thay đổi nối tiếp",
+          "prompts": [
+            "\"Tăng r%\" và \"bằng (100 + r)%\" khác nhau thế nào",
+            "Nhiều lần thay đổi liên tiếp"
+          ],
+          "cues": [
+            "hệ số",
+            "nối tiếp",
+            "112",
+            "liên tiếp",
+            "nhân các"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "ptsl-2-percent-terms",
+      "classId": "dgnl-class",
+      "title": "PTSL 2 – Tương quan phần trăm: thuật ngữ khó",
+      "language": "VI",
+      "sourceText": "Mức tăng giữ đơn vị gốc; điểm phần trăm là hiệu hai tỉ lệ. \"Số lượng A nhiều hơn số lượng B bao nhiêu %\" khi dữ liệu là tỉ trọng luôn tính tương đối. Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "Mức tăng là hiệu A − B và giữ đơn vị gốc; tốc độ tăng mới là phần trăm.",
+          "commonMistakes": [
+            "Tính mức tăng ra phần trăm"
+          ]
+        },
+        {
+          "id": "k2",
+          "statement": "Điểm phần trăm là hiệu hai tỉ lệ, chỉ dùng khi đề ghi \"điểm phần trăm\".",
+          "commonMistakes": []
+        },
+        {
+          "id": "k3",
+          "statement": "\"Số lượng A nhiều hơn số lượng B bao nhiêu %\" khi dữ liệu là tỉ trọng luôn tính tương đối (a − b) ÷ b: 30% và 25% cho 20%.",
+          "commonMistakes": [
+            "Lấy hiệu hai tỉ trọng, ra 5%"
+          ]
+        },
+        {
+          "id": "k4",
+          "statement": "Tỉ trọng giảm không có nghĩa số lượng giảm, vì tổng có thể tăng.",
+          "commonMistakes": [
+            "Thị phần giảm nên số lượng giảm"
+          ]
+        },
+        {
+          "id": "k5",
+          "statement": "Phần trăm nhiều tầng thì nhân: A = C × x% × y%.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k6",
+          "statement": "\"A nhiều hơn B bao nhiêu %\" chia cho B, còn \"B ít hơn A bao nhiêu %\" chia cho A, nên hai kết quả khác nhau.",
+          "commonMistakes": [
+            "Đổi \"nhiều hơn\" thành \"ít hơn\" mà giữ nguyên con số"
+          ]
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Mức tăng và tốc độ tăng",
+          "prompts": [
+            "Khác nhau ở cách tính và đơn vị"
+          ],
+          "cues": [
+            "mức tăng",
+            "tốc độ tăng",
+            "đơn vị gốc",
+            "a trừ b"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Điểm phần trăm",
+          "prompts": [
+            "Khi nào được lấy hiệu hai tỉ lệ"
+          ],
+          "cues": [
+            "điểm phần trăm",
+            "hiệu hai tỉ lệ"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Khi dữ liệu là tỉ trọng",
+          "prompts": [
+            "\"Nhiều hơn bao nhiêu %\" với hai tỉ trọng",
+            "Tỉ trọng giảm thì số lượng có giảm không"
+          ],
+          "cues": [
+            "tỉ trọng",
+            "tương đối",
+            "thị phần",
+            "tổng tăng"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Nhiều tầng và chiều so sánh",
+          "prompts": [
+            "Phần trăm của phần trăm",
+            "Đổi \"nhiều hơn\" thành \"ít hơn\""
+          ],
+          "cues": [
+            "nhiều tầng",
+            "phần trăm của phần trăm",
+            "nhiều hơn",
+            "ít hơn",
+            "gốc"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "ptsl-3-weighted-average",
+      "classId": "dgnl-class",
+      "title": "PTSL 3 – Trung bình có hệ số",
+      "language": "VI",
+      "sourceText": "Tỉ lệ chung cả giai đoạn là trung bình có hệ số, không phải trung bình cộng các tỉ lệ. Trung bình theo nghĩa chung: giá trị mà khi thay vào mọi phần tử thì kết quả không đổi. Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "Trung bình không hệ số là tổng chia số phần tử.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k2",
+          "statement": "Tỉ lệ chung cả giai đoạn là tổng ÷ tổng, không phải trung bình cộng các tỉ lệ từng năm.",
+          "commonMistakes": [
+            "Lấy trung bình cộng các tỉ lệ từng năm"
+          ]
+        },
+        {
+          "id": "k3",
+          "statement": "Giá bán trung bình = tổng tiền ÷ tổng khối lượng; dùng nó để tìm ô khuyết trong bảng.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k4",
+          "statement": "Trung bình theo nghĩa chung là giá trị mà thay vào mọi phần tử thì kết quả không đổi; thay tổng bằng tích thì ra trung bình nhân.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k5",
+          "statement": "CAGR đếm số khoảng, không đếm số năm: giai đoạn 2015–2025 có n = 10.",
+          "commonMistakes": [
+            "Lấy n = 11"
+          ]
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Trung bình không hệ số",
+          "prompts": [
+            "Công thức"
+          ],
+          "cues": [
+            "tổng chia",
+            "số phần tử",
+            "trung bình cộng"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Tỉ lệ chung cả giai đoạn",
+          "prompts": [
+            "Vì sao không lấy trung bình các tỉ lệ",
+            "Ví dụ chi phí và doanh thu nhiều năm"
+          ],
+          "cues": [
+            "cả giai đoạn",
+            "tổng chi phí",
+            "tổng doanh thu",
+            "tổng chia tổng",
+            "tỉ lệ chung"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Giá trung bình và ô khuyết",
+          "prompts": [
+            "Tìm ô thiếu qua giá trung bình"
+          ],
+          "cues": [
+            "giá trung bình",
+            "tổng tiền",
+            "ô khuyết",
+            "ô thiếu"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Trung bình nhân và CAGR",
+          "prompts": [
+            "Trung bình theo nghĩa chung",
+            "Đếm n thế nào"
+          ],
+          "cues": [
+            "trung bình nhân",
+            "cagr",
+            "nghĩa chung",
+            "số khoảng",
+            "lãi suất"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "ptsl-4-mixing",
+      "classId": "dgnl-class",
+      "title": "PTSL 4 – Pha trộn và ràng buộc",
+      "language": "VI",
+      "sourceText": "Hỗn hợp đạt đúng m% một thành phần khi trung bình có hệ số của các độ lệch so với m bằng 0. Ví dụ sữa P, Q, S có 80%, 10%, 45% đường, cần đúng 60%. Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "Hỗn hợp đạt đúng m% một thành phần khi trung bình có hệ số của các độ lệch so với m bằng 0.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k2",
+          "statement": "Từ khóa quyết định dấu: \"đạt, đúng, đảm bảo\" là =; \"ít nhất, tối thiểu\" là ≥; \"không quá, tối đa\" là ≤.",
+          "commonMistakes": [
+            "Coi \"ít nhất\" là dấu bằng"
+          ]
+        },
+        {
+          "id": "k3",
+          "statement": "Pha ba loại sữa 80%, 10%, 45% đường để đạt đúng 60%: điều kiện 20α − 50β − 15γ = 0, tỉ lệ 4 : 1 : 2 thỏa mãn.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k4",
+          "statement": "Lọc theo ràng buộc trước, tối ưu (rẻ nhất, nhiều nhất) sau.",
+          "commonMistakes": [
+            "Chọn tỉ lệ 4 : 1 : 1 vì rẻ hơn dù vượt 60% đường"
+          ]
+        },
+        {
+          "id": "k5",
+          "statement": "Pha trộn là một ứng dụng của trung bình có hệ số.",
+          "commonMistakes": []
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Điều kiện pha trộn",
+          "prompts": [
+            "Viết theo độ lệch so với mục tiêu"
+          ],
+          "cues": [
+            "độ lệch",
+            "mục tiêu",
+            "bằng 0",
+            "bằng không",
+            "có hệ số"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Từ khóa và dấu ràng buộc",
+          "prompts": [
+            "Ba nhóm từ khóa và dấu tương ứng"
+          ],
+          "cues": [
+            "ít nhất",
+            "tối thiểu",
+            "không quá",
+            "tối đa",
+            "đảm bảo",
+            "dấu"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Ví dụ pha sữa",
+          "prompts": [
+            "Ba loại sữa 80%, 10%, 45% đường, cần đúng 60%",
+            "Kiểm tra tỉ lệ 4 : 1 : 2 và 4 : 1 : 1"
+          ],
+          "cues": [
+            "sữa",
+            "đường",
+            "4 1 2",
+            "4 1 1"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Lọc trước, tối ưu sau",
+          "prompts": [
+            "Bẫy của phương án rẻ hơn"
+          ],
+          "cues": [
+            "lọc",
+            "rẻ nhất",
+            "tối ưu",
+            "vượt",
+            "bẫy"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "ptsl-5-shift-assumption",
+      "classId": "dgnl-class",
+      "title": "PTSL 5 – Giả định chuyển dịch, bảo toàn tổng",
+      "language": "VI",
+      "sourceText": "Giả định thay đổi, dạng chuyển dịch giữa các phần, bảo toàn tổng: lượng chuyển là số tuyệt đối, % giảm của phần bị chuyển tính lại theo gốc của chính phần đó. Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "Chuyển dịch giữa các phần thì tổng không đổi; lượng chuyển là một số tuyệt đối.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k2",
+          "statement": "Phần nhận tăng 10% nghĩa là lượng chuyển bằng 10% của chính phần nhận.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k3",
+          "statement": "% giảm của phần bị chuyển tính lại theo gốc của chính phần đó: lượng chuyển ÷ phần bị chuyển.",
+          "commonMistakes": [
+            "Phần bị chuyển cũng giảm đúng 10%"
+          ]
+        },
+        {
+          "id": "k4",
+          "statement": "Giả định của một câu chỉ dùng cho câu đó, không mang sang câu khác trong cụm.",
+          "commonMistakes": [
+            "Dùng kết quả tính theo giả định cho câu khác"
+          ]
+        },
+        {
+          "id": "k5",
+          "statement": "Câu giả định thường là câu 3, câu khó nhất của cụm.",
+          "commonMistakes": []
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Bảo toàn tổng",
+          "prompts": [
+            "Khi chuyển dịch, đại lượng nào giữ nguyên"
+          ],
+          "cues": [
+            "bảo toàn",
+            "tổng không đổi",
+            "chuyển dịch",
+            "giữ nguyên"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Tính lượng chuyển",
+          "prompts": [
+            "Từ tỉ lệ tăng của phần nhận ra số tuyệt đối"
+          ],
+          "cues": [
+            "lượng chuyển",
+            "số tuyệt đối",
+            "phần nhận"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Phần trăm giảm của phần bị chuyển",
+          "prompts": [
+            "Chia cho gốc nào",
+            "Vì sao không phải 10%"
+          ],
+          "cues": [
+            "bị chuyển",
+            "gốc của chính",
+            "chia cho",
+            "giảm bao nhiêu"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Phạm vi của giả định",
+          "prompts": [
+            "Giả định có dùng cho câu khác không"
+          ],
+          "cues": [
+            "giả định",
+            "câu khác",
+            "câu 3",
+            "trong cụm",
+            "chỉ áp dụng"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    },
+    {
+      "id": "ptsl-6-workflow",
+      "classId": "dgnl-class",
+      "title": "PTSL 6 – Quy trình làm một câu",
+      "language": "VI",
+      "sourceText": "Kỹ thuật xếp theo thứ tự học sinh dùng khi làm một câu: đọc đề, chọn đường đi, tính, kiểm tra. Thí sinh được mang máy tính cầm tay. Nguồn: BaiLearn, PTSL – Tài liệu chuyên môn.",
+      "keyPoints": [
+        {
+          "id": "k1",
+          "statement": "Đọc phương án trước và chỉ tính đối tượng có trong phương án.",
+          "commonMistakes": [
+            "Tính hết mọi đối tượng trong bảng"
+          ]
+        },
+        {
+          "id": "k2",
+          "statement": "Gạch chân số liệu đã cho, đối tượng được hỏi và từ khóa quan hệ như \"so với\", \"chiếm\", \"tăng thêm\".",
+          "commonMistakes": []
+        },
+        {
+          "id": "k3",
+          "statement": "Lùi ngược từ ẩn cần tìm tới số liệu đề cho, rồi tính xuôi.",
+          "commonMistakes": []
+        },
+        {
+          "id": "k4",
+          "statement": "Ước lượng chỉ để loại 1–2 phương án, sau đó tính chính xác bằng máy tính.",
+          "commonMistakes": [
+            "Ước lượng rồi chọn luôn"
+          ]
+        },
+        {
+          "id": "k5",
+          "statement": "Kiểm đơn vị của phương án trước khi chọn.",
+          "commonMistakes": [
+            "Tính ra tỷ nhưng chọn phương án ghi triệu"
+          ]
+        },
+        {
+          "id": "k6",
+          "statement": "Câu \"tăng nhiều nhất\" loại ngay mức tăng âm; câu \"biến động lớn nhất\" xét trị tuyệt đối.",
+          "commonMistakes": []
+        }
+      ],
+      "outline": [
+        {
+          "id": "o1",
+          "heading": "Đọc đề",
+          "prompts": [
+            "Đọc gì trước",
+            "Gạch chân những loại thông tin nào"
+          ],
+          "cues": [
+            "đọc phương án",
+            "gạch chân",
+            "từ khóa",
+            "đối tượng"
+          ]
+        },
+        {
+          "id": "o2",
+          "heading": "Chọn đường đi",
+          "prompts": [
+            "Lùi ngược từ ẩn",
+            "Viết thay đổi bằng hệ số nhân"
+          ],
+          "cues": [
+            "lùi ngược",
+            "ẩn",
+            "tính xuôi",
+            "hệ số"
+          ]
+        },
+        {
+          "id": "o3",
+          "heading": "Tính",
+          "prompts": [
+            "Khi nào ước lượng, khi nào bấm máy",
+            "Câu \"tăng nhiều nhất\" và \"biến động lớn nhất\""
+          ],
+          "cues": [
+            "ước lượng",
+            "bấm máy",
+            "máy tính",
+            "chính xác",
+            "trị tuyệt đối"
+          ]
+        },
+        {
+          "id": "o4",
+          "heading": "Kiểm tra",
+          "prompts": [
+            "Kiểm đơn vị",
+            "Kiểm năm đầu giai đoạn"
+          ],
+          "cues": [
+            "kiểm",
+            "đơn vị",
+            "tỷ",
+            "triệu",
+            "năm liền trước"
+          ]
+        }
+      ],
+      "timeLimitSec": 240,
+      "warnAtSec": 180,
+      "mode": "STUDENT_CHOOSES",
+      "status": "PUBLISHED"
+    }
+  ]
+}

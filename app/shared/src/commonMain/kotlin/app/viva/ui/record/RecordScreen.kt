@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.viva.playback.formatMs
@@ -36,26 +37,25 @@ fun RecordScreen(viewModel: RecordViewModel, onUploaded: (attemptId: String) -> 
     VivaScaffold(title = state.title) { padding ->
         ScreenColumn(padding) {
             state.prompt?.let { FollowUpCard(it, Modifier.fillMaxWidth()) }
-            Column(
-                Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                Eyebrow(
-                    when (state.phase) {
-                        RecordPhase.STARTING -> "STARTING THE MICROPHONE"
-                        RecordPhase.RECORDING -> "RECORDING"
-                        RecordPhase.UPLOADING -> "SENDING YOUR RECORDING"
-                        RecordPhase.FAILED -> "NOT SENT"
-                    },
-                )
-                TimerRing(state)
-                Text(
-                    "${formatMs(state.countdown.elapsedMs)} so far",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = VivaColors.Muted,
-                )
-                LevelBar(state.level)
+            if (state.outline.sections.isEmpty()) {
+                Column(
+                    Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
+                    Eyebrow(phaseLabel(state.phase))
+                    TimerRing(state, size = 220.dp)
+                    Text(
+                        "${formatMs(state.countdown.elapsedMs)} so far",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = VivaColors.Muted,
+                    )
+                    LevelBar(state.level)
+                }
+                state.outline.notice?.let { Tag(it, TagStyle.Quiet) }
+            } else {
+                CompactTimer(state)
+                OutlinePanel(state.outline, onSection = viewModel::onOutlineSection)
             }
             state.message?.let { message ->
                 if (state.phase == RecordPhase.FAILED) {
@@ -87,17 +87,48 @@ fun RecordScreen(viewModel: RecordViewModel, onUploaded: (attemptId: String) -> 
     }
 }
 
+private fun phaseLabel(phase: RecordPhase) = when (phase) {
+    RecordPhase.STARTING -> "STARTING THE MICROPHONE"
+    RecordPhase.RECORDING -> "RECORDING"
+    RecordPhase.UPLOADING -> "SENDING YOUR RECORDING"
+    RecordPhase.FAILED -> "NOT SENT"
+}
+
+/** A small timer beside the phase and level meter, so the outline gets most of the screen. */
+@Composable
+private fun CompactTimer(state: RecordUiState) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TimerRing(state, size = 104.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Eyebrow(phaseLabel(state.phase))
+            Text(
+                "${formatMs(state.countdown.elapsedMs)} so far",
+                style = MaterialTheme.typography.bodyMedium,
+                color = VivaColors.Muted,
+            )
+            LevelBar(state.level)
+        }
+    }
+}
+
 /** Remaining time in a ring that empties as time passes and turns yellow at the warning time. */
 @Composable
-private fun TimerRing(state: RecordUiState) {
+private fun TimerRing(state: RecordUiState, size: Dp) {
     val countdown = state.countdown
     val total = countdown.elapsedMs + countdown.remainingMs
     ProgressRing(
         progress = if (total == 0L) 0f else countdown.remainingMs.toFloat() / total,
-        size = 220.dp,
-        strokeWidth = 14.dp,
+        size = size,
+        strokeWidth = size / 16,
         color = if (countdown.isWarning) VivaColors.Yellow else VivaColors.Blue,
     ) {
-        Text(formatMs(countdown.remainingMs), style = MaterialTheme.typography.displayLarge)
+        Text(
+            formatMs(countdown.remainingMs),
+            style = if (size > 150.dp) MaterialTheme.typography.displayLarge else MaterialTheme.typography.titleLarge,
+        )
     }
 }

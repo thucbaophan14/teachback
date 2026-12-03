@@ -29,6 +29,31 @@ class ModelsTest {
     }
 
     @Test
+    fun topicForStudentKeepsTheOutline() {
+        val outline = listOf(OutlineSection("o1", "Definition", prompts = listOf("Say what it does")))
+        assertEquals(outline, topic.copy(outline = outline).forStudent().outline)
+    }
+
+    @Test
+    fun topicWithoutOutlineParses() {
+        val json = VivaJson.encodeToString(Topic.serializer(), topic).replace(",\"outline\":[]", "")
+        assertEquals(emptyList(), VivaJson.decodeFromString(Topic.serializer(), json).outline)
+    }
+
+    @Test
+    fun transcriptTextBetweenTakesSegmentsStartingInTheWindow() {
+        val transcript = Transcript(
+            listOf(
+                Segment("s0", 0, 5_000, "a", false),
+                Segment("s1", 5_000, 9_000, "b", false),
+                Segment("s2", 9_000, 12_000, "c", false),
+            ),
+        )
+        assertEquals("b c", transcript.textBetween(4_000, 10_000))
+        assertEquals("", transcript.textBetween(13_000, 20_000))
+    }
+
+    @Test
     fun effectiveVerdictPrefersTeacherOverride() {
         val result = PointResult("k1", Verdict.INCORRECT, emptyList(), "", teacherOverride = Verdict.COVERED)
         assertEquals(Verdict.COVERED, result.effectiveVerdict)

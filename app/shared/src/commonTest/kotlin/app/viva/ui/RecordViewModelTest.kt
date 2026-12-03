@@ -1,15 +1,24 @@
 package app.viva.ui
 
 import app.viva.api.VivaApiException
+import app.viva.api.VivaRepository
+import app.viva.audio.AudioFormat
+import app.viva.audio.wavOf
 import app.viva.data.RecordingFiles
 import app.viva.data.StudentSession
 import app.viva.model.AttemptStatus
+import app.viva.model.Language
+import app.viva.model.OutlineSection
 import app.viva.model.Student
+import app.viva.model.TopicForStudent
+import app.viva.model.TopicMode
 import app.viva.ui.record.ExplanationSender
 import app.viva.ui.record.FollowUpSender
+import app.viva.ui.record.OutlineFollower
 import app.viva.ui.record.RecordPhase
 import app.viva.ui.record.RecordViewModel
 import app.viva.ui.record.RecordingTopic
+import app.viva.ui.record.TopicOutlineSource
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -138,11 +147,10 @@ class RecordViewModelTest {
     fun followUpAnswerIsSentToItsAttemptWithTheQuestionShown() = runTest(dispatcher) {
         repository.followUpResult = Result.success(attempt("a7", AttemptStatus.DONE))
         val viewModel = RecordViewModel(
-            topic = RecordingTopic.followUp("a7"),
+            topic = RecordingTopic.followUp("a7", "What if the wire is longer?"),
             recorder = recorder,
             files = files,
             sender = FollowUpSender("a7", repository, files),
-            prompt = "What if the wire is longer?",
             timeSource = clock,
         )
         runCurrent()
@@ -174,5 +182,106 @@ class RecordViewModelTest {
 
         assertEquals(RecordPhase.FAILED, viewModel.state.value.phase)
         assertTrue(repository.uploads.isEmpty())
+    }
+
+    private val outline = listOf(
+        OutlineSection("o1", "Definition", cues = listOf("opposes")),
+        OutlineSection("o2", "Length", cues = listOf("longer wire")),
+    )
+
+    /** Runs [block] and always cancels the recording, so a failed assertion cannot leave the loops running. */
+    private fun outlineTest(block: suspend TestScope.(MutableList<RecordViewModel>) -> Unit) = runTest(dispatcher) {
+        val created = mutableListOf<RecordViewModel>()
+        try {
+            block(created)
+        } finally {
+            created.forEach { it.onCancel() }
+        }
+    }
+
+    private fun TestScope.viewModelWithOutline(): RecordViewModel {
+        repository.topics = listOf(
+            TopicForStudent("t1", "Resistance", Language.EN, 60, 45, TopicMode.STUDENT_CHOOSES, outline),
+        )
+        val viewModel = RecordViewModel(
+            topic,
+            recorder,
+            files,
+            ExplanationSender(topic.id, repository, session, files),
+            outline = OutlineFollower(TopicOutlineSource(topic.id, repository, session), files),
+            timeSource = clock,
+        )
+        runCurrent()
+        return viewModel
+    }
+
+    @Test
+    fun outlineIsShownWithTheCursorOnThePartTapped() = outlineTest { created ->
+        val viewModel = viewModelWithOutline().also(created::add)
+        assertEquals(outline, viewModel.state.value.outline.sections)
+        assertEquals(0, viewModel.state.value.outline.progress.current)
+
+        viewModel.onOutlineSection(1)
+        runCurrent()
+        assertEquals(1, viewModel.state.value.outline.progress.current)
+        viewModel.onCancel()
+    }
+
+    @Test
+    fun liveTranscriptMovesTheCursor() = outlineTest { created ->
+        recorder.audioOnStart = wavOf(ByteArray(AudioFormat.BYTES_PER_SECOND * 5))
+        repository.liveTexts += "and a longer wire has more resistance"
+        val viewModel = viewModelWithOutline().also(created::add)
+
+        advanceTimeBy(1_100)
+        assertEquals(listOf(0L), repository.liveChunks)
+        assertEquals(1, viewModel.state.value.outline.progress.current)
+        assertNull(viewModel.state.value.outline.notice)
+        viewModel.onCancel()
+    }
+
+    @Test
+    fun noLiveChunkUntilEnoughAudio() = outlineTest { created ->
+        recorder.audioOnStart = wavOf(ByteArray(AudioFormat.BYTES_PER_SECOND * 2))
+        val viewModel = viewModelWithOutline().also(created::add)
+
+        advanceTimeBy(3_100)
+        assertTrue(repository.liveChunks.isEmpty())
+        viewModel.onCancel()
+    }
+
+    @Test
+    fun withoutAnOutlineSourceThereIsNoOutline() = runTest(dispatcher) {
+        val viewModel = startedViewModel()
+        assertTrue(viewModel.state.value.outline.sections.isEmpty())
+        viewModel.onCancel()
+    }
+
+    @Test
+    fun failedLiveTranscriptShowsANoticeAndTappingStillWorks() = outlineTest { created ->
+        recorder.audioOnStart = wavOf(ByteArray(AudioFormat.BYTES_PER_SECOND * 5))
+        val unreachable = object : VivaRepository by repository {
+            override suspend fun liveTranscript(topicId: String, wav: ByteArray, startMs: Long): String =
+                throw VivaApiException("Cannot reach the server.")
+        }
+        repository.topics = listOf(
+            TopicForStudent("t1", "Resistance", Language.EN, 60, 45, TopicMode.STUDENT_CHOOSES, outline),
+        )
+        val viewModel = RecordViewModel(
+            topic,
+            recorder,
+            files,
+            ExplanationSender(topic.id, repository, session, files),
+            outline = OutlineFollower(TopicOutlineSource(topic.id, unreachable, session), files),
+            timeSource = clock,
+        ).also(created::add)
+        runCurrent()
+
+        advanceTimeBy(1_100)
+        assertNotNull(viewModel.state.value.outline.notice)
+        viewModel.onOutlineSection(1)
+        runCurrent()
+        assertEquals(1, viewModel.state.value.outline.progress.current)
+        viewModel.onCancel()
     }
 }

@@ -23,6 +23,7 @@ import app.viva.model.TopicSummary
 import app.viva.model.Verdict
 import app.viva.platform.AudioPlayer
 import app.viva.teacher.KeyPointLint
+import app.viva.teacher.OutlineLint
 import app.viva.ui.teacher.AttemptDetailViewModel
 import app.viva.ui.teacher.AttemptRef
 import app.viva.ui.teacher.DashboardViewModel
@@ -190,6 +191,39 @@ class TeacherViewModelTest {
         assertEquals(listOf("R = V x I", "R = I / V"), saved.keyPoints.single().commonMistakes)
         assertEquals(listOf(saved.id), repository.published)
         assertTrue(viewModel.state.value.done)
+    }
+
+    @Test
+    fun outlinePartsCanBeEditedAndAreSavedCleaned() = runTest(dispatcher) {
+        val viewModel = TopicEditorViewModel(repository, session, topicId = null)
+        viewModel.onEdit(TopicEdit.Title("Ohm's law"))
+        viewModel.onEdit(TopicEdit.AddPoint)
+        viewModel.onEdit(TopicEdit.PointText(0, "R = V / I"))
+        viewModel.onEdit(TopicEdit.AddSection)
+        viewModel.onEdit(TopicEdit.AddSection)
+        viewModel.onEdit(TopicEdit.AddSection)
+        viewModel.onEdit(TopicEdit.SectionHeading(0, "  Definition "))
+        viewModel.onEdit(TopicEdit.SectionPrompts(0, "What is resistance?; "))
+        viewModel.onEdit(TopicEdit.SectionCues(0, "resistance; oppose"))
+        viewModel.onEdit(TopicEdit.SectionHeading(1, "Formula"))
+        viewModel.onEdit(TopicEdit.SectionPrompts(1, "R = V / I"))
+        assertEquals(listOf("o1", "o2", "o3"), viewModel.state.value.sections.map { it.id })
+        assertEquals(
+            listOf(emptyList(), listOf(OutlineLint.NO_CUES_WARNING, OutlineLint.GIVES_ANSWER_WARNING)),
+            viewModel.state.value.sectionWarnings.take(2),
+        )
+
+        viewModel.onEdit(TopicEdit.MoveSection(1, -1))
+        assertEquals(listOf("Formula", "  Definition ", ""), viewModel.state.value.sections.map { it.heading })
+        viewModel.onEdit(TopicEdit.DeleteSection(0))
+        viewModel.onSave(publish = false)
+        runCurrent()
+
+        val outline = repository.topics.single().outline
+        assertEquals(1, outline.size)
+        assertEquals("Definition", outline.single().heading)
+        assertEquals(listOf("What is resistance?"), outline.single().prompts)
+        assertEquals(listOf("resistance", "oppose"), outline.single().cues)
     }
 
     @Test

@@ -59,4 +59,23 @@ class WavInfoTest {
         bytes[20] = 3 // IEEE float instead of PCM
         assertNull(WavInfo.parse(bytes))
     }
+
+    @Test
+    fun dataOffsetOfAPlainHeader() {
+        assertEquals(44, WavInfo.dataOffset(wavHeader(0)))
+    }
+
+    @Test
+    fun dataOffsetSkipsPaddingChunks() {
+        val header = wavHeader(0)
+        val filler = "FLLR".encodeToByteArray() + byteArrayOf(10, 0, 0, 0) + ByteArray(10)
+        val padded = header.copyOfRange(0, 36) + filler + header.copyOfRange(36, 44)
+        assertEquals(44 + filler.size, WavInfo.dataOffset(padded))
+    }
+
+    @Test
+    fun noDataOffsetBeforeTheDataChunkIsWritten() {
+        assertNull(WavInfo.dataOffset(wavHeader(0).copyOfRange(0, 30)))
+        assertNull(WavInfo.dataOffset("not a wav file".encodeToByteArray()))
+    }
 }
