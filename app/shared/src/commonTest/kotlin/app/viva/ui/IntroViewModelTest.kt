@@ -16,8 +16,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -43,20 +41,16 @@ class IntroViewModelTest {
     @Test
     fun outlineIsShownBeforeTheTimerStarts() = runTest(dispatcher) {
         val viewModel = IntroViewModel({ true }, source { outline })
-        assertTrue(viewModel.state.value.isLoadingOutline)
-
         runCurrent()
-        assertEquals(outline, viewModel.state.value.sections)
-        assertFalse(viewModel.state.value.isLoadingOutline)
+        assertEquals(listOf("What resistance is", "What changes it"), viewModel.state.value.headings)
         assertFalse(viewModel.state.value.ready)
     }
 
     @Test
-    fun failedOutlineShowsAMessageAndStartStillWorks() = runTest(dispatcher) {
+    fun failedOutlineShowsNoHeadingsAndStartStillWorks() = runTest(dispatcher) {
         val viewModel = IntroViewModel({ true }, source { throw VivaApiException("Cannot reach the server.") })
         runCurrent()
-        assertNotNull(viewModel.state.value.outlineError)
-        assertTrue(viewModel.state.value.sections.isEmpty())
+        assertTrue(viewModel.state.value.headings.isEmpty())
 
         viewModel.onStart()
         runCurrent()
@@ -64,11 +58,10 @@ class IntroViewModelTest {
     }
 
     @Test
-    fun withoutAnOutlineSourceNothingLoads() = runTest(dispatcher) {
+    fun withoutAnOutlineSourceThereAreNoHeadings() = runTest(dispatcher) {
         val viewModel = IntroViewModel({ true })
         runCurrent()
-        assertFalse(viewModel.state.value.isLoadingOutline)
-        assertNull(viewModel.state.value.outlineError)
+        assertTrue(viewModel.state.value.headings.isEmpty())
     }
 
     @Test

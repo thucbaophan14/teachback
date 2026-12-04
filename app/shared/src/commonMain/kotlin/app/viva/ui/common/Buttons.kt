@@ -54,11 +54,13 @@ fun PrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
+    /** A taller button with bigger text, for the one main action of a screen. */
+    large: Boolean = false,
 ) {
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.heightIn(min = 50.dp),
+        modifier = modifier.heightIn(min = if (large) 72.dp else 50.dp),
         shape = VivaShapes.Small,
         colors = ButtonDefaults.buttonColors(
             containerColor = VivaColors.Blue,
@@ -68,7 +70,14 @@ fun PrimaryButton(
         ),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
     ) {
-        if (loading) SmallSpinner(VivaColors.Muted) else Text(text, style = MaterialTheme.typography.labelLarge)
+        if (loading) {
+            SmallSpinner(VivaColors.Muted)
+        } else {
+            Text(
+                text,
+                style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.labelLarge,
+            )
+        }
     }
 }
 
