@@ -152,7 +152,12 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
             val topic = entry.toRoute<IntroRoute>().topic()
             IntroScreen(
                 topic = topic,
-                viewModel = viewModel { IntroViewModel(container.micPermission) },
+                viewModel = viewModel {
+                    IntroViewModel(
+                        container.micPermission,
+                        TopicOutlineSource(topic.id, container.repository, container.session),
+                    )
+                },
                 onBack = navController::popBackStack,
                 onReady = { navController.navigate(topic.recordRoute()) },
             )
