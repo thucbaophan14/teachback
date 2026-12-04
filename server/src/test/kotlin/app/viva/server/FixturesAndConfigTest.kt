@@ -43,7 +43,7 @@ class FixturesAndConfigTest {
     }
 
     @Test
-    fun applyingTheSeedAgainRefreshesSeededTopicsAndKeepsOthers() {
+    fun applyingTheSeedAgainRefreshesSeededTopicsDropsRenamedOnesAndKeepsOthers() {
         val dataDir = Files.createTempDirectory("viva-seed").toFile()
         Repositories(dataDir).use { repos ->
             val seed = Seed.load()
@@ -51,11 +51,13 @@ class FixturesAndConfigTest {
             Seed.apply(repos, listOf(seed))
             repos.topics.save(seeded.copy(title = "Old title"))
             repos.topics.save(seeded.copy(id = "teacher-topic", title = "Teacher topic"))
+            repos.topics.save(seeded.copy(id = "ptsl-1-percent-basics", title = "Renamed seed topic"))
 
             Seed.apply(repos, listOf(seed))
 
             assertEquals(seeded.title, repos.topics.byId(seeded.id)?.title)
             assertEquals("Teacher topic", repos.topics.byId("teacher-topic")?.title)
+            assertNull(repos.topics.byId("ptsl-1-percent-basics"))
         }
         dataDir.deleteRecursively()
     }

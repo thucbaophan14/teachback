@@ -12,6 +12,8 @@ class TopicRepository(private val db: Database) {
         VivaJson.encodeToString(Topic.serializer(), topic),
     )
 
+    fun delete(id: String) = db.update("DELETE FROM topics WHERE id = ?", id)
+
     fun byId(id: String): Topic? = db.querySingle("SELECT json FROM topics WHERE id = ?", id) { it.toTopic() }
 
     fun byClass(classId: String): List<Topic> =
