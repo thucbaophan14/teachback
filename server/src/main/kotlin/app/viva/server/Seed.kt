@@ -24,10 +24,15 @@ object Seed {
 
     fun loadAll(): List<SeedData> = listOf(PHYSICS, DGNL).map(::load)
 
-    /** Inserts each demo class and its topics once. Later runs leave existing classes alone. */
+    /**
+     * Inserts each demo class once and rewrites its seeded topics on every start, so a server with an
+     * old database picks up edited seed content. Students, attempts and teacher-made topics are kept.
+     */
     fun apply(repos: Repositories, seeds: List<SeedData> = loadAll()) {
-        seeds.filter { repos.classes.byId(it.classroom.id) == null }.forEach { seed ->
-            repos.classes.insert(seed.classroom, seed.teacherToken)
+        seeds.forEach { seed ->
+            if (repos.classes.byId(seed.classroom.id) == null) {
+                repos.classes.insert(seed.classroom, seed.teacherToken)
+            }
             seed.topics.forEach(repos.topics::save)
         }
     }

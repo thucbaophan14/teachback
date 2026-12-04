@@ -4,8 +4,10 @@ import app.viva.grading.EvidenceValidator
 import app.viva.model.Language
 import app.viva.model.TopicStatus
 import app.viva.server.ai.MockAi
+import app.viva.server.storage.Repositories
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -38,6 +40,24 @@ class FixturesAndConfigTest {
             assertTrue(topic.outline.all { it.prompts.isNotEmpty() && it.cues.isNotEmpty() }, topic.title)
         }
         assertEquals(dgnl.topics.size, dgnl.topics.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun applyingTheSeedAgainRefreshesSeededTopicsAndKeepsOthers() {
+        val dataDir = Files.createTempDirectory("viva-seed").toFile()
+        Repositories(dataDir).use { repos ->
+            val seed = Seed.load()
+            val seeded = seed.topics.single()
+            Seed.apply(repos, listOf(seed))
+            repos.topics.save(seeded.copy(title = "Old title"))
+            repos.topics.save(seeded.copy(id = "teacher-topic", title = "Teacher topic"))
+
+            Seed.apply(repos, listOf(seed))
+
+            assertEquals(seeded.title, repos.topics.byId(seeded.id)?.title)
+            assertEquals("Teacher topic", repos.topics.byId("teacher-topic")?.title)
+        }
+        dataDir.deleteRecursively()
     }
 
     @Test
