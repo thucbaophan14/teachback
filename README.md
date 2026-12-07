@@ -40,7 +40,7 @@ question asked about.
 
 ## Try it with real AI (hosted server)
 
-The apps connect to a hosted server at **https://teachback.onrender.com** by default. It runs in live
+The apps connect to a hosted server at **https://teachback-e6yv.onrender.com** by default. It runs in live
 mode (Groq Whisper + Claude), so nothing needs to be set up and no keys are needed:
 
 1. `./gradlew :app:desktopApp:run` (or any target below).

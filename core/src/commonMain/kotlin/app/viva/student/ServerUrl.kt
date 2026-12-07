@@ -1,10 +1,7 @@
 package app.viva.student
 
-/** The server the app talks to until the user changes it. The iOS simulator and desktop reach the Mac at localhost. */
-const val DEFAULT_SERVER_URL = "http://localhost:8080"
-
-/** The Android emulator reaches the host machine at 10.0.2.2 (SPEC 3.5). */
-const val ANDROID_EMULATOR_SERVER_URL = "http://10.0.2.2:8080"
+/** The hosted live server the app talks to until the user changes it in Settings, on every platform. */
+const val DEFAULT_SERVER_URL = "https://teachback-e6yv.onrender.com"
 
 /**
  * Cleans up a server address typed by the user: trims it, adds `http://` when no scheme is given,

@@ -33,6 +33,7 @@ import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
@@ -64,6 +65,11 @@ fun Application.module(config: ServerConfig = ServerConfig.fromEnv()) {
     }
 
     routing {
+        get("/") {
+            call.respondText(
+                "TeachBack server is running (AI mode: ${config.aiMode.name.lowercase()}). Use the app to connect.",
+            )
+        }
         route(ApiPaths.PREFIX) {
             get("/health") { call.respond(HealthResponse(status = "ok", aiMode = config.aiMode.name.lowercase())) }
             classRoutes(repos)
