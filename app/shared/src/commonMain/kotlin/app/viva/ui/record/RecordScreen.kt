@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.viva.playback.formatMs
+import app.viva.ui.common.BottomActions
 import app.viva.ui.common.ErrorCard
 import app.viva.ui.common.Eyebrow
 import app.viva.ui.common.FollowUpCard
@@ -34,7 +35,40 @@ fun RecordScreen(viewModel: RecordViewModel, onUploaded: (attemptId: String) -> 
     LaunchedEffect(state.uploadedAttemptId) { state.uploadedAttemptId?.let(onUploaded) }
     LaunchedEffect(state.cancelled) { if (state.cancelled) onCancelled() }
 
-    VivaScaffold(title = state.title) { padding ->
+    VivaScaffold(
+        title = state.title,
+        // Pinned: the outline above changes height while the student talks.
+        bottomBar = {
+            BottomActions {
+                state.message?.let { message ->
+                    if (state.phase == RecordPhase.FAILED) {
+                        ErrorCard(
+                            message,
+                            actionLabel = if (state.canRetryUpload) "Send again" else null,
+                            onAction = viewModel::onRetryUpload,
+                        )
+                    } else {
+                        Tag(message, TagStyle.Attention)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SecondaryButton(
+                        "Cancel",
+                        onClick = viewModel::onCancel,
+                        enabled = state.phase != RecordPhase.UPLOADING,
+                        modifier = Modifier.weight(1f),
+                    )
+                    PrimaryButton(
+                        "Stop and send",
+                        onClick = viewModel::onStop,
+                        enabled = state.phase == RecordPhase.RECORDING,
+                        loading = state.phase == RecordPhase.UPLOADING,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        },
+    ) { padding ->
         ScreenColumn(padding) {
             state.prompt?.let { FollowUpCard(it, Modifier.fillMaxWidth()) }
             if (state.outline.sections.isEmpty()) {
@@ -56,32 +90,6 @@ fun RecordScreen(viewModel: RecordViewModel, onUploaded: (attemptId: String) -> 
             } else {
                 CompactTimer(state)
                 OutlinePanel(state.outline, onSection = viewModel::onOutlineSection)
-            }
-            state.message?.let { message ->
-                if (state.phase == RecordPhase.FAILED) {
-                    ErrorCard(
-                        message,
-                        actionLabel = if (state.canRetryUpload) "Send again" else null,
-                        onAction = viewModel::onRetryUpload,
-                    )
-                } else {
-                    Tag(message, TagStyle.Attention)
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SecondaryButton(
-                    "Cancel",
-                    onClick = viewModel::onCancel,
-                    enabled = state.phase != RecordPhase.UPLOADING,
-                    modifier = Modifier.weight(1f),
-                )
-                PrimaryButton(
-                    "Stop and send",
-                    onClick = viewModel::onStop,
-                    enabled = state.phase == RecordPhase.RECORDING,
-                    loading = state.phase == RecordPhase.UPLOADING,
-                    modifier = Modifier.weight(1f),
-                )
             }
         }
     }

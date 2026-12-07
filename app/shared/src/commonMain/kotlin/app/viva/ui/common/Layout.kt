@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -53,10 +55,13 @@ fun VivaScaffold(
     title: String,
     onBack: (() -> Unit)? = null,
     action: Pair<String, () -> Unit>? = null,
+    /** Stays at the bottom of the screen while the content scrolls or changes height. */
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
         containerColor = VivaColors.Paper,
+        bottomBar = bottomBar,
         topBar = {
             Column {
                 TopAppBar(
@@ -84,6 +89,24 @@ fun VivaScaffold(
         },
         content = content,
     )
+}
+
+/** Actions pinned under the content with a hairline above, so they never move under a finger. */
+@Composable
+fun BottomActions(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().background(VivaColors.Paper).navigationBarsPadding()) {
+        HorizontalDivider(color = VivaColors.Line, thickness = 1.dp)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                content = content,
+            )
+        }
+    }
 }
 
 @Composable
