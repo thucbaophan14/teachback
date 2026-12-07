@@ -6,7 +6,7 @@ import androidx.compose.ui.window.application
 fun main() {
     val container = createAppContainer()
     application {
-        Window(onCloseRequest = ::exitApplication, title = "Viva") {
+        Window(onCloseRequest = ::exitApplication, title = "TeachBack") {
             App(container)
         }
     }

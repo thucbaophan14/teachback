@@ -44,7 +44,7 @@ fun TopicsScreen(
     LaunchedEffect(state.left) { if (state.left) onLeft() }
 
     VivaScaffold(
-        title = if (state.isDemo) "Demo" else "Viva",
+        title = if (state.isDemo) "Demo" else "TeachBack",
         action = (if (state.isDemo) "Exit demo" else "Leave class") to viewModel::onLeaveClass,
     ) { padding ->
         if (state.isLoading && state.rows.isEmpty()) {

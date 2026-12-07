@@ -33,9 +33,9 @@ fun WelcomeScreen(
     Scaffold(containerColor = VivaColors.Paper) { padding ->
         ScreenColumn(PaddingValues(top = padding.calculateTopPadding() + 32.dp)) {
             PageHeader(
-                eyebrow = "VIVA · SPOKEN CHECK-INS",
+                eyebrow = "TEACHBACK · SPOKEN CHECK-INS",
                 title = "Explain it out loud.",
-                lead = "Talk through a topic for a few minutes. Viva shows which key points you covered, " +
+                lead = "Talk through a topic for a few minutes. TeachBack shows which key points you covered, " +
                     "with your own words as evidence.",
             )
             Gap(8.dp)

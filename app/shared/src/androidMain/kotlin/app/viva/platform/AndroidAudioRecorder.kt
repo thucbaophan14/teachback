@@ -77,7 +77,7 @@ class AndroidAudioRecorder(private val context: Context) : AudioRecorder {
     private fun openRecord(): AudioRecord {
         val allowed = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
-        check(allowed) { "Viva needs microphone access to record. Allow it in Settings and try again." }
+        check(allowed) { "TeachBack needs microphone access to record. Allow it in Settings and try again." }
         val minBuffer = AudioRecord.getMinBufferSize(AudioFormat.SAMPLE_RATE, CHANNEL, ENCODING)
         check(minBuffer > 0) { "This device cannot record 16 kHz mono audio." }
         val record = AudioRecord(

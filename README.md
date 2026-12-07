@@ -1,6 +1,6 @@
-# Viva – spoken check-ins for students
+# TeachBack – spoken check-ins for students
 
-Viva asks a student to explain a topic out loud for a few minutes, then shows which of the teacher's
+TeachBack asks a student to explain a topic out loud for a few minutes, then shows which of the teacher's
 key points they covered, with the student's own words as evidence. Every verdict links to the second
 of the recording where it was said. Analogies are checked too ("resistance is like a dam" – where
 does that stop being true?), and a follow-up question targets the weakest point so that repeating the

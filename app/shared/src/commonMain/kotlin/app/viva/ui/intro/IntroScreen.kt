@@ -39,7 +39,7 @@ fun IntroScreen(topic: RecordingTopic, viewModel: IntroViewModel, onBack: () -> 
             PageHeader(title = topic.title)
             state.headings.forEachIndexed { index, heading -> HeadingRow(index + 1, heading) }
             if (state.permissionDenied) {
-                ErrorCard("Allow microphone access for Viva in your device settings, then try again.")
+                ErrorCard("Allow microphone access for TeachBack in your device settings, then try again.")
             }
             PrimaryButton(
                 "Start",

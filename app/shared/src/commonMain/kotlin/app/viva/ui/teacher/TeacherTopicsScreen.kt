@@ -51,7 +51,7 @@ fun TeacherTopicsScreen(
             if (state.isLoading && state.rows.isEmpty()) SmallSpinner()
             state.rows.forEach { row -> TopicRow(row, onClick = { onTopic(row.topic) }) }
             if (!state.isLoading && state.rows.isEmpty() && state.error == null) {
-                EmptyMessage("No topics yet. Paste your lesson notes and Viva suggests the key points.")
+                EmptyMessage("No topics yet. Paste your lesson notes and TeachBack suggests the key points.")
             }
         }
     }

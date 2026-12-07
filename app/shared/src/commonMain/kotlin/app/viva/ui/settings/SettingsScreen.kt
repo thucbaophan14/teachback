@@ -30,7 +30,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onReset: ()
 
     VivaScaffold(title = "Settings", onBack = onBack) { padding ->
         ScreenColumn(padding) {
-            PageHeader("Server", lead = "The Viva server your class uses. Demo mode works without one.")
+            PageHeader("Server", lead = "The TeachBack server your class uses. Demo mode works without one.")
             VivaTextField(
                 value = state.serverUrl,
                 onValueChange = viewModel::onServerUrlChange,
