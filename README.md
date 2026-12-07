@@ -16,14 +16,22 @@ A few things help students judge their own understanding, not only get a score:
 
 And a few help the teacher teach the next lesson:
 
-- **Misconceptions grouped by meaning.** "The resistor uses up the current" and "current is used up
-  by a resistor" count as one, without asking the AI, while "current is *not* used up" stays apart.
+- **Misconceptions grouped together.** "The resistor uses up the current" and "current is used up
+  by a resistor" share their content words, so they count as one without asking the AI, while
+  "current is *not* used up" stays apart.
 - **Analogies from the class.** Every comparison the students made, the ones that hold up first, to
   reuse in class.
 - **The AI and you.** How often the AI agrees with the teacher's own checks.
 
 Built with Kotlin Multiplatform and Compose Multiplatform for **Android, iOS and Desktop**, with a
 **Ktor server** that shares its models and grading rules with the apps.
+
+## Demo video
+
+[**Watch the demo (4:44)**](https://youtu.be/LUctPMEvqiE): a real attempt recorded on the iOS simulator
+against the hosted server, with the student's own voice, then the teacher's class page. The eight
+classmates on the class page are demo students whose answers were generated and then graded live by
+Claude like any other attempt.
 
 ## Quick try (2 minutes, no server)
 
@@ -156,18 +164,18 @@ Generated with `scripts/code-share.sh` (non-blank Kotlin lines, tests excluded):
 | Module | Source set | Kotlin lines |
 |---|---|---:|
 | `core` | androidMain | 4 |
-| `core` | commonMain | 1239 |
+| `core` | commonMain | 1746 |
 | `core` | iosMain | 4 |
 | `core` | jvmMain | 4 |
-| `app/shared` | androidMain | 250 |
-| `app/shared` | commonMain | 4008 |
-| `app/shared` | iosMain | 171 |
-| `app/shared` | jvmMain | 181 |
-| `app/androidApp` | main | 30 |
+| `app/shared` | androidMain | 313 |
+| `app/shared` | commonMain | 5135 |
+| `app/shared` | iosMain | 210 |
+| `app/shared` | jvmMain | 255 |
+| `app/androidApp` | main | 29 |
 | `app/desktopApp` | main | 11 |
-| `server` | main | 1124 |
-| **Apps** (`core`, `app`) | **common** | **5247 of 5902 (88%)** |
-| **Everything** (with `server`) | **common** | **5247 of 7026 (74%)** |
+| `server` | main | 1331 |
+| **Apps** (`core`, `app`) | **common** | **6881 of 7711 (89%)** |
+| **Everything** (with `server`) | **common** | **6881 of 9042 (76%)** |
 
 ## How grading stays honest
 
