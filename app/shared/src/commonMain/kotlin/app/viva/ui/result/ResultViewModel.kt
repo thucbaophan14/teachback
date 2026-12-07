@@ -13,6 +13,7 @@ import app.viva.model.Review
 import app.viva.model.Segment
 import app.viva.model.Transcript
 import app.viva.platform.AudioPlayer
+import app.viva.platform.TextSpeaker
 import app.viva.playback.playbackWindow
 import app.viva.student.AttemptProgress
 import app.viva.student.Calibration
@@ -54,6 +55,21 @@ data class ResultUiState(
     val changes: Map<String, PointChange> = emptyMap(),
     /** The student's guess made while waiting, compared with the score; `null` when skipped (SPEC 5.9). */
     val selfCheck: SelfCheck? = null,
+    /** `true` once, right after the student answered the follow-up, so the screen scrolls to its feedback. */
+    val scrollToFollowUp: Boolean = false,
+    /** Whether the device can read the follow-up question aloud. */
+    val canSpeak: Boolean = false,
+    val isSpeakingFollowUp: Boolean = false,
+)
+
+/** How the result screen was opened. */
+data class ResultOptions(
+    /** Demo mode shows a prepared result, and says so (SPEC 10). */
+    val isDemo: Boolean = false,
+    /** The guess the student made while waiting, if any (SPEC 5.9). */
+    val estimate: SelfEstimate? = null,
+    /** Set when this result opens right after answering the follow-up question. */
+    val focusFollowUp: Boolean = false,
 )
 
 data class SelfCheck(val estimate: SelfEstimate, val calibration: Calibration)
@@ -64,10 +80,11 @@ class ResultViewModel(
     private val repository: VivaRepository,
     private val player: AudioPlayer,
     private val files: RecordingFiles,
-    isDemo: Boolean = false,
-    private val estimate: SelfEstimate? = null,
+    private val speaker: TextSpeaker,
+    private val options: ResultOptions = ResultOptions(),
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(ResultUiState(isDemo = isDemo))
+    private val mutableState =
+        MutableStateFlow(ResultUiState(isDemo = options.isDemo, canSpeak = speaker.isAvailable))
     val state: StateFlow<ResultUiState> = mutableState.asStateFlow()
     private var transcript = Transcript(emptyList())
     private var audioLoaded = false
@@ -76,6 +93,9 @@ class ResultViewModel(
         load()
         viewModelScope.launch {
             player.isPlaying.collect { playing -> if (!playing) mutableState.update { it.copy(playing = null) } }
+        }
+        viewModelScope.launch {
+            speaker.isSpeaking.collect { speaking -> mutableState.update { it.copy(isSpeakingFollowUp = speaking) } }
         }
     }
 
@@ -96,8 +116,11 @@ class ResultViewModel(
                         analogies = review.analogies,
                         segments = transcript.segments,
                         followUp = attempt.followUp,
+                        scrollToFollowUp = options.focusFollowUp && attempt.followUp != null,
                         progress = progress,
-                        selfCheck = estimate?.let { guess -> SelfCheck(guess, calibrate(guess, review.scorePercent)) },
+                        selfCheck = options.estimate?.let { guess ->
+                            SelfCheck(guess, calibrate(guess, review.scorePercent))
+                        },
                         changes = progress?.points?.associate { point -> point.keyPointId to point.change }.orEmpty(),
                     )
                 }
@@ -120,12 +143,30 @@ class ResultViewModel(
 
     fun onTabSelected(tab: ResultTab) = mutableState.update { it.copy(tab = tab) }
 
+    /** The screen calls this once it has scrolled, so going back to it later does not scroll again. */
+    fun onScrolledToFollowUp() = mutableState.update { it.copy(scrollToFollowUp = false) }
+
+    /** Reads the follow-up question aloud, or stops reading. Stops any quote that is playing. */
+    fun onSpeakFollowUp() {
+        val question = state.value.followUp?.question ?: return
+        if (state.value.isSpeakingFollowUp) {
+            speaker.stop()
+            return
+        }
+        player.stop()
+        speaker.speak(question)
+    }
+
+    /** Stops the voice before the student starts recording an answer. */
+    fun onAnswerFollowUp() = speaker.stop()
+
     /** Plays the quote, or stops it when it is already playing. */
     fun onPlay(evidence: Evidence) {
         if (state.value.playing == evidence) {
             player.stop()
             return
         }
+        speaker.stop()
         mutableState.update { it.copy(playbackError = null) }
         viewModelScope.launch {
             try {
@@ -146,7 +187,10 @@ class ResultViewModel(
     /** Plays the sentence that contains an analogy. */
     fun onPlayAnalogy(analogy: AnalogyCheck) = onPlay(Evidence(analogy.segmentId, analogy.quote, analogy.startMs))
 
-    override fun onCleared() = player.stop()
+    override fun onCleared() {
+        player.stop()
+        speaker.stop()
+    }
 
     /** Uses the local copy of the recording, or downloads it once (for example after reinstalling). */
     private suspend fun ensureAudioLoaded() {

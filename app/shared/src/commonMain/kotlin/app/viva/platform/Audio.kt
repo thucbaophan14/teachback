@@ -34,6 +34,18 @@ interface AudioPlayer {
     fun stop()
 }
 
+/** Reads text aloud with the system voice, for example the follow-up question. */
+interface TextSpeaker {
+    /** `false` when this device has no voice; the speaker button is then hidden. */
+    val isAvailable: Boolean
+    val isSpeaking: StateFlow<Boolean>
+
+    /** Reads [text] aloud, interrupting anything it was reading. */
+    fun speak(text: String)
+
+    fun stop()
+}
+
 /** Asks for microphone access. Returns `true` when recording is allowed. */
 fun interface MicPermission {
     suspend fun request(): Boolean

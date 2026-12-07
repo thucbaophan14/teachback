@@ -39,6 +39,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -151,6 +153,45 @@ fun PlayIcon(playing: Boolean, color: Color, modifier: Modifier = Modifier) {
                 close()
             }
             drawPath(triangle, color)
+        }
+    }
+}
+
+/** A loudspeaker with two sound waves, or with a stop square beside it while it is reading. */
+@Composable
+fun SpeakerIcon(speaking: Boolean, color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(22.dp)) {
+        val w = size.width
+        val h = size.height
+        val speaker = Path().apply {
+            moveTo(0f, h * 0.36f)
+            lineTo(w * 0.22f, h * 0.36f)
+            lineTo(w * 0.48f, h * 0.12f)
+            lineTo(w * 0.48f, h * 0.88f)
+            lineTo(w * 0.22f, h * 0.64f)
+            lineTo(0f, h * 0.64f)
+            close()
+        }
+        drawPath(speaker, color)
+        if (speaking) {
+            drawRect(
+                color,
+                topLeft = Offset(w * 0.64f, h * 0.34f),
+                size = Size(w * 0.32f, h * 0.32f),
+            )
+        } else {
+            val stroke = Stroke(width = w * 0.08f, cap = StrokeCap.Round)
+            listOf(0.22f, 0.4f).forEach { radius ->
+                drawArc(
+                    color,
+                    startAngle = -45f,
+                    sweepAngle = 90f,
+                    useCenter = false,
+                    topLeft = Offset(w * (0.48f - radius), h * (0.5f - radius)),
+                    size = Size(w * radius * 2, h * radius * 2),
+                    style = stroke,
+                )
+            }
         }
     }
 }

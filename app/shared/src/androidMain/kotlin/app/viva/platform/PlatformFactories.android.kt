@@ -4,6 +4,8 @@ actual fun createAudioRecorder(): AudioRecorder = AndroidAudioRecorder(AndroidPl
 
 actual fun createAudioPlayer(): AudioPlayer = AndroidAudioPlayer()
 
+actual fun createTextSpeaker(): TextSpeaker = AndroidTextSpeaker(AndroidPlatform.context)
+
 actual fun createMicPermission(): MicPermission = AndroidPlatform.micPermission
 
 actual fun createAppDirs(): AppDirs = object : AppDirs {

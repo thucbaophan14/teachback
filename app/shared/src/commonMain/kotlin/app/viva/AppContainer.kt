@@ -17,10 +17,12 @@ import app.viva.platform.AppDirs
 import app.viva.platform.AudioPlayer
 import app.viva.platform.AudioRecorder
 import app.viva.platform.MicPermission
+import app.viva.platform.TextSpeaker
 import app.viva.platform.createAppDirs
 import app.viva.platform.createAudioPlayer
 import app.viva.platform.createAudioRecorder
 import app.viva.platform.createMicPermission
+import app.viva.platform.createTextSpeaker
 import app.viva.student.DEFAULT_SERVER_URL
 import com.russhwolf.settings.Settings
 import io.ktor.client.engine.HttpClientEngine
@@ -29,6 +31,7 @@ import io.ktor.client.engine.HttpClientEngine
 class PlatformServices(
     val audioRecorder: AudioRecorder,
     val audioPlayer: AudioPlayer,
+    val textSpeaker: TextSpeaker,
     val micPermission: MicPermission,
     val appDirs: AppDirs,
     /** The server address that works on this platform before the user sets one (SPEC 3.5). */
@@ -39,6 +42,7 @@ class PlatformServices(
 class AppContainer(settings: Settings, engine: HttpClientEngine, platform: PlatformServices) {
     val audioRecorder: AudioRecorder = platform.audioRecorder
     val audioPlayer: AudioPlayer = platform.audioPlayer
+    val textSpeaker: TextSpeaker = platform.textSpeaker
     val micPermission: MicPermission = platform.micPermission
 
     val session = StudentSession(settings, platform.defaultServerUrl)
@@ -69,6 +73,7 @@ fun createAppContainer(defaultServerUrl: String = DEFAULT_SERVER_URL): AppContai
     platform = PlatformServices(
         audioRecorder = createAudioRecorder(),
         audioPlayer = createAudioPlayer(),
+        textSpeaker = createTextSpeaker(),
         micPermission = createMicPermission(),
         appDirs = createAppDirs(),
         defaultServerUrl = defaultServerUrl,

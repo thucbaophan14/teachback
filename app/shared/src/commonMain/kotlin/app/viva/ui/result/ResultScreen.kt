@@ -17,11 +17,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
@@ -57,10 +60,20 @@ import app.viva.ui.common.VivaScaffold
 import app.viva.ui.common.VivaShapes
 import app.viva.ui.common.label
 import app.viva.ui.common.tagStyle
+import kotlinx.coroutines.flow.first
 
 @Composable
 fun ResultScreen(viewModel: ResultViewModel, onBack: () -> Unit, onAnswerFollowUp: (question: String) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+
+    // After answering the follow-up, its feedback is the last card: open the screen there.
+    LaunchedEffect(state.scrollToFollowUp) {
+        if (!state.scrollToFollowUp || state.tab != ResultTab.FEEDBACK) return@LaunchedEffect
+        val count = snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > 0 }
+        listState.animateScrollToItem(count - 1)
+        viewModel.onScrolledToFollowUp()
+    }
 
     VivaScaffold(title = "Your result", onBack = onBack) { padding ->
         when {
@@ -72,6 +85,7 @@ fun ResultScreen(viewModel: ResultViewModel, onBack: () -> Unit, onAnswerFollowU
 
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
+                state = listState,
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -119,9 +133,17 @@ private fun LazyListScope.feedbackItems(
     }
     state.followUp?.let { followUp ->
         item {
-            FollowUpCard(followUp.question, width, answer = followUp, onAnswer = {
-                onAnswerFollowUp(followUp.question)
-            })
+            FollowUpCard(
+                followUp.question,
+                width,
+                answer = followUp,
+                onAnswer = {
+                    viewModel.onAnswerFollowUp()
+                    onAnswerFollowUp(followUp.question)
+                },
+                isSpeaking = state.isSpeakingFollowUp,
+                onSpeak = viewModel::onSpeakFollowUp.takeIf { state.canSpeak },
+            )
         }
     }
 }

@@ -11,6 +11,7 @@ import app.viva.platform.AppDirs
 import app.viva.platform.AudioPlayer
 import app.viva.platform.AudioRecorder
 import app.viva.platform.Recording
+import app.viva.platform.TextSpeaker
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -116,4 +117,19 @@ class SilentPlayer : AudioPlayer {
     override suspend fun load(path: String) = Unit
     override fun play(fromMs: Long, toMs: Long?) = Unit
     override fun stop() = Unit
+}
+
+/** Remembers what it was asked to read. */
+class FakeSpeaker(override val isAvailable: Boolean = true) : TextSpeaker {
+    override val isSpeaking = MutableStateFlow(false)
+    val spoken = mutableListOf<String>()
+
+    override fun speak(text: String) {
+        spoken += text
+        isSpeaking.value = true
+    }
+
+    override fun stop() {
+        isSpeaking.value = false
+    }
 }

@@ -6,6 +6,7 @@ import app.viva.data.StudentSession
 import app.viva.grading.Score
 import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
+import app.viva.model.FollowUp
 import app.viva.model.PointResult
 import app.viva.model.Review
 import app.viva.model.Verdict
@@ -15,6 +16,7 @@ import app.viva.student.SelfEstimate
 import app.viva.student.StepState
 import app.viva.ui.join.JoinViewModel
 import app.viva.ui.processing.ProcessingViewModel
+import app.viva.ui.result.ResultOptions
 import app.viva.ui.result.ResultViewModel
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.Dispatchers
@@ -141,7 +143,8 @@ class ViewModelTest {
             repository,
             SilentPlayer(),
             RecordingFiles(TempAppDirs()),
-            estimate = SelfEstimate.ABOUT_HALF,
+            FakeSpeaker(),
+            ResultOptions(estimate = SelfEstimate.ABOUT_HALF),
         )
         runCurrent()
 
@@ -158,11 +161,87 @@ class ViewModelTest {
         repository.attemptStatuses += attempt("a1", AttemptStatus.DONE).copy(
             review = Review(emptyList(), emptyList(), "", 0),
         )
-        val viewModel = ResultViewModel("a1", repository, SilentPlayer(), RecordingFiles(TempAppDirs()))
+        val viewModel = ResultViewModel("a1", repository, SilentPlayer(), RecordingFiles(TempAppDirs()), FakeSpeaker())
         runCurrent()
         assertNull(viewModel.state.value.progress)
         assertNull(viewModel.state.value.selfCheck)
     }
+
+    @Test
+    fun answeredFollowUpOpensScrolledToItOnce() = runTest(dispatcher) {
+        repository.attemptStatuses += withFollowUp(attempt("a1", AttemptStatus.DONE))
+        val viewModel = ResultViewModel(
+            "a1",
+            repository,
+            SilentPlayer(),
+            RecordingFiles(TempAppDirs()),
+            FakeSpeaker(),
+            ResultOptions(focusFollowUp = true),
+        )
+        runCurrent()
+        assertTrue(viewModel.state.value.scrollToFollowUp)
+
+        viewModel.onScrolledToFollowUp()
+        assertFalse(viewModel.state.value.scrollToFollowUp)
+    }
+
+    @Test
+    fun plainResultDoesNotScroll() = runTest(dispatcher) {
+        repository.attemptStatuses += withFollowUp(attempt("a1", AttemptStatus.DONE))
+        val viewModel = ResultViewModel("a1", repository, SilentPlayer(), RecordingFiles(TempAppDirs()), FakeSpeaker())
+        runCurrent()
+        assertFalse(viewModel.state.value.scrollToFollowUp)
+    }
+
+    @Test
+    fun speakerReadsTheFollowUpAndStopsOnSecondTap() = runTest(dispatcher) {
+        repository.attemptStatuses += withFollowUp(attempt("a1", AttemptStatus.DONE))
+        val speaker = FakeSpeaker()
+        val viewModel = ResultViewModel("a1", repository, SilentPlayer(), RecordingFiles(TempAppDirs()), speaker)
+        runCurrent()
+        assertTrue(viewModel.state.value.canSpeak)
+
+        viewModel.onSpeakFollowUp()
+        runCurrent()
+        assertEquals(listOf("Why does it matter?"), speaker.spoken)
+        assertTrue(viewModel.state.value.isSpeakingFollowUp)
+
+        viewModel.onSpeakFollowUp()
+        runCurrent()
+        assertFalse(viewModel.state.value.isSpeakingFollowUp)
+        assertEquals(1, speaker.spoken.size)
+    }
+
+    @Test
+    fun answeringTheFollowUpStopsTheVoice() = runTest(dispatcher) {
+        repository.attemptStatuses += withFollowUp(attempt("a1", AttemptStatus.DONE))
+        val speaker = FakeSpeaker()
+        val viewModel = ResultViewModel("a1", repository, SilentPlayer(), RecordingFiles(TempAppDirs()), speaker)
+        runCurrent()
+        viewModel.onSpeakFollowUp()
+        viewModel.onAnswerFollowUp()
+        runCurrent()
+        assertFalse(viewModel.state.value.isSpeakingFollowUp)
+    }
+
+    @Test
+    fun noVoiceHidesTheSpeaker() = runTest(dispatcher) {
+        repository.attemptStatuses += withFollowUp(attempt("a1", AttemptStatus.DONE))
+        val viewModel = ResultViewModel(
+            "a1",
+            repository,
+            SilentPlayer(),
+            RecordingFiles(TempAppDirs()),
+            FakeSpeaker(isAvailable = false),
+        )
+        runCurrent()
+        assertFalse(viewModel.state.value.canSpeak)
+    }
+
+    private fun withFollowUp(attempt: Attempt) = attempt.copy(
+        review = Review(emptyList(), emptyList(), "", 0),
+        followUp = FollowUp("Why does it matter?", targetKeyPointId = null, targetAnalogyIndex = null),
+    )
 
     @Test
     fun processingShowsTheServerFailure() = runTest(dispatcher) {

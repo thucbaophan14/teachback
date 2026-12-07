@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -88,7 +92,15 @@ fun MappingRow(mapping: Mapping) {
 
 /** The follow-up question in a blue panel. */
 @Composable
-fun FollowUpCard(question: String, modifier: Modifier, answer: FollowUp? = null, onAnswer: (() -> Unit)? = null) {
+fun FollowUpCard(
+    question: String,
+    modifier: Modifier,
+    answer: FollowUp? = null,
+    onAnswer: (() -> Unit)? = null,
+    isSpeaking: Boolean = false,
+    /** Reads the question aloud; `null` hides the speaker button. */
+    onSpeak: (() -> Unit)? = null,
+) {
     Column(
         modifier.background(VivaColors.Blue, VivaShapes.Large).padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -102,9 +114,30 @@ fun FollowUpCard(question: String, modifier: Modifier, answer: FollowUp? = null,
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = VivaColors.Paper)
             }
         }
-        if (onAnswer != null) {
-            YellowButton(if (verdict == null) "Answer out loud" else "Answer again", onClick = onAnswer)
+        if (onAnswer != null || onSpeak != null) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (onAnswer != null) {
+                    YellowButton(if (verdict == null) "Answer out loud" else "Answer again", onClick = onAnswer)
+                }
+                if (onSpeak != null) SpeakButton(isSpeaking, onSpeak)
+            }
         }
+    }
+}
+
+/** Round yellow button with a speaker icon; shows a stop square while reading. */
+@Composable
+private fun SpeakButton(isSpeaking: Boolean, onClick: () -> Unit) {
+    val description = if (isSpeaking) "Stop reading" else "Read the question aloud"
+    Box(
+        Modifier
+            .size(46.dp)
+            .background(VivaColors.Yellow, CircleShape)
+            .clickable(onClick = onClick, role = Role.Button)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        SpeakerIcon(speaking = isSpeaking, color = VivaColors.Ink)
     }
 }
 

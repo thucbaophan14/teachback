@@ -7,6 +7,8 @@ expect fun createAudioRecorder(): AudioRecorder
 
 expect fun createAudioPlayer(): AudioPlayer
 
+expect fun createTextSpeaker(): TextSpeaker
+
 expect fun createMicPermission(): MicPermission
 
 expect fun createAppDirs(): AppDirs

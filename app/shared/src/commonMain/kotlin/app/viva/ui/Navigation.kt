@@ -24,6 +24,7 @@ import app.viva.ui.record.RecordScreen
 import app.viva.ui.record.RecordViewModel
 import app.viva.ui.record.RecordingTopic
 import app.viva.ui.record.TopicOutlineSource
+import app.viva.ui.result.ResultOptions
 import app.viva.ui.result.ResultScreen
 import app.viva.ui.result.ResultViewModel
 import app.viva.ui.settings.SettingsScreen
@@ -58,8 +59,9 @@ data class RecordRoute(val topicId: String, val title: String, val timeLimitSec:
 @Serializable
 data class ProcessingRoute(val attemptId: String)
 
+/** [focusFollowUp] opens the result scrolled to the follow-up question, after the student answered it. */
 @Serializable
-data class ResultRoute(val attemptId: String)
+data class ResultRoute(val attemptId: String, val focusFollowUp: Boolean = false)
 
 @Serializable
 object HistoryRoute
@@ -205,8 +207,12 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
                         repository = container.repository,
                         player = container.audioPlayer,
                         files = container.recordingFiles,
-                        isDemo = container.session.isDemo,
-                        estimate = container.session.estimate(route.attemptId),
+                        speaker = container.textSpeaker,
+                        options = ResultOptions(
+                            isDemo = container.session.isDemo,
+                            estimate = container.session.estimate(route.attemptId),
+                            focusFollowUp = route.focusFollowUp,
+                        ),
                     )
                 },
                 onBack = navController::popBackStack,
@@ -229,7 +235,7 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
                 },
                 // A fresh result screen loads the graded answer.
                 onUploaded = { attemptId ->
-                    navController.navigate(ResultRoute(attemptId)) {
+                    navController.navigate(ResultRoute(attemptId, focusFollowUp = true)) {
                         popUpTo<ResultRoute> { inclusive = true }
                     }
                 },
