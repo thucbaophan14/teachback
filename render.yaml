@@ -1,0 +1,19 @@
+# Render Blueprint for the public demo server. Keys are entered in the Render dashboard, never here.
+services:
+  - type: web
+    name: teachback
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: AI_MODE
+        value: live
+      - key: LIVE_DAILY_CLAUDE_CALLS
+        value: "150"
+      - key: CLAUDE_MODEL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

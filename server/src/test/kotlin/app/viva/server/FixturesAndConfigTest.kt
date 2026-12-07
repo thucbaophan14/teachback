@@ -115,6 +115,13 @@ class FixturesAndConfigTest {
     }
 
     @Test
+    fun configReadsTheDailyClaudeCallLimit() {
+        assertNull(ServerConfig.fromEnv(emptyMap()).liveDailyClaudeCalls)
+        assertEquals(150, ServerConfig.fromEnv(mapOf("LIVE_DAILY_CLAUDE_CALLS" to "150")).liveDailyClaudeCalls)
+        assertFailsWith<IllegalArgumentException> { ServerConfig.fromEnv(mapOf("LIVE_DAILY_CLAUDE_CALLS" to "many")) }
+    }
+
+    @Test
     fun unknownAiModeFailsFast() {
         assertFailsWith<IllegalStateException> { ServerConfig.fromEnv(mapOf("AI_MODE" to "fake")) }
     }

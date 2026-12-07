@@ -1,0 +1,11 @@
+.git
+.gradle
+.kotlin
+.idea
+.claude
+**/build
+app/iosApp
+data
+server/data
+.env
+local.properties

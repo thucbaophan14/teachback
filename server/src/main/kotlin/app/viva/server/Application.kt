@@ -7,10 +7,12 @@ import app.viva.model.HealthResponse
 import app.viva.model.VivaJson
 import app.viva.server.ai.AiServices
 import app.viva.server.ai.ClaudeGrader
+import app.viva.server.ai.DailyCallBudget
 import app.viva.server.ai.GroqTranscriber
 import app.viva.server.ai.MockAi
 import app.viva.server.ai.WhisperLiveTranscriber
 import app.viva.server.ai.providerHttpClient
+import app.viva.server.ai.withDailyBudget
 import app.viva.server.pipeline.AttemptProcessor
 import app.viva.server.routes.ApiException
 import app.viva.server.routes.attemptRoutes
@@ -74,7 +76,7 @@ fun Application.module(config: ServerConfig = ServerConfig.fromEnv()) {
 }
 
 private fun createAiServices(config: ServerConfig): AiServices = when (config.aiMode) {
-    AiMode.MOCK -> MockAi(config.mockStepDelay).let { AiServices(transcriber = it, grader = it, liveTranscriber = it) }
+    AiMode.MOCK -> mockAiServices(config)
 
     AiMode.LIVE -> {
         val missing = config.missingLiveSettings()
@@ -83,7 +85,7 @@ private fun createAiServices(config: ServerConfig): AiServices = when (config.ai
         }
         val client = providerHttpClient()
         val transcriber = GroqTranscriber(client, apiKey = config.groqApiKey.orEmpty(), model = config.whisperModel)
-        AiServices(
+        val live = AiServices(
             transcriber = transcriber,
             liveTranscriber = WhisperLiveTranscriber(transcriber),
             grader = ClaudeGrader(
@@ -91,8 +93,13 @@ private fun createAiServices(config: ServerConfig): AiServices = when (config.ai
                 model = config.claudeModel.orEmpty(),
             ),
         )
+        val dailyLimit = config.liveDailyClaudeCalls
+        if (dailyLimit == null) live else live.withDailyBudget(mockAiServices(config), DailyCallBudget(dailyLimit))
     }
 }
+
+private fun mockAiServices(config: ServerConfig): AiServices =
+    MockAi(config.mockStepDelay).let { AiServices(transcriber = it, grader = it, liveTranscriber = it) }
 
 /** Attempts that were being processed when the server stopped can never finish, so they are marked FAILED. */
 private fun failInterruptedAttempts(repos: Repositories) {

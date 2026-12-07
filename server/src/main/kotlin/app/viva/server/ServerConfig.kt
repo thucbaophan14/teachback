@@ -15,6 +15,8 @@ data class ServerConfig(
     val anthropicApiKey: String? = null,
     val claudeModel: String? = null,
     val whisperModel: String = DEFAULT_WHISPER_MODEL,
+    /** Claude calls allowed per UTC day in live mode; after that the server answers with mock AI. */
+    val liveDailyClaudeCalls: Int? = null,
     /** Delay per pipeline step in mock mode (SPEC 8.5). */
     val mockStepDelay: Duration = DEFAULT_MOCK_STEP_DELAY,
     val seedDemoData: Boolean = true,
@@ -45,6 +47,11 @@ data class ServerConfig(
                 anthropicApiKey = env["ANTHROPIC_API_KEY"],
                 claudeModel = env["CLAUDE_MODEL"],
                 whisperModel = env["WHISPER_MODEL"] ?: DEFAULT_WHISPER_MODEL,
+                liveDailyClaudeCalls = env["LIVE_DAILY_CLAUDE_CALLS"]?.takeIf { it.isNotBlank() }?.let {
+                    requireNotNull(it.toIntOrNull()?.takeIf { n -> n >= 0 }) {
+                        "LIVE_DAILY_CLAUDE_CALLS must be a whole number, was '$it'"
+                    }
+                },
             )
         }
     }

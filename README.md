@@ -25,9 +25,6 @@ And a few help the teacher teach the next lesson:
 Built with Kotlin Multiplatform and Compose Multiplatform for **Android, iOS and Desktop**, with a
 **Ktor server** that shares its models and grading rules with the apps.
 
-> TODO before submission: GIF of the student flow, screenshots (iOS student result, desktop teacher
-> dashboard, Android recording) and the screencast link.
-
 ## Quick try (2 minutes, no server)
 
 ```bash
@@ -41,6 +38,27 @@ highlighted in yellow; in the demo the cursor follows the prepared transcript. R
 see *Since your last try*: in the demo, the second try is one step better on the point the follow-up
 question asked about.
 
+## Try it with real AI (hosted server)
+
+The apps connect to a hosted server at **https://teachback.onrender.com** by default. It runs in live
+mode (Groq Whisper + Claude), so nothing needs to be set up and no keys are needed:
+
+1. `./gradlew :app:desktopApp:run` (or any target below).
+2. Choose **I'm a student** and enter the join code **PHYS26** (physics) or **DGNL26** (logic and data
+   analysis).
+3. Pick a topic, explain it out loud, and send the recording.
+4. To see the teacher side, go back, choose **I'm a teacher** and open the class with the teacher key
+   **demo-teacher-token** (or **dgnl-teacher-token**).
+
+Notes:
+
+- The server is on a free plan. If nobody used it for a while, the first request can take about a
+  minute while it wakes up.
+- To keep costs bounded, the server allows a fixed number of Claude calls per day
+  (`LIVE_DAILY_CLAUDE_CALLS`). After that it answers with the mock fixtures until the next day (UTC).
+- The free plan has no persistent disk: classes and recordings made on the hosted server are reset
+  when it restarts. The two seeded classes always come back.
+
 ## Run each target
 
 Requirements: JDK 21 (Gradle downloads it if missing), Android SDK for Android, Xcode for iOS.
@@ -51,8 +69,9 @@ Requirements: JDK 21 (Gradle downloads it if missing), Android SDK for Android, 
 | Android | Start an emulator in Android Studio, then `./gradlew :app:androidApp:installDebug`, or open the project in Android Studio and run `androidApp` |
 | iOS | Open `app/iosApp/iosApp.xcodeproj` in Xcode, pick an iOS simulator, Run |
 
-The apps talk to `http://localhost:8080` (iOS simulator, desktop) or `http://10.0.2.2:8080`
-(Android emulator) until you change it in **Settings** on the welcome screen.
+The apps talk to the hosted server above. To use your own server, open **Settings** on the welcome
+screen and enter `http://localhost:8080` (desktop, iOS simulator) or `http://10.0.2.2:8080` (Android
+emulator).
 
 ## Run the server
 
@@ -82,11 +101,19 @@ set -a && source .env && set +a && ./gradlew :server:run
 | `GROQ_API_KEY` | – | Required in live mode. Create one at console.groq.com |
 | `ANTHROPIC_API_KEY` | – | Required in live mode. Create one in the Anthropic Console |
 | `CLAUDE_MODEL` | – | Required in live mode, a current Claude model id |
+| `LIVE_DAILY_CLAUDE_CALLS` | no limit | Claude calls allowed per UTC day in live mode; after that the server answers with mock AI |
 | `WHISPER_MODEL` | `whisper-large-v3` | |
 | `PORT` | `8080` | |
 | `DATA_DIR` | `./data` | SQLite database and recordings |
 
 Keys live only on the server. The apps never see them.
+
+### Deploy your own
+
+The repository has a `Dockerfile` and a Render Blueprint (`render.yaml`). On
+[Render](https://render.com), choose **New → Blueprint**, pick this repository, and fill in
+`ANTHROPIC_API_KEY`, `GROQ_API_KEY` and `CLAUDE_MODEL` when asked. The server listens on the `PORT`
+that Render sets, and `/api/v1/health` is its health check.
 
 ## How it works
 
@@ -162,9 +189,6 @@ Generated with `scripts/code-share.sh` (non-blank Kotlin lines, tests excluded):
   teacher agree, Cohen's kappa, and which verdicts the AI gets wrong most often (for example "the AI
   said partly covered, you said covered"). Computed in shared code from the teacher's own checks.
 
-> TODO: accuracy test result (AI vs. teacher agreement on 20 recordings), read from the
-> *The AI and you* card after checking every point of 20 live attempts.
-
 ## Checks
 
 ```bash
@@ -179,7 +203,7 @@ package and the iOS framework.
 
 - No real authentication: a student is identified by the id returned when joining, a teacher by a
   key sent as a header. Fine for a classroom demo, not for production.
-- One server, one SQLite file, no deployment.
+- One server, one SQLite file. The hosted demo runs on a free plan without a persistent disk.
 - In live mode, recordings and transcripts are sent to Groq and Anthropic, so the demo samples use
   the author's own voice, not real students.
 - Future: an IELTS-style speaking practice mode. Misconceptions are grouped by shared words, not by
