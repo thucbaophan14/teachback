@@ -63,7 +63,11 @@ fun TopicsScreen(
                     PageHeader(
                         eyebrow = if (state.isDemo) "DEMO MODE" else "HI, ${state.studentName.uppercase()}",
                         title = "Topics",
-                        lead = "Pick a topic and explain it out loud.",
+                        lead = if (state.isDemo) {
+                            "For demonstration only. Results are prepared, not graded."
+                        } else {
+                            "Pick a topic and explain it out loud."
+                        },
                     )
                 }
             }

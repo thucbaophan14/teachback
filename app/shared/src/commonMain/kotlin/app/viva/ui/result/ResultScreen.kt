@@ -189,7 +189,7 @@ private fun DemoBanner(modifier: Modifier) {
     ) {
         Text("Demo mode", style = MaterialTheme.typography.labelLarge, color = VivaColors.Yellow)
         Text(
-            "Showing a prepared result. Connect a server for live grading.",
+            "For demonstration only. This result is prepared, not graded from your recording.",
             style = MaterialTheme.typography.bodyMedium,
             color = VivaColors.Paper,
         )

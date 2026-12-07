@@ -54,7 +54,7 @@ fun WelcomeScreen(
             ChoiceTile(
                 number = "3",
                 title = "Try the demo",
-                description = "No server needed. Four topics with prepared results.",
+                description = "For demonstration only. Prepared results, no real grading.",
                 onClick = viewModel::onTryDemo,
             )
             TextButton(onClick = onSettings) {
