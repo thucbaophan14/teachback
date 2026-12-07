@@ -116,11 +116,10 @@ class ViewModelTest {
     }
 
     @Test
-    fun guessesAreForgottenWhenLeavingTheClass() {
+    fun guessesAreKeptWhenSwitchingClass() {
         session.saveEstimate("a1", SelfEstimate.SOME)
-        assertEquals(SelfEstimate.SOME, session.estimate("a1"))
         session.leaveClass()
-        assertNull(session.estimate("a1"))
+        assertEquals(SelfEstimate.SOME, session.estimate("a1"))
     }
 
     @Test

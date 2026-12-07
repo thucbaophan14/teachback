@@ -53,7 +53,7 @@ class SettingsViewModel(
     /** Leaves the class, closes the teacher class, forgets the server address and deletes recordings. */
     fun onReset() {
         session.reset()
-        teacherSession.close()
+        teacherSession.reset()
         try {
             files.deleteAll()
         } catch (_: IOException) {

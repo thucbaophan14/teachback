@@ -42,7 +42,7 @@ fun TeacherTopicsScreen(
     LaunchedEffect(Unit) { viewModel.load() }
     LaunchedEffect(state.closed) { if (state.closed) onClosed() }
 
-    VivaScaffold(title = "Teacher", action = "Close class" to viewModel::onCloseClass) { padding ->
+    VivaScaffold(title = "Teacher", action = "Switch class" to viewModel::onCloseClass) { padding ->
         ScreenColumn(padding, maxWidth = WideContentMaxWidth) {
             PageHeader(eyebrow = state.className.uppercase(), title = "Topics")
             JoinCodeStrip(state.joinCode, state.teacherKey)

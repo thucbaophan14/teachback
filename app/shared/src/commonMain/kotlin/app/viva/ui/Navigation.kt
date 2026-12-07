@@ -31,6 +31,7 @@ import app.viva.ui.settings.SettingsScreen
 import app.viva.ui.settings.SettingsViewModel
 import app.viva.ui.topics.TopicsScreen
 import app.viva.ui.topics.TopicsViewModel
+import app.viva.ui.welcome.WelcomeDestination
 import app.viva.ui.welcome.WelcomeScreen
 import app.viva.ui.welcome.WelcomeViewModel
 import kotlinx.serialization.Serializable
@@ -105,10 +106,16 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
     NavHost(navController, startDestination = start) {
         composable<WelcomeRoute> {
             WelcomeScreen(
-                viewModel = viewModel { WelcomeViewModel(container.session) },
+                viewModel = viewModel { WelcomeViewModel(container.session, container.teacherSession) },
                 onTeacher = { navController.navigate(TeacherStartRoute) },
                 onStudent = { navController.navigate(JoinRoute) },
-                onDemoStarted = { navController.navigate(TopicsRoute) { popUpTo<WelcomeRoute> { inclusive = true } } },
+                onOpened = { destination ->
+                    val route: Any = when (destination) {
+                        WelcomeDestination.STUDENT_TOPICS -> TopicsRoute
+                        WelcomeDestination.TEACHER_TOPICS -> TeacherTopicsRoute
+                    }
+                    navController.navigate(route) { popUpTo<WelcomeRoute> { inclusive = true } }
+                },
                 onSettings = { navController.navigate(SettingsRoute) },
             )
         }

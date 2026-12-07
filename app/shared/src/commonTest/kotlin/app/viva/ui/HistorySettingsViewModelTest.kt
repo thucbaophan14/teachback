@@ -37,7 +37,7 @@ class HistorySettingsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeRepository()
     private val settings = MapSettings()
-    private val session = StudentSession(settings).apply { saveStudent(Student("st1", "c1", "An")) }
+    private val session = StudentSession(settings).apply { saveStudent(Student("st1", "c1", "An"), "PHYS26") }
     private val teacherSession = TeacherSession(settings)
     private val files = RecordingFiles(TempAppDirs())
 

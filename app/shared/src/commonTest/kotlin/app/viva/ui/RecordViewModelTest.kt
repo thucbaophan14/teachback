@@ -46,7 +46,7 @@ class RecordViewModelTest {
     private val recorder = FakeRecorder()
     private val files = RecordingFiles(TempAppDirs())
     private val clock = TestTimeSource()
-    private val session = StudentSession(MapSettings()).apply { saveStudent(Student("st1", "c1", "An")) }
+    private val session = StudentSession(MapSettings()).apply { saveStudent(Student("st1", "c1", "An"), "PHYS26") }
     private val topic = RecordingTopic(id = "t1", title = "Resistance", timeLimitSec = 60, warnAtSec = 45)
 
     @BeforeTest

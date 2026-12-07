@@ -11,8 +11,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.viva.ui.common.Eyebrow
 import app.viva.ui.common.Gap
 import app.viva.ui.common.PageHeader
 import app.viva.ui.common.ScreenColumn
@@ -24,11 +27,11 @@ fun WelcomeScreen(
     viewModel: WelcomeViewModel,
     onTeacher: () -> Unit,
     onStudent: () -> Unit,
-    onDemoStarted: () -> Unit,
+    onOpened: (WelcomeDestination) -> Unit,
     onSettings: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.demoStarted) { if (state.demoStarted) onDemoStarted() }
+    LaunchedEffect(state.destination) { state.destination?.let(onOpened) }
 
     Scaffold(containerColor = VivaColors.Paper) { padding ->
         ScreenColumn(PaddingValues(top = padding.calculateTopPadding() + 32.dp)) {
@@ -39,6 +42,13 @@ fun WelcomeScreen(
                     "with your own words as evidence.",
             )
             Gap(8.dp)
+            if (state.classes.isNotEmpty()) {
+                Eyebrow("YOUR CLASSES")
+                state.classes.forEach { saved ->
+                    SavedClassRow(saved, onOpen = { viewModel.onOpen(saved) }, onRemove = { viewModel.onRemove(saved) })
+                }
+                Gap(8.dp)
+            }
             ChoiceTile(
                 number = "1",
                 title = "I'm a teacher",
@@ -59,6 +69,22 @@ fun WelcomeScreen(
             )
             TextButton(onClick = onSettings) {
                 Text("Settings", style = MaterialTheme.typography.labelLarge, color = VivaColors.Blue)
+            }
+        }
+    }
+}
+
+/** A remembered class: tap to open it again, or remove it from this device. */
+@Composable
+private fun SavedClassRow(saved: SavedClass, onOpen: () -> Unit, onRemove: () -> Unit) {
+    VivaCard(borderColor = VivaColors.Ink, onClick = onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(saved.title, style = MaterialTheme.typography.titleLarge)
+                Text(saved.subtitle, style = MaterialTheme.typography.bodyLarge)
+            }
+            TextButton(onClick = onRemove) {
+                Text("Remove", style = MaterialTheme.typography.labelLarge, color = VivaColors.Blue)
             }
         }
     }

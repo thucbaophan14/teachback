@@ -40,7 +40,7 @@ class JoinViewModel(private val repository: VivaRepository, private val session:
         viewModelScope.launch {
             try {
                 val student = repository.joinClass(current.joinCode.trim(), current.displayName.trim())
-                session.saveStudent(student)
+                session.saveStudent(student, current.joinCode.trim().uppercase())
                 mutableState.update { it.copy(isJoining = false, joined = true) }
             } catch (e: VivaApiException) {
                 mutableState.update { it.copy(isJoining = false, error = e.message) }

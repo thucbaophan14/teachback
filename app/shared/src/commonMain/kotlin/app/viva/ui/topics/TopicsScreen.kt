@@ -45,7 +45,7 @@ fun TopicsScreen(
 
     VivaScaffold(
         title = if (state.isDemo) "Demo" else "TeachBack",
-        action = (if (state.isDemo) "Exit demo" else "Leave class") to viewModel::onLeaveClass,
+        action = (if (state.isDemo) "Exit demo" else "Switch class") to viewModel::onLeaveClass,
     ) { padding ->
         if (state.isLoading && state.rows.isEmpty()) {
             LoadingBox(Modifier.padding(padding))
