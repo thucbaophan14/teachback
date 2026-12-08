@@ -15,17 +15,22 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.io.File
 import kotlin.math.roundToLong
+import kotlin.time.Duration
 
-/** Speech to text with Groq Whisper, `verbose_json` for segment timings and confidence (SPEC 3.4). */
+/**
+ * Speech to text with Groq Whisper, `verbose_json` for segment timings and confidence (SPEC 3.4).
+ * [rateLimitBackoff] is empty for live chunks: a newer chunk follows in seconds, so retrying is wasted.
+ */
 class GroqTranscriber(
     private val client: HttpClient,
     private val apiKey: String,
     private val model: String,
     private val baseUrl: String = DEFAULT_BASE_URL,
+    private val rateLimitBackoff: List<Duration> = RateLimitBackoff,
 ) : Transcriber {
     override suspend fun transcribe(audio: File, language: Language): Transcript {
         val bytes = audio.readBytes()
-        val response = retryOnRateLimit {
+        val response = retryOnRateLimit(rateLimitBackoff) {
             client.submitFormWithBinaryData(
                 url = "$baseUrl/audio/transcriptions",
                 formData = formData {

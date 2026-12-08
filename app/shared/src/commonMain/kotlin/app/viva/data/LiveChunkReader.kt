@@ -1,12 +1,16 @@
 package app.viva.data
 
 import app.viva.audio.WavInfo
+import app.viva.audio.isSilentPcm16
 import app.viva.audio.nextLiveChunk
 import app.viva.audio.pcmDurationMs
 import app.viva.audio.wavOf
 
-/** A piece of a recording in progress, as a WAV file of its own, starting [startMs] into the recording. */
-class LiveChunk(val wav: ByteArray, val startMs: Long)
+/**
+ * A piece of a recording in progress, as a WAV file of its own, starting [startMs] into the recording.
+ * A [silent] chunk holds no speech and is not worth sending.
+ */
+class LiveChunk(val wav: ByteArray, val startMs: Long, val silent: Boolean = false)
 
 /** Reads new audio from a WAV file that the recorder is still writing, one [LiveChunk] at a time. */
 class LiveChunkReader(
@@ -28,7 +32,7 @@ class LiveChunkReader(
         } else {
             val pcm = files.read(path, offset + range.first, range.last - range.first + 1)
             sentBytes = range.last + 1
-            LiveChunk(wavOf(pcm), startMs = pcmDurationMs(range.first))
+            LiveChunk(wavOf(pcm), startMs = pcmDurationMs(range.first), silent = isSilentPcm16(pcm))
         }
     }
 

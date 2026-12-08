@@ -7,6 +7,7 @@ import app.viva.model.HealthResponse
 import app.viva.model.VivaJson
 import app.viva.server.ai.AiServices
 import app.viva.server.ai.ClaudeGrader
+import app.viva.server.ai.CoolingLiveTranscriber
 import app.viva.server.ai.DailyCallBudget
 import app.viva.server.ai.GroqTranscriber
 import app.viva.server.ai.MockAi
@@ -90,10 +91,19 @@ private fun createAiServices(config: ServerConfig): AiServices = when (config.ai
             "AI_MODE=live needs ${missing.joinToString()}. Set them (see .env.example) or run with AI_MODE=mock."
         }
         val client = providerHttpClient()
-        val transcriber = GroqTranscriber(client, apiKey = config.groqApiKey.orEmpty(), model = config.whisperModel)
+        val apiKey = config.groqApiKey.orEmpty()
         val live = AiServices(
-            transcriber = transcriber,
-            liveTranscriber = WhisperLiveTranscriber(transcriber),
+            transcriber = GroqTranscriber(client, apiKey = apiKey, model = config.whisperModel),
+            liveTranscriber = CoolingLiveTranscriber(
+                WhisperLiveTranscriber(
+                    GroqTranscriber(
+                        client,
+                        apiKey = apiKey,
+                        model = config.whisperModel,
+                        rateLimitBackoff = emptyList(),
+                    ),
+                ),
+            ),
             grader = ClaudeGrader(
                 client = ClaudeGrader.createClient(apiKey = config.anthropicApiKey.orEmpty()),
                 model = config.claudeModel.orEmpty(),

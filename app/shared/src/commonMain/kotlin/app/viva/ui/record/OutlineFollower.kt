@@ -52,12 +52,14 @@ data class OutlineUiState(
  * Shows the topic outline on the recording screen and moves its cursor to the part the student is
  * talking about. Every second it checks for new audio; once a few seconds have been recorded, that
  * chunk is transcribed and [OutlineTracker] decides where the student is. One chunk at a time, so a
- * slow answer delays the next chunk instead of piling up requests. This is only a guide: the full
- * recording is still transcribed and graded as one piece.
+ * slow answer delays the next chunk instead of piling up requests. Silent chunks are not sent, and after
+ * [MAX_FAILURES] failed chunks in a row it stops asking, so an outage does not turn into a stream of
+ * failed calls. This is only a guide: the full recording is still transcribed and graded as one piece.
  */
 class OutlineFollower(private val source: OutlineSource, private val files: RecordingFiles) {
     private val mutableState = MutableStateFlow(OutlineUiState())
     val state: StateFlow<OutlineUiState> = mutableState.asStateFlow()
+    private var failuresInARow = 0
 
     suspend fun load() {
         try {
@@ -76,16 +78,19 @@ class OutlineFollower(private val source: OutlineSource, private val files: Reco
     /** Follows the recording written to [path] until the calling coroutine is cancelled. */
     suspend fun follow(path: String) {
         val reader = LiveChunkReader(files, path)
-        while (true) {
+        failuresInARow = 0
+        while (failuresInARow < MAX_FAILURES) {
             delay(CHECK_INTERVAL_MS)
             val chunk = if (state.value.sections.isEmpty()) null else reader.next()
-            if (chunk != null) hear(chunk)
+            if (chunk != null && !chunk.silent) hear(chunk)
         }
+        mutableState.update { it.copy(notice = "Stopped following. Tap a part to move the cursor.") }
     }
 
     private suspend fun hear(chunk: LiveChunk) {
         try {
             val text = source.transcribe(chunk.wav, chunk.startMs)
+            failuresInARow = 0
             mutableState.update {
                 it.copy(progress = OutlineTracker.heard(it.sections, it.progress, text), notice = null)
             }
@@ -97,10 +102,14 @@ class OutlineFollower(private val source: OutlineSource, private val files: Reco
     }
 
     private fun paused(error: Exception) {
+        failuresInARow++
         mutableState.update { it.copy(notice = "Not following right now. ${error.toUserMessage()}") }
     }
 
-    private companion object {
-        const val CHECK_INTERVAL_MS = 1_000L
+    companion object {
+        /** Failed chunks in a row after which live following stops for the rest of the recording. */
+        const val MAX_FAILURES = 3
+
+        private const val CHECK_INTERVAL_MS = 1_000L
     }
 }

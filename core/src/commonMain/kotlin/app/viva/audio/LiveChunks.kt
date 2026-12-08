@@ -24,3 +24,9 @@ private fun msToBytes(ms: Long): Long {
     val bytes = ms * AudioFormat.BYTES_PER_SECOND / MS_PER_SECOND
     return bytes - bytes % SAMPLE_BYTES
 }
+
+/** Live chunks quieter than this hold no speech worth transcribing. */
+const val LIVE_SILENCE_DB = -50f
+
+/** True when 16-bit PCM [pcm] is too quiet to hold speech, so it is not sent for live transcription. */
+fun isSilentPcm16(pcm: ByteArray): Boolean = pcm16Decibels(pcm) < LIVE_SILENCE_DB

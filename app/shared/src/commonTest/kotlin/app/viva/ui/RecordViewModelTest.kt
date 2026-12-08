@@ -22,6 +22,7 @@ import app.viva.ui.record.TopicOutlineSource
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -227,9 +228,13 @@ class RecordViewModelTest {
         viewModel.onCancel()
     }
 
+    /** [seconds] of a steady tone at about -18 dB, loud enough to count as speech. */
+    private fun speech(seconds: Int) =
+        wavOf(ByteArray(AudioFormat.BYTES_PER_SECOND * seconds) { if (it % 2 == 0) 0 else 0x10 })
+
     @Test
     fun liveTranscriptMovesTheCursor() = outlineTest { created ->
-        recorder.audioOnStart = wavOf(ByteArray(AudioFormat.BYTES_PER_SECOND * 5))
+        recorder.audioOnStart = speech(5)
         repository.liveTexts += "and a longer wire has more resistance"
         val viewModel = viewModelWithOutline().also(created::add)
 
@@ -251,6 +256,43 @@ class RecordViewModelTest {
     }
 
     @Test
+    fun silentChunksAreNotSent() = outlineTest { created ->
+        recorder.audioOnStart = wavOf(ByteArray(AudioFormat.BYTES_PER_SECOND * 5))
+        val viewModel = viewModelWithOutline().also(created::add)
+
+        advanceTimeBy(1_100)
+        assertTrue(repository.liveChunks.isEmpty())
+        viewModel.onCancel()
+    }
+
+    @Test
+    fun liveFollowingStopsAfterFailuresInARow() = outlineTest { _ ->
+        var calls = 0
+        val unreachable = object : VivaRepository by repository {
+            override suspend fun liveTranscript(topicId: String, wav: ByteArray, startMs: Long): String {
+                calls++
+                throw VivaApiException("Live following is not available right now.")
+            }
+        }
+        repository.topics = listOf(
+            TopicForStudent("t1", "Resistance", Language.EN, 60, 45, TopicMode.STUDENT_CHOOSES, outline),
+        )
+        val follower = OutlineFollower(TopicOutlineSource(topic.id, unreachable, session), files)
+        follower.load()
+        val path = files.attemptAudioPath("live")
+        val job = launch { follower.follow(path) }
+
+        // The recording keeps growing by five seconds every check, so there is always a new chunk to send.
+        for (seconds in 5..50 step 5) {
+            files.write(path, speech(seconds))
+            advanceTimeBy(1_100)
+        }
+        assertEquals(OutlineFollower.MAX_FAILURES, calls)
+        assertTrue(job.isCompleted)
+        assertNotNull(follower.state.value.notice)
+    }
+
+    @Test
     fun withoutAnOutlineSourceThereIsNoOutline() = runTest(dispatcher) {
         val viewModel = startedViewModel()
         assertTrue(viewModel.state.value.outline.sections.isEmpty())
@@ -259,7 +301,7 @@ class RecordViewModelTest {
 
     @Test
     fun failedLiveTranscriptShowsANoticeAndTappingStillWorks() = outlineTest { created ->
-        recorder.audioOnStart = wavOf(ByteArray(AudioFormat.BYTES_PER_SECOND * 5))
+        recorder.audioOnStart = speech(5)
         val unreachable = object : VivaRepository by repository {
             override suspend fun liveTranscript(topicId: String, wav: ByteArray, startMs: Long): String =
                 throw VivaApiException("Cannot reach the server.")

@@ -158,6 +158,18 @@ class GroqTranscriberTest {
     }
 
     @Test
+    fun liveTranscriberWithoutBackoffDoesNotRetryRateLimits() = runTest {
+        val recorder = Recorder()
+        val client = recorder.client { respond("slow down", HttpStatusCode.TooManyRequests) }
+        val audio = File.createTempFile("viva", ".wav")
+        assertFailsWith<AiProviderException> {
+            GroqTranscriber(client, "key", "m", "http://groq", rateLimitBackoff = emptyList())
+                .transcribe(audio, Language.EN)
+        }
+        assertEquals(1, recorder.requests.size)
+    }
+
+    @Test
     fun httpErrorBecomesProviderException() = runTest {
         val client = Recorder().client { respond("""{"error": "bad key"}""", HttpStatusCode.Unauthorized) }
         val audio = File.createTempFile("viva", ".wav")
