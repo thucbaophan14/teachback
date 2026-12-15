@@ -6,17 +6,22 @@ import app.viva.api.VivaApiException
 import app.viva.data.RecordingFiles
 import app.viva.data.StudentSession
 import app.viva.data.TeacherSession
+import app.viva.feedback.RatingCounts
 import app.viva.model.Agreement
 import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
 import app.viva.model.Classroom
 import app.viva.model.CreatedClassroom
+import app.viva.model.FeedbackEntry
+import app.viva.model.FeedbackRating
+import app.viva.model.FeedbackSubject
 import app.viva.model.KeyPoint
 import app.viva.model.Language
 import app.viva.model.MisconceptionStat
 import app.viva.model.PointResult
 import app.viva.model.PointStat
 import app.viva.model.Review
+import app.viva.model.StudentFeedback
 import app.viva.model.StudentRow
 import app.viva.model.Topic
 import app.viva.model.TopicStatus
@@ -103,6 +108,10 @@ class FakeTeacherRepository :
         overrides += Triple(keyPointId, verdict, note)
         return checkNotNull(attempt)
     }
+
+    var feedback: Result<List<FeedbackEntry>> = Result.success(emptyList())
+
+    override suspend fun topicFeedback(topicId: String): List<FeedbackEntry> = feedback.getOrThrow()
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -270,6 +279,30 @@ class TeacherViewModelTest {
         assertEquals("0.71", agreement.kappa)
         assertEquals(AgreementStrength.SUBSTANTIAL, agreement.strength)
         assertEquals(3, agreement.disagreements.size)
+    }
+
+    @Test
+    fun dashboardCountsStudentFeedbackAndStillLoadsWithoutIt() = runTest(dispatcher) {
+        repository.topics +=
+            Topic("t1", "c1", "Resistance", Language.EN, "", emptyList(), status = TopicStatus.PUBLISHED)
+        repository.summary = TopicSummary("t1", 1, emptyList(), emptyList(), emptyList())
+        fun entry(id: String, rating: FeedbackRating) = FeedbackEntry(
+            StudentFeedback(id, "a$id", "t1", "s$id", FeedbackSubject.GRADING, rating, "", createdAt = 0),
+            displayName = "An",
+        )
+        repository.feedback = Result.success(listOf(entry("1", FeedbackRating.YES), entry("2", FeedbackRating.NO)))
+        val viewModel = DashboardViewModel(repository, repository, session, "t1")
+        viewModel.load()
+        runCurrent()
+
+        assertEquals(RatingCounts(yes = 1, no = 1), viewModel.state.value.feedbackCounts[FeedbackSubject.GRADING])
+        assertEquals(2, viewModel.state.value.feedback.size)
+
+        repository.feedback = Result.failure(VivaApiException("Offline"))
+        viewModel.load()
+        runCurrent()
+        assertNull(viewModel.state.value.error)
+        assertTrue(viewModel.state.value.feedback.isEmpty())
     }
 
     @Test

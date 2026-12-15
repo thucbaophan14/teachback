@@ -21,7 +21,8 @@ import kotlin.time.Duration
 class MockAi(private val stepDelay: Duration) :
     Transcriber,
     Grader,
-    LiveTranscriber {
+    LiveTranscriber,
+    Tutor {
     private val transcript = fixture("transcript.json", Transcript.serializer())
     private val review = fixture("review.json", Review.serializer())
     private val followUp = fixture("follow_up.json", FollowUp.serializer())
@@ -74,6 +75,14 @@ class MockAi(private val stepDelay: Duration) :
         delay(stepDelay)
         return keyPoints.asKeyPoints
     }
+
+    /** A fixed answer that costs nothing, so the whole flow works without keys. */
+    override suspend fun answer(prompt: TutorPrompt): TutorAnswer = TutorAnswer(
+        text = "Mock mode: with AI_MODE=live, the tutor would answer your question about " +
+            "\"${prompt.topicTitle}\" here.",
+        inputTokens = 0,
+        outputTokens = 0,
+    )
 
     private companion object {
         const val MOCK_SECTION_MS = 20_000L

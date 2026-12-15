@@ -6,7 +6,11 @@ import app.viva.api.ClassReviewRepository
 import app.viva.api.TeacherRepository
 import app.viva.api.VivaApiException
 import app.viva.data.TeacherSession
+import app.viva.feedback.RatingCounts
+import app.viva.feedback.feedbackCounts
 import app.viva.model.AnalogyCheck
+import app.viva.model.FeedbackEntry
+import app.viva.model.FeedbackSubject
 import app.viva.model.KeyPoint
 import app.viva.model.MisconceptionStat
 import app.viva.model.StudentRow
@@ -57,6 +61,10 @@ data class DashboardUiState(
     val agreement: AgreementView? = null,
     /** Analogies across the class, the ones that hold up first (SPEC 5.7). */
     val analogies: List<AnalogyItem> = emptyList(),
+    /** Students' ratings of the grading and the tutor, one per student, attempt and subject. */
+    val feedbackCounts: Map<FeedbackSubject, RatingCounts> = emptyMap(),
+    /** The newest feedback, to read. */
+    val feedback: List<FeedbackEntry> = emptyList(),
 )
 
 /**
@@ -81,6 +89,7 @@ class DashboardViewModel(
                 val topic = repository.teacherTopics(classroom.id).firstOrNull { it.id == topicId }
                     ?: throw VivaApiException("This topic no longer exists.")
                 val summary = review.topicSummary(topicId)
+                val feedback = loadFeedback()
                 val numbers = topic.keyPoints.withIndex().associate { (index, point) ->
                     point.id to (index + 1 to point)
                 }
@@ -103,6 +112,8 @@ class DashboardViewModel(
                                 AnalogyItem(row, entry.analogy, entry.analogy.holdsUp)
                             }
                         },
+                        feedbackCounts = feedbackCounts(feedback.map { entry -> entry.feedback }),
+                        feedback = feedback.take(FEEDBACK_LIMIT),
                         agreement = summary.agreement?.let { agreement ->
                             AgreementView(
                                 percent = agreement.percent,
@@ -120,6 +131,14 @@ class DashboardViewModel(
             }
         }
     }
+
+    /** Best effort: the class results are still shown when feedback cannot be loaded. */
+    private suspend fun loadFeedback(): List<FeedbackEntry> = try {
+        review.topicFeedback(topicId)
+    } catch (_: VivaApiException) {
+        emptyList()
+    }
 }
 
 private const val DISAGREEMENT_LIMIT = 3
+private const val FEEDBACK_LIMIT = 20

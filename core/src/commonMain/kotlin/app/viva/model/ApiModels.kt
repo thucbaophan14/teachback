@@ -38,4 +38,5 @@ object ApiPaths {
     const val PART_STUDENT_ID = "studentId"
     const val PART_AUDIO = "audio"
     const val PART_START_MS = "startMs"
+    const val PART_FEEDBACK = "feedback"
 }

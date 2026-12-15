@@ -42,4 +42,14 @@ interface Grader {
     suspend fun extractKeyPoints(sourceText: String, language: Language): List<KeyPoint>
 }
 
-class AiServices(val transcriber: Transcriber, val grader: Grader, val liveTranscriber: LiveTranscriber)
+class AiServices(
+    val transcriber: Transcriber,
+    val grader: Grader,
+    val liveTranscriber: LiveTranscriber,
+    val tutor: Tutor,
+    /**
+     * Transcribes students' voice feedback. `null` in mock mode, where the fixture transcript would not
+     * match what the student said; the voice note is then kept without text.
+     */
+    val voiceNoteTranscriber: Transcriber? = null,
+)

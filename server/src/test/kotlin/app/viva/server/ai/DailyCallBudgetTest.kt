@@ -8,6 +8,7 @@ import java.io.File
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration
@@ -32,7 +33,7 @@ class DailyCallBudgetTest {
     @Test
     fun aiFallsBackToMockOnceTheBudgetIsSpent() = runBlocking {
         val mock = MockAi(Duration.ZERO)
-        val fallback = AiServices(transcriber = mock, grader = mock, liveTranscriber = mock)
+        val fallback = AiServices(transcriber = mock, grader = mock, liveTranscriber = mock, tutor = mock)
         val liveKeyPoints = listOf(KeyPoint(id = "", statement = "live"))
         val liveTranscript = Transcript(segments = emptyList())
         val live = AiServices(
@@ -41,6 +42,7 @@ class DailyCallBudgetTest {
                 override suspend fun extractKeyPoints(sourceText: String, language: Language) = liveKeyPoints
             },
             liveTranscriber = { _, _, _ -> "live" },
+            tutor = { TutorAnswer("live", 1, 1) },
         )
         val ai = live.withDailyBudget(fallback, DailyCallBudget(limit = 1) { today })
 
@@ -51,5 +53,18 @@ class DailyCallBudgetTest {
             mock.transcribe(File("unused.wav"), Language.EN),
             ai.transcriber.transcribe(File("unused.wav"), Language.EN),
         )
+    }
+
+    @Test
+    fun tutorStopsInsteadOfFallingBackOnceTheBudgetIsSpent() = runBlocking {
+        val mock = MockAi(Duration.ZERO)
+        val fallback = AiServices(transcriber = mock, grader = mock, liveTranscriber = mock, tutor = mock)
+        val live = AiServices(mock, mock, mock, tutor = { TutorAnswer("live", 1, 1) })
+        val ai = live.withDailyBudget(fallback, DailyCallBudget(limit = 1) { today })
+        val prompt = TutorPrompt("Resistance", system = "", history = emptyList(), question = "Why?")
+
+        assertEquals("live", ai.tutor.answer(prompt).text)
+        assertFailsWith<AiBudgetSpentException> { ai.tutor.answer(prompt) }
+        Unit
     }
 }

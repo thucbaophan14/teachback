@@ -3,6 +3,7 @@ package app.viva.demo
 import app.viva.api.VivaApiException
 import app.viva.audio.AudioFormat
 import app.viva.audio.wavHeader
+import app.viva.model.AskTutorRequest
 import app.viva.model.AttemptStatus
 import app.viva.model.Evidence
 import app.viva.model.FollowUp
@@ -81,6 +82,13 @@ class DemoRepositoryTest {
         assertEquals(AttemptStatus.DONE, done.status)
         assertEquals(25_000, done.durationMs)
         assertEquals("Why?", done.followUp?.question)
+    }
+
+    @Test
+    fun tutorSaysItNeedsAServer() = runTest {
+        val id = repository.uploadAttempt("t1", "demo-student", wav(25)).id
+        val reply = repository.askTutor(id, AskTutorRequest(studentId = "demo-student", question = "Why?"))
+        assertEquals(DemoRepository.DEMO_TUTOR_ANSWER, reply.answer)
     }
 
     @Test

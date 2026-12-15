@@ -1,15 +1,25 @@
 package app.viva.api
 
+import app.viva.model.AskTutorRequest
 import app.viva.model.Attempt
 import app.viva.model.HealthResponse
+import app.viva.model.SendFeedbackRequest
 import app.viva.model.Student
+import app.viva.model.StudentFeedback
 import app.viva.model.TopicForStudent
+import app.viva.model.TutorReply
+
+/** Sends a student's feedback on an attempt; the feedback screen needs nothing else. */
+fun interface FeedbackSender {
+    /** Sends the feedback, with an optional WAV voice note. */
+    suspend fun sendFeedback(attemptId: String, request: SendFeedbackRequest, voice: ByteArray?): StudentFeedback
+}
 
 /**
  * Everything the student screens need from the backend. The network client implements it, and
  * so does the demo mode (SPEC 10) with bundled data, so screens never know which one they use.
  */
-interface VivaRepository {
+interface VivaRepository : FeedbackSender {
     suspend fun health(): HealthResponse
 
     suspend fun joinClass(joinCode: String, displayName: String): Student
@@ -35,6 +45,12 @@ interface VivaRepository {
 
     /** Uploads a spoken answer to the attempt's follow-up question; returns the attempt with the answer graded. */
     suspend fun answerFollowUp(attemptId: String, wav: ByteArray): Attempt
+
+    /**
+     * Asks the AI tutor about a graded attempt. Fails with HTTP 429 once the student has used up
+     * today's allowance.
+     */
+    suspend fun askTutor(attemptId: String, request: AskTutorRequest): TutorReply
 }
 
 /** A request failed. [message] is readable and can be shown to the user as it is. */

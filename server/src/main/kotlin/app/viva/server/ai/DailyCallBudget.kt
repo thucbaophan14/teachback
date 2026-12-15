@@ -41,6 +41,9 @@ class DailyCallBudget(private val limit: Int, private val today: () -> LocalDate
     }
 }
 
+/** Today's budget of Claude calls is spent; the tutor is unavailable until tomorrow (UTC). */
+class AiBudgetSpentException : Exception("The daily Claude call budget is spent")
+
 /**
  * Live AI that falls back to [fallback] (mock mode) once today's [budget] of Claude calls is spent.
  * Transcription only checks the budget, so a recording that starts on mock is also graded on mock.
@@ -56,6 +59,10 @@ fun AiServices.withDailyBudget(fallback: AiServices, budget: DailyCallBudget): A
             transcriber.transcribeLive(topic, audio, startMs)
         },
         grader = BudgetedGrader(live.grader, fallback.grader, budget),
+        // A made-up answer to a real question would mislead the student, so the tutor has no mock fallback.
+        tutor = { prompt -> if (budget.tryTake()) live.tutor.answer(prompt) else throw AiBudgetSpentException() },
+        // Speech to text is not a Claude call, so voice feedback is transcribed whatever the budget.
+        voiceNoteTranscriber = live.voiceNoteTranscriber,
     )
 }
 

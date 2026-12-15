@@ -3,6 +3,7 @@ package app.viva.api
 import app.viva.model.Attempt
 import app.viva.model.Classroom
 import app.viva.model.CreatedClassroom
+import app.viva.model.FeedbackEntry
 import app.viva.model.KeyPoint
 import app.viva.model.Language
 import app.viva.model.Topic
@@ -40,4 +41,7 @@ interface ClassReviewRepository {
 
     /** Sets or, with a `null` [verdict], removes the teacher's verdict for one key point. */
     suspend fun overridePoint(attemptId: String, keyPointId: String, verdict: Verdict?, note: String?): Attempt
+
+    /** What students said about the grading and the AI tutor on this topic, newest first. */
+    suspend fun topicFeedback(topicId: String): List<FeedbackEntry>
 }

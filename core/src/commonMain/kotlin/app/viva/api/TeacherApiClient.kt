@@ -5,6 +5,7 @@ import app.viva.model.Classroom
 import app.viva.model.CreateClassRequest
 import app.viva.model.CreatedClassroom
 import app.viva.model.ExtractKeyPointsRequest
+import app.viva.model.FeedbackEntry
 import app.viva.model.KeyPoint
 import app.viva.model.Language
 import app.viva.model.OverrideRequest
@@ -58,4 +59,7 @@ class ClassReviewApiClient(private val http: ApiHttp) : ClassReviewRepository {
     ): Attempt = http.request {
         patch(http.url("/attempts/$attemptId/points/$keyPointId")) { jsonBody(OverrideRequest(verdict, note)) }
     }
+
+    override suspend fun topicFeedback(topicId: String): List<FeedbackEntry> =
+        http.request { get(http.url("/topics/$topicId/feedback")) }
 }

@@ -37,6 +37,8 @@ enum class ResultTab { FEEDBACK, TRANSCRIPT }
 data class ResultUiState(
     val isLoading: Boolean = true,
     val error: String? = null,
+    /** Who recorded the attempt; the tutor only answers them. */
+    val studentId: String = "",
     val scorePercent: Int = 0,
     val summary: String = "",
     val cards: List<NumberedPoint> = emptyList(),
@@ -110,6 +112,7 @@ class ResultViewModel(
                 mutableState.update {
                     it.copy(
                         isLoading = false,
+                        studentId = attempt.studentId,
                         scorePercent = review.scorePercent,
                         summary = review.summary,
                         cards = review.cardsForStudent(),

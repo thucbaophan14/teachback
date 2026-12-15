@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.viva.model.AnalogyCheck
 import app.viva.model.Evidence
+import app.viva.model.FeedbackRating
+import app.viva.model.FeedbackSubject
 import app.viva.model.Mapping
 import app.viva.model.Segment
 import app.viva.model.Verdict
@@ -52,6 +55,7 @@ import app.viva.ui.common.PillTabs
 import app.viva.ui.common.PlayIcon
 import app.viva.ui.common.ProgressRing
 import app.viva.ui.common.QuoteRow
+import app.viva.ui.common.SecondaryButton
 import app.viva.ui.common.Tag
 import app.viva.ui.common.TagStyle
 import app.viva.ui.common.VivaCard
@@ -60,10 +64,20 @@ import app.viva.ui.common.VivaScaffold
 import app.viva.ui.common.VivaShapes
 import app.viva.ui.common.label
 import app.viva.ui.common.tagStyle
+import app.viva.ui.feedback.label
+import app.viva.ui.feedback.question
 import kotlinx.coroutines.flow.first
 
 @Composable
-fun ResultScreen(viewModel: ResultViewModel, onBack: () -> Unit, onAnswerFollowUp: (question: String) -> Unit) {
+fun ResultScreen(
+    viewModel: ResultViewModel,
+    onBack: () -> Unit,
+    onAnswerFollowUp: (question: String) -> Unit,
+    /** Opens the tutor; [point] is the card asked about, `null` for the whole result. */
+    onAsk: (studentId: String, point: NumberedPoint?) -> Unit,
+    /** Opens the feedback form with the answer the student tapped. */
+    onFeedback: (studentId: String, rating: FeedbackRating) -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
@@ -105,7 +119,13 @@ fun ResultScreen(viewModel: ResultViewModel, onBack: () -> Unit, onAnswerFollowU
                 }
                 state.playbackError?.let { item { ErrorCard(it, width) } }
                 when (state.tab) {
-                    ResultTab.FEEDBACK -> feedbackItems(state, viewModel, width, onAnswerFollowUp)
+                    ResultTab.FEEDBACK -> {
+                        feedbackItems(state, viewModel, width, onAnswerFollowUp) { point ->
+                            onAsk(state.studentId, point)
+                        }
+                        if (!state.isDemo) item { FairnessCard(width) { onFeedback(state.studentId, it) } }
+                    }
+
                     ResultTab.TRANSCRIPT -> transcriptItems(state.segments, width)
                 }
             }
@@ -118,6 +138,7 @@ private fun LazyListScope.feedbackItems(
     viewModel: ResultViewModel,
     width: Modifier,
     onAnswerFollowUp: (question: String) -> Unit,
+    onAsk: (NumberedPoint?) -> Unit,
 ) {
     items(state.cards, key = { it.result.keyPointId }) { card ->
         PointCard(
@@ -125,6 +146,7 @@ private fun LazyListScope.feedbackItems(
             change = state.changes[card.result.keyPointId],
             playing = state.playing,
             onPlay = viewModel::onPlay,
+            onAsk = { onAsk(card) },
             modifier = width,
         )
     }
@@ -146,6 +168,7 @@ private fun LazyListScope.feedbackItems(
             )
         }
     }
+    item { SecondaryButton("Ask AI", onClick = { onAsk(null) }, modifier = width.padding(top = 8.dp)) }
 }
 
 private fun LazyListScope.transcriptItems(segments: List<Segment>, width: Modifier) {
@@ -262,6 +285,7 @@ private fun PointCard(
     change: PointChange?,
     playing: Evidence?,
     onPlay: (Evidence) -> Unit,
+    onAsk: () -> Unit,
     modifier: Modifier,
 ) {
     val verdict = card.result.effectiveVerdict
@@ -286,5 +310,21 @@ private fun PointCard(
         card.result.evidence.forEach { evidence ->
             QuoteRow(evidence.quote, evidence.startMs, isPlaying = playing == evidence) { onPlay(evidence) }
         }
+        TextButton(onClick = onAsk, contentPadding = PaddingValues(0.dp)) {
+            Text("Ask about this", style = MaterialTheme.typography.labelLarge, color = VivaColors.Blue)
+        }
+    }
+}
+
+/** One tap rates the grading; the feedback form then opens for more detail. */
+@Composable
+private fun FairnessCard(modifier: Modifier, onRating: (FeedbackRating) -> Unit) {
+    VivaCard(modifier.padding(top = 8.dp)) {
+        Text(FeedbackSubject.GRADING.question(), style = MaterialTheme.typography.titleMedium)
+        PillTabs(
+            options = FeedbackRating.entries.map { it.label() },
+            selected = -1,
+            onSelect = { onRating(FeedbackRating.entries[it]) },
+        )
     }
 }

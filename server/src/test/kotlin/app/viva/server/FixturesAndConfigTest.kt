@@ -122,6 +122,21 @@ class FixturesAndConfigTest {
     }
 
     @Test
+    fun configReadsPricesAndTheTutorLimit() {
+        val defaults = ServerConfig.fromEnv(emptyMap())
+        assertNull(defaults.claudeInputUsdPerMillion)
+        assertEquals(1.0, defaults.tutorDailyUsd)
+
+        val config = ServerConfig.fromEnv(
+            mapOf("CLAUDE_INPUT_USD_PER_MTOK" to "4", "CLAUDE_OUTPUT_USD_PER_MTOK" to "20", "TUTOR_DAILY_USD" to "0.5"),
+        )
+        assertEquals(4.0, config.claudeInputUsdPerMillion)
+        assertEquals(20.0, config.claudeOutputUsdPerMillion)
+        assertEquals(0.5, config.tutorDailyUsd)
+        assertFailsWith<IllegalArgumentException> { ServerConfig.fromEnv(mapOf("TUTOR_DAILY_USD" to "-1")) }
+    }
+
+    @Test
     fun unknownAiModeFailsFast() {
         assertFailsWith<IllegalStateException> { ServerConfig.fromEnv(mapOf("AI_MODE" to "fake")) }
     }
@@ -129,10 +144,23 @@ class FixturesAndConfigTest {
     @Test
     fun liveModeListsMissingSettings() {
         assertEquals(
-            listOf("GROQ_API_KEY", "ANTHROPIC_API_KEY", "CLAUDE_MODEL"),
+            listOf(
+                "GROQ_API_KEY",
+                "ANTHROPIC_API_KEY",
+                "CLAUDE_MODEL",
+                "CLAUDE_INPUT_USD_PER_MTOK",
+                "CLAUDE_OUTPUT_USD_PER_MTOK",
+            ),
             ServerConfig(aiMode = AiMode.LIVE).missingLiveSettings(),
         )
-        val complete = ServerConfig(aiMode = AiMode.LIVE, groqApiKey = "g", anthropicApiKey = "k", claudeModel = "m")
+        val complete = ServerConfig(
+            aiMode = AiMode.LIVE,
+            groqApiKey = "g",
+            anthropicApiKey = "k",
+            claudeModel = "m",
+            claudeInputUsdPerMillion = 4.0,
+            claudeOutputUsdPerMillion = 20.0,
+        )
         assertEquals(emptyList(), complete.missingLiveSettings())
     }
 }

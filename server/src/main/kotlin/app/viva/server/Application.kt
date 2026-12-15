@@ -7,6 +7,7 @@ import app.viva.model.HealthResponse
 import app.viva.model.VivaJson
 import app.viva.server.ai.AiServices
 import app.viva.server.ai.ClaudeGrader
+import app.viva.server.ai.ClaudeTutor
 import app.viva.server.ai.CoolingLiveTranscriber
 import app.viva.server.ai.DailyCallBudget
 import app.viva.server.ai.GroqTranscriber
@@ -16,12 +17,17 @@ import app.viva.server.ai.providerHttpClient
 import app.viva.server.ai.withDailyBudget
 import app.viva.server.pipeline.AttemptProcessor
 import app.viva.server.routes.ApiException
+import app.viva.server.routes.TutorSettings
 import app.viva.server.routes.attemptRoutes
 import app.viva.server.routes.classRoutes
+import app.viva.server.routes.feedbackRoutes
 import app.viva.server.routes.liveRoutes
 import app.viva.server.routes.reviewRoutes
 import app.viva.server.routes.topicRoutes
+import app.viva.server.routes.tutorRoutes
 import app.viva.server.storage.Repositories
+import app.viva.tutor.TokenPrice
+import app.viva.tutor.TutorAllowance
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -39,6 +45,8 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import org.slf4j.event.Level
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 fun main() {
     val config = ServerConfig.fromEnv()
@@ -78,6 +86,8 @@ fun Application.module(config: ServerConfig = ServerConfig.fromEnv()) {
             topicRoutes(repos, ai.grader)
             liveRoutes(repos, ai.liveTranscriber)
             reviewRoutes(repos)
+            tutorRoutes(repos, tutorSettings(config, ai))
+            feedbackRoutes(repos, ai.voiceNoteTranscriber)
         }
     }
 }
@@ -92,8 +102,11 @@ private fun createAiServices(config: ServerConfig): AiServices = when (config.ai
         }
         val client = providerHttpClient()
         val apiKey = config.groqApiKey.orEmpty()
+        val claude = ClaudeGrader.createClient(apiKey = config.anthropicApiKey.orEmpty())
+        val model = config.claudeModel.orEmpty()
+        val groq = GroqTranscriber(client, apiKey = apiKey, model = config.whisperModel)
         val live = AiServices(
-            transcriber = GroqTranscriber(client, apiKey = apiKey, model = config.whisperModel),
+            transcriber = groq,
             liveTranscriber = CoolingLiveTranscriber(
                 WhisperLiveTranscriber(
                     GroqTranscriber(
@@ -104,10 +117,9 @@ private fun createAiServices(config: ServerConfig): AiServices = when (config.ai
                     ),
                 ),
             ),
-            grader = ClaudeGrader(
-                client = ClaudeGrader.createClient(apiKey = config.anthropicApiKey.orEmpty()),
-                model = config.claudeModel.orEmpty(),
-            ),
+            grader = ClaudeGrader(client = claude, model = model),
+            tutor = ClaudeTutor(client = claude, model = model),
+            voiceNoteTranscriber = groq,
         )
         val dailyLimit = config.liveDailyClaudeCalls
         if (dailyLimit == null) live else live.withDailyBudget(mockAiServices(config), DailyCallBudget(dailyLimit))
@@ -115,7 +127,15 @@ private fun createAiServices(config: ServerConfig): AiServices = when (config.ai
 }
 
 private fun mockAiServices(config: ServerConfig): AiServices =
-    MockAi(config.mockStepDelay).let { AiServices(transcriber = it, grader = it, liveTranscriber = it) }
+    MockAi(config.mockStepDelay).let { AiServices(transcriber = it, grader = it, liveTranscriber = it, tutor = it) }
+
+/** Mock answers cost nothing, so a missing price only matters in live mode, where it is required. */
+private fun tutorSettings(config: ServerConfig, ai: AiServices) = TutorSettings(
+    tutor = ai.tutor,
+    price = TokenPrice(config.claudeInputUsdPerMillion ?: 0.0, config.claudeOutputUsdPerMillion ?: 0.0),
+    allowance = TutorAllowance.ofUsd(config.tutorDailyUsd),
+    today = { LocalDate.now(ZoneOffset.UTC).toString() },
+)
 
 /** Attempts that were being processed when the server stopped can never finish, so they are marked FAILED. */
 private fun failInterruptedAttempts(repos: Repositories) {

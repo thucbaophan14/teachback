@@ -161,6 +161,8 @@ Server environment variables:
 | `GROQ_API_KEY` | – | required in `live` |
 | `ANTHROPIC_API_KEY` | – | required in `live` |
 | `CLAUDE_MODEL` | – | required in `live`; a current Claude model id, e.g. `claude-opus-5-5` |
+| `CLAUDE_INPUT_USD_PER_MTOK`, `CLAUDE_OUTPUT_USD_PER_MTOK` | – | required in `live`; price of `CLAUDE_MODEL` per million tokens, to count tutor spending |
+| `TUTOR_DAILY_USD` | `1` | tutor spending allowed per student per UTC day |
 | `WHISPER_MODEL` | `whisper-large-v3` | |
 | `PORT` | `8080` | |
 | `DATA_DIR` | `./data` | SQLite file and audio files |
@@ -390,7 +392,7 @@ While the attempt is being checked, the student guesses how much they explained 
 | Intro | Title, time limit, tip, Start button, mic permission request if needed |
 | Recording | Countdown timer (amber at warning), level meter, Stop, Cancel. When the topic has an outline: the outline (heading + prompts per part) with the part being explained highlighted in yellow. Every few seconds the newest audio is transcribed (`/topics/{id}/live-transcript`) and shared code (`OutlineTracker`) moves the cursor by matching each part's cue words; the student can also tap a part. The outline only guides the student; the full recording is graded as before |
 | Processing | 3 steps with spinner/check marks; error state with Retry. Below: the self-check guess (5.9), with "Skip and see my result" once grading is done |
-| Result | Score ring; summary sentence; key-point cards sorted INCORRECT, PARTIAL, MISSING, NEEDS_REVIEW, COVERED; each card shows verdict, feedback, and a play button per evidence quote. Analogy card: the quote, a mapping table (analogy → concept, ✓/✗), where it breaks down. Transcript tab with low-confidence segments shown in a lighter color. Button: Answer follow-up. Above the cards: the guess against the score (5.9) and "Since your last try" with the score before and now and the points that got better, slipped or still need work (5.8); cards carry "Better/Worse than last time" |
+| Result | Score ring; summary sentence; key-point cards sorted INCORRECT, PARTIAL, MISSING, NEEDS_REVIEW, COVERED; each card shows verdict, feedback, and a play button per evidence quote. Analogy card: the quote, a mapping table (analogy → concept, ✓/✗), where it breaks down. Transcript tab with low-confidence segments shown in a lighter color. Button: Answer follow-up. **Ask AI** (whole result) and **Ask about this** (per card) open a written chat with the AI tutor, limited to `TUTOR_DAILY_USD` per student per day. At the end of the feedback tab, "Was your result fair?" with Yes / Partly / No opens the feedback screen; the tutor chat has a Feedback action once the tutor has answered. Feedback screen: the rating, optional text (up to 2,000 characters) and an optional voice note (1 to 60 s, WAV as in 3.2; transcribed with Whisper in `live` mode only). Above the cards: the guess against the score (5.9) and "Since your last try" with the score before and now and the points that got better, slipped or still need work (5.8); cards carry "Better/Worse than last time" |
 | Follow-up | Question, record up to 60 s, verdict + feedback |
 | History | Past attempts per topic with scores |
 
@@ -403,7 +405,7 @@ Note: the result screen does not show the key-point statements for points that a
 | Create class | Class name → shows the join code |
 | Topics | List with status, attempt count, average score |
 | Topic editor | Title, language, source text area, Extract key points, editable list (edit text, delete, add, drag to reorder, common mistakes), lint warnings inline, time limit, mode, Save draft, Publish |
-| Topic dashboard | Top: most-missed points and top misconceptions (with their other wordings). Then the class's analogies, the ones that hold up first (5.7). Main: student × key-point matrix with colored cells. Click a cell → attempt detail. Bottom: "The AI and you" card with agreement %, kappa and the most frequent disagreements (5.6) |
+| Topic dashboard | Top: most-missed points and top misconceptions (with their other wordings). Then the class's analogies, the ones that hold up first (5.7). Main: student × key-point matrix with colored cells. Click a cell → attempt detail. Bottom: "The AI and you" card with agreement %, kappa and the most frequent disagreements (5.6). Then "Student feedback": per subject (grading, tutor) the yes / partly / no counts over each student's latest feedback per attempt, and the newest 20 entries with text, voice transcript and, for the tutor, the last question and answer |
 | Attempt detail | Transcript with evidence highlights, playback, AI verdict per point, teacher verdict ("Not checked" or a verdict, also when it matches the AI) + note, analogy checks, follow-up question and answer |
 
 ---
@@ -427,6 +429,9 @@ JSON bodies use the shared models. All routes under `/api/v1`.
 | GET | `/attempts/{id}` | – | `Attempt` |
 | GET | `/attempts/{id}/audio` | – | WAV bytes |
 | POST | `/attempts/{id}/follow-up` | multipart: `audio` (WAV, ≤ 60 s) | `Attempt` (follow-up processed synchronously, ≤ 15 s) |
+| POST | `/attempts/{id}/ask` | `{studentId, question, history, keyPointId?}` | `{answer}` from the AI tutor; 404 for another student, 429 once the student's daily tutor allowance is used |
+| POST | `/attempts/{id}/feedback` | multipart: `feedback` (JSON `{studentId, subject, rating, text}`), optional `audio` (WAV, 1 to 60 s) | `StudentFeedback`; 404 for another student |
+| GET | `/topics/{id}/feedback` | – (teacher token) | `List<FeedbackEntry>`, newest first |
 | PATCH | `/attempts/{id}/points/{keyPointId}` | `{verdict, note}` | `Attempt` (score recomputed) |
 | GET | `/students/{id}/attempts` | – | `List<Attempt>` |
 | GET | `/health` | – | `{status, aiMode}` |

@@ -52,6 +52,12 @@ class Database(dataDir: File) : AutoCloseable {
             "CREATE TABLE IF NOT EXISTS topics (id TEXT PRIMARY KEY, class_id TEXT NOT NULL, json TEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS attempts (id TEXT PRIMARY KEY, student_id TEXT NOT NULL, " +
                 "created_at INTEGER NOT NULL, json TEXT NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS tutor_spend (student_id TEXT PRIMARY KEY, day TEXT NOT NULL, " +
+                "spent_micro_usd INTEGER NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS feedback (id TEXT PRIMARY KEY, topic_id TEXT NOT NULL, " +
+                "created_at INTEGER NOT NULL, json TEXT NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS tutor_messages (seq INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "attempt_id TEXT NOT NULL, created_at INTEGER NOT NULL, role TEXT NOT NULL, text TEXT NOT NULL)",
         )
     }
 }

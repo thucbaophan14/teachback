@@ -1,12 +1,17 @@
 package app.viva.api
 
 import app.viva.model.ApiPaths
+import app.viva.model.AskTutorRequest
 import app.viva.model.Attempt
 import app.viva.model.HealthResponse
 import app.viva.model.JoinClassRequest
 import app.viva.model.LiveTranscript
+import app.viva.model.SendFeedbackRequest
 import app.viva.model.Student
+import app.viva.model.StudentFeedback
 import app.viva.model.TopicForStudent
+import app.viva.model.TutorReply
+import app.viva.model.VivaJson
 import io.ktor.client.request.forms.FormBuilder
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
@@ -60,6 +65,23 @@ class VivaApiClient(private val http: ApiHttp) : VivaRepository {
         submitFormWithBinaryData(
             url = http.url("/attempts/$attemptId/follow-up"),
             formData = formData { appendWav(wav, "follow-up.wav") },
+        )
+    }
+
+    override suspend fun askTutor(attemptId: String, request: AskTutorRequest): TutorReply =
+        http.request { post(http.url("/attempts/$attemptId/ask")) { jsonBody(request) } }
+
+    override suspend fun sendFeedback(
+        attemptId: String,
+        request: SendFeedbackRequest,
+        voice: ByteArray?,
+    ): StudentFeedback = http.request {
+        submitFormWithBinaryData(
+            url = http.url("/attempts/$attemptId/feedback"),
+            formData = formData {
+                append(ApiPaths.PART_FEEDBACK, VivaJson.encodeToString(SendFeedbackRequest.serializer(), request))
+                voice?.let { appendWav(it, "feedback.wav") }
+            },
         )
     }
 

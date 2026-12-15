@@ -8,7 +8,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import app.viva.AppContainer
+import app.viva.model.FeedbackRating
+import app.viva.model.FeedbackSubject
 import app.viva.model.TopicForStudent
+import app.viva.ui.ask.AskScreen
+import app.viva.ui.ask.AskTarget
+import app.viva.ui.ask.AskViewModel
+import app.viva.ui.feedback.FeedbackScreen
+import app.viva.ui.feedback.FeedbackTarget
+import app.viva.ui.feedback.FeedbackViewModel
 import app.viva.ui.history.HistoryScreen
 import app.viva.ui.history.HistoryViewModel
 import app.viva.ui.intro.IntroScreen
@@ -69,6 +77,28 @@ object HistoryRoute
 
 @Serializable
 object SettingsRoute
+
+/** Chat with the AI tutor about [attemptId]; an empty [keyPointId] means the whole result. */
+@Serializable
+data class AskRoute(
+    val attemptId: String,
+    val studentId: String,
+    val keyPointId: String = "",
+    val pointNumber: Int = 0,
+) {
+    fun target() = AskTarget(attemptId, studentId, keyPointId.ifEmpty { null }, pointNumber.takeIf { it > 0 })
+}
+
+/** Feedback on [subject] of [attemptId]; [rating] is the answer already tapped, empty for none. */
+@Serializable
+data class FeedbackRoute(val attemptId: String, val studentId: String, val subject: String, val rating: String = "") {
+    fun target() = FeedbackTarget(
+        attemptId,
+        studentId,
+        FeedbackSubject.valueOf(subject),
+        FeedbackRating.entries.firstOrNull { it.name == rating },
+    )
+}
 
 /** Records an answer to the follow-up question of [attemptId]. */
 @Serializable
@@ -226,6 +256,48 @@ fun VivaNavHost(container: AppContainer, navController: NavHostController = reme
                 onAnswerFollowUp = { question ->
                     navController.navigate(FollowUpRoute(route.attemptId, question))
                 },
+                onFeedback = { studentId, rating ->
+                    navController.navigate(
+                        FeedbackRoute(route.attemptId, studentId, FeedbackSubject.GRADING.name, rating.name),
+                    )
+                },
+                onAsk = { studentId, point ->
+                    navController.navigate(
+                        AskRoute(
+                            route.attemptId,
+                            studentId,
+                            keyPointId = point?.result?.keyPointId.orEmpty(),
+                            pointNumber = point?.number ?: 0,
+                        ),
+                    )
+                },
+            )
+        }
+        composable<AskRoute> { entry ->
+            val target = entry.toRoute<AskRoute>().target()
+            AskScreen(
+                viewModel = viewModel { AskViewModel(target, container.repository) },
+                onBack = navController::popBackStack,
+                onFeedback = {
+                    navController.navigate(
+                        FeedbackRoute(target.attemptId, target.studentId, FeedbackSubject.TUTOR.name),
+                    )
+                },
+            )
+        }
+        composable<FeedbackRoute> { entry ->
+            val target = entry.toRoute<FeedbackRoute>().target()
+            FeedbackScreen(
+                viewModel = viewModel {
+                    FeedbackViewModel(
+                        target,
+                        container.repository,
+                        container.audioRecorder,
+                        container.micPermission,
+                        container.recordingFiles,
+                    )
+                },
+                onDone = navController::popBackStack,
             )
         }
         composable<FollowUpRoute> { entry ->

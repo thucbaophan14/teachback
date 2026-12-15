@@ -1,10 +1,17 @@
 package app.viva.api
 
 import app.viva.model.ApiPaths
+import app.viva.model.AskTutorRequest
 import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
 import app.viva.model.ErrorResponse
+import app.viva.model.FeedbackEntry
+import app.viva.model.FeedbackRating
+import app.viva.model.FeedbackSubject
+import app.viva.model.SendFeedbackRequest
 import app.viva.model.Student
+import app.viva.model.StudentFeedback
+import app.viva.model.TutorReply
 import app.viva.model.Verdict
 import app.viva.model.VivaJson
 import io.ktor.client.engine.mock.MockEngine
@@ -77,6 +84,41 @@ class VivaApiClientTest {
         val error = assertFailsWith<VivaApiException> { api.attempt("a1") }
         assertEquals("The recording is too short.", error.message)
         assertEquals(400, error.statusCode)
+    }
+
+    @Test
+    fun askTutorPostsTheQuestionAsJson() = runTest {
+        val reply = client { json(TutorReply("Because current needs a closed loop.")) }
+            .askTutor("a1", AskTutorRequest(studentId = "st1", question = "Why?", keyPointId = "k2"))
+
+        assertEquals("Because current needs a closed loop.", reply.answer)
+        val request = requests.single()
+        assertEquals(HttpMethod.Post, request.method)
+        assertEquals("http://server:8080/api/v1/attempts/a1/ask", request.url.toString())
+    }
+
+    @Test
+    fun feedbackIsAMultipartUploadAndTheTeacherReadsItBack() = runTest {
+        val feedback =
+            StudentFeedback("f1", "a1", "t1", "st1", FeedbackSubject.TUTOR, FeedbackRating.NO, "", createdAt = 0)
+        val request = SendFeedbackRequest("st1", FeedbackSubject.TUTOR, FeedbackRating.NO)
+
+        client { json(feedback) }.sendFeedback("a1", request, voice = byteArrayOf(1, 2))
+        assertEquals("http://server:8080/api/v1/attempts/a1/feedback", requests.last().url.toString())
+        assertTrue(requests.last().body.contentType.toString().startsWith("multipart/form-data"))
+
+        val entries = review { json(listOf(FeedbackEntry(feedback, "An"))) }.topicFeedback("t1")
+        assertEquals("An", entries.single().displayName)
+        assertEquals("http://server:8080/api/v1/topics/t1/feedback", requests.last().url.toString())
+        assertEquals("secret", requests.last().headers[ApiPaths.TEACHER_TOKEN_HEADER])
+    }
+
+    @Test
+    fun tutorLimitIsReportedWithItsStatus() = runTest {
+        val api = client { json(ErrorResponse("Come back tomorrow."), HttpStatusCode.TooManyRequests) }
+
+        val error = assertFailsWith<VivaApiException> { api.askTutor("a1", AskTutorRequest("st1", "Why?")) }
+        assertEquals(429, error.statusCode)
     }
 
     @Test

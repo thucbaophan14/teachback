@@ -2,11 +2,15 @@ package app.viva.ui
 
 import app.viva.api.VivaApiException
 import app.viva.api.VivaRepository
+import app.viva.model.AskTutorRequest
 import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
 import app.viva.model.HealthResponse
+import app.viva.model.SendFeedbackRequest
 import app.viva.model.Student
+import app.viva.model.StudentFeedback
 import app.viva.model.TopicForStudent
+import app.viva.model.TutorReply
 import app.viva.platform.AppDirs
 import app.viva.platform.AudioPlayer
 import app.viva.platform.AudioRecorder
@@ -63,6 +67,37 @@ class FakeRepository : VivaRepository {
     override suspend fun answerFollowUp(attemptId: String, wav: ByteArray): Attempt {
         followUpUploads += wav
         return followUpResult.getOrThrow()
+    }
+
+    var tutorResult: Result<TutorReply> = Result.success(TutorReply("An answer."))
+    val tutorRequests = mutableListOf<AskTutorRequest>()
+
+    override suspend fun askTutor(attemptId: String, request: AskTutorRequest): TutorReply {
+        tutorRequests += request
+        return tutorResult.getOrThrow()
+    }
+
+    var feedbackError: VivaApiException? = null
+    val sentFeedback = mutableListOf<Pair<SendFeedbackRequest, ByteArray?>>()
+
+    override suspend fun sendFeedback(
+        attemptId: String,
+        request: SendFeedbackRequest,
+        voice: ByteArray?,
+    ): StudentFeedback {
+        feedbackError?.let { throw it }
+        sentFeedback += request to voice
+        return StudentFeedback(
+            id = "f1",
+            attemptId = attemptId,
+            topicId = "t1",
+            studentId = request.studentId,
+            subject = request.subject,
+            rating = request.rating,
+            text = request.text,
+            hasVoice = voice != null,
+            createdAt = 0,
+        )
     }
 }
 

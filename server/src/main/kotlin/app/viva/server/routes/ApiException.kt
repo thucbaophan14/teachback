@@ -12,3 +12,10 @@ fun notFound(message: String): Nothing = throw ApiException(HttpStatusCode.NotFo
 fun unauthorized(message: String): Nothing = throw ApiException(HttpStatusCode.Unauthorized, message)
 
 fun forbidden(message: String): Nothing = throw ApiException(HttpStatusCode.Forbidden, message)
+
+fun tooManyRequests(message: String): Nothing = throw ApiException(HttpStatusCode.TooManyRequests, message)
+
+/** An AI provider failed or gave nothing usable. */
+fun badGateway(message: String): Nothing = throw ApiException(HttpStatusCode.BadGateway, message)
+
+fun serviceUnavailable(message: String): Nothing = throw ApiException(HttpStatusCode.ServiceUnavailable, message)

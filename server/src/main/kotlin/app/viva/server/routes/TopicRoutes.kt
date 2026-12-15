@@ -126,7 +126,7 @@ private fun RoutingCall.requireAnyTeacher(repos: Repositories) {
     repos.classes.classIdForToken(teacherToken()) ?: unauthorized("This teacher key is not valid.")
 }
 
-private fun RoutingCall.requireTeacherOf(repos: Repositories, classId: String) {
+internal fun RoutingCall.requireTeacherOf(repos: Repositories, classId: String) {
     val expected = repos.classes.teacherToken(classId) ?: notFound("Class not found.")
     if (teacherToken() != expected) forbidden("Only the class's teacher can do this.")
 }

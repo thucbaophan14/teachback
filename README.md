@@ -64,6 +64,12 @@ Notes:
   minute while it wakes up.
 - To keep costs bounded, the server allows a fixed number of Claude calls per day
   (`LIVE_DAILY_CLAUDE_CALLS`). After that it answers with the mock fixtures until the next day (UTC).
+- On the result screen, **Ask AI** (or **Ask about this** on a card) opens a written chat with a tutor
+  that explains the topic and checks the grading against the transcript. Each student can spend up to
+  $1 a day on it; shared code reserves the worst case cost before each call, so the limit is never passed.
+- Students rate the grading ("Was your result fair?") and the tutor's answers, with text or a voice
+  note. The teacher's class results page counts the ratings and lists the comments, so the class can
+  see where the AI gets things wrong.
 - The free plan has no persistent disk: classes and recordings made on the hosted server are reset
   when it restarts. The two seeded classes always come back.
 
@@ -110,6 +116,8 @@ set -a && source .env && set +a && ./gradlew :server:run
 | `ANTHROPIC_API_KEY` | – | Required in live mode. Create one in the Anthropic Console |
 | `CLAUDE_MODEL` | – | Required in live mode, a current Claude model id |
 | `LIVE_DAILY_CLAUDE_CALLS` | no limit | Claude calls allowed per UTC day in live mode; after that the server answers with mock AI |
+| `CLAUDE_INPUT_USD_PER_MTOK`, `CLAUDE_OUTPUT_USD_PER_MTOK` | – | Required in live mode: the price of `CLAUDE_MODEL` in US dollars per million input and output tokens, used to count tutor spending |
+| `TUTOR_DAILY_USD` | `1` | What the **Ask AI** tutor may spend per student per UTC day |
 | `WHISPER_MODEL` | `whisper-large-v3` | |
 | `PORT` | `8080` | |
 | `DATA_DIR` | `./data` | SQLite database and recordings |

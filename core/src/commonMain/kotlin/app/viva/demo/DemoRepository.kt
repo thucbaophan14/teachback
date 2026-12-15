@@ -4,12 +4,16 @@ import app.viva.api.VivaApiException
 import app.viva.api.VivaRepository
 import app.viva.audio.AudioFormat
 import app.viva.audio.WavInfo
+import app.viva.model.AskTutorRequest
 import app.viva.model.Attempt
 import app.viva.model.AttemptStatus
 import app.viva.model.HealthResponse
+import app.viva.model.SendFeedbackRequest
 import app.viva.model.Student
+import app.viva.model.StudentFeedback
 import app.viva.model.TopicForStudent
 import app.viva.model.Transcript
+import app.viva.model.TutorReply
 import app.viva.model.forStudent
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -125,6 +129,32 @@ class DemoRepository(
         return stored.progressed(demo)
     }
 
+    /** The tutor needs a live server; demo mode says so instead of making up an answer. */
+    override suspend fun askTutor(attemptId: String, request: AskTutorRequest): TutorReply {
+        stored(attemptId)
+        return TutorReply(DEMO_TUTOR_ANSWER)
+    }
+
+    /** Demo feedback is not kept: there is no teacher to read it. */
+    override suspend fun sendFeedback(
+        attemptId: String,
+        request: SendFeedbackRequest,
+        voice: ByteArray?,
+    ): StudentFeedback {
+        val stored = stored(attemptId)
+        return StudentFeedback(
+            id = "demo-feedback",
+            attemptId = attemptId,
+            topicId = stored.topicId,
+            studentId = request.studentId,
+            subject = request.subject,
+            rating = request.rating,
+            text = request.text,
+            hasVoice = voice != null,
+            createdAt = 0,
+        )
+    }
+
     private suspend fun stored(attemptId: String): StoredAttempt = lock.withLock {
         attempts.firstOrNull { it.attempt.id == attemptId }
     } ?: throw VivaApiException("Attempt not found.", statusCode = NOT_FOUND)
@@ -137,6 +167,9 @@ class DemoRepository(
     companion object {
         /** Same pace as the mock server (SPEC 8.5). */
         val DEFAULT_STEP = 1_500.milliseconds
+
+        const val DEMO_TUTOR_ANSWER =
+            "Demo mode: the AI tutor answers only when the app is connected to a server."
         private const val NOT_FOUND = 404
         private const val RUN_ID_BOUND = 1L shl 40
         private const val RUN_ID_RADIX = 36

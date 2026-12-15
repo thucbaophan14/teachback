@@ -91,6 +91,7 @@ fun DashboardScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = VivaColors.Muted,
             )
+            FeedbackSection(state.feedbackCounts, state.feedback, onAttempt)
         }
     }
 }
